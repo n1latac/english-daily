@@ -39,7 +39,30 @@ export interface Profile {
   weekendStyle: WeekendStyle;
   startDate: DateKey;
   tools: string[];
+  /** Manual edits of single days (P1-5): returned by buildDay as they are. */
   overrides?: Record<DateKey, DayPlan>;
+  /**
+   * Where the stage timeline (stageFor) starts counting. Set when level or target
+   * change after the start, so a new route begins that day. Default: startDate.
+   */
+  stageStart?: DateKey;
+  /**
+   * Plan settings that were in force before a change, oldest first (P1-5).
+   * `past[i]` applies to days before `past[i].until` (and on or after `past[i-1].until`),
+   * so changing the profile rebuilds the plan from today and keeps past days as they were.
+   */
+  past?: PastSettings[];
+}
+
+/** Profile fields that shape the plan. A settings change snapshots them into Profile.past. */
+export const PLAN_FIELDS = [
+  "level", "targetLevel", "goals", "interests", "minutesPerDay", "schedule", "weekendStyle", "startDate", "tools", "stageStart",
+] as const;
+export type PlanFields = Pick<Profile, (typeof PLAN_FIELDS)[number]>;
+export interface PastSettings {
+  /** First day the next settings apply to (exclusive end of this snapshot). */
+  until: DateKey;
+  settings: PlanFields;
 }
 
 // ---------- content ----------
@@ -106,16 +129,27 @@ export interface Content {
 export type DayKind = "study" | "light" | "review" | "rest";
 
 export interface DayItem {
+  /** Activity id from the library, or "custom-…" for the learner's own task. */
   activityId: string;
   minutes: number;
   note?: string;
+  /** Own task (P1-5): its title and an optional link. */
+  title?: string;
+  url?: string;
 }
+
+/** Why a day is off: it does not break the streak. */
+export type ExcuseReason = "sick" | "vacation";
 
 export interface DayPlan {
   date: DateKey;
   kind: DayKind;
   topicId: string;
   items: DayItem[];
+  /** Day marked "sick" or "vacation": kind is "rest" and items are empty. */
+  excused?: ExcuseReason;
+  /** The plan before it was marked excused, to bring it back. */
+  before?: Omit<DayPlan, "before">;
 }
 
 // ---------- history ----------

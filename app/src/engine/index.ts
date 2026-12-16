@@ -6,3 +6,5 @@ export type { StageInfo, StageSpan } from "./stage";
 export { topicFor, weekIndex } from "./topic";
 export { stats, dayStatus, doneMinutes } from "./stats";
 export type { DayStatus, Stats, WeekStat } from "./stats";
+export { applySettings, planFields, profileOn } from "./settings";
+export { addActivity, addItem, autoDay, customItem, editDay, excuse, libraryFor, removeItem, replaceItem, resetDay } from "./edits";

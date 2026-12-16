@@ -52,7 +52,8 @@ export interface Stats {
  */
 export function stats(history: History, profile: Profile, content: Content, today: Date | DateKey = new Date()): Stats {
   const todayKey = typeof today === "string" ? today : keyOf(today);
-  const start = profile.startDate;
+  // a moved startDate (settings) must not drop the days planned under older settings
+  const start = (profile.past ?? []).reduce((m, p) => (p.settings.startDate < m ? p.settings.startDate : m), profile.startDate);
   const span = daysBetween(start, todayKey);
   let activeDays = 0, fullDays = 0, totalMinutes = 0, phrases = 0;
   let run = 0, bestStreak = 0, streak = 0;
@@ -88,7 +89,7 @@ export function stats(history: History, profile: Profile, content: Content, toda
   for (const w of weeks.values()) w.completion = w.plannedMinutes ? Math.min(1, w.minutes / w.plannedMinutes) : 0;
 
   return {
-    planDay: span >= 0 ? span + 1 : 0,
+    planDay: Math.max(0, daysBetween(profile.startDate, todayKey) + 1),
     streak, bestStreak, activeDays, fullDays, totalMinutes, phrases,
     weeks: [...weeks.values()],
   };

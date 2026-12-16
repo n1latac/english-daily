@@ -49,7 +49,7 @@ describe("App", () => {
     expect(stat("дней весь план")).toBe("1");
 
     await act(async () => { location.hash = "#plan"; window.dispatchEvent(new HashChangeEvent("hashchange")); });
-    expect(screen.getByText(/Этапы до B2/)).toBeTruthy();
+    expect(screen.getByText(/Этапы до B1/)).toBeTruthy();
   });
 
   it("builds a shorter plan for a 30-minute weekday-only profile", async () => {

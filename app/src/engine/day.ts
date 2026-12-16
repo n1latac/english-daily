@@ -4,6 +4,7 @@ import { rng } from "./rng";
 import { budgetFor, kindOfWeekday } from "./schedule";
 import { stageFor } from "./stage";
 import { topicFor } from "./topic";
+import { profileOn } from "./settings";
 
 const STEP = 5;
 
@@ -84,12 +85,15 @@ export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed
 
 /**
  * The plan of one day. Same profile + date + content → same plan.
+ * Days before a settings change use the settings of that time (profile.past).
  * `history` is accepted for the contract (adaptive plans, P3-2) and not used yet.
  */
-export function buildDay(profile: Profile, date: Date | DateKey, content: Content, _history?: History): DayPlan {
+export function buildDay(current: Profile, date: Date | DateKey, content: Content, _history?: History): DayPlan {
   const k = toKey(date);
-  const override = profile.overrides?.[k];
+  const override = current.overrides?.[k];
   if (override) return { ...override, date: k };
+  // days before a settings change keep the settings they had (P1-5)
+  const profile = profileOn(current, k);
   const topic = topicFor(profile, k, content);
   const kind = dayKind(profile, k);
   if (kind === "rest") return { date: k, kind, topicId: topic?.id ?? "", items: [] };

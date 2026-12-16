@@ -16,7 +16,7 @@ function candidates(content: Content, level: string): Topic[] {
  * learner's current level, never repeating last week's topic.
  */
 function sequence(profile: Profile, content: Content, upto: number): string[] {
-  const key = [profile.id, profile.startDate, profile.level, profile.targetLevel, profile.interests.join(), profile.minutesPerDay, profile.schedule.join(), profile.weekendStyle].join("|");
+  const key = [profile.id, profile.startDate, profile.level, profile.targetLevel, profile.interests.join(), profile.minutesPerDay, profile.schedule.join(), profile.weekendStyle, profile.stageStart ?? ""].join("|");
   let m = memo.get(content);
   if (!m) memo.set(content, (m = new Map()));
   let seq = m.get(key);

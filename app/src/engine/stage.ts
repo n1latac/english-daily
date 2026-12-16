@@ -58,7 +58,8 @@ const memo = new WeakMap<Content, Map<string, StageSpan[]>>();
 
 /** Stage timeline for a profile; durations scale with the weekly minutes the profile plans. */
 export function stageTimeline(profile: Profile, content: Content): StageSpan[] {
-  const key = [profile.level, profile.targetLevel, profile.startDate, profile.minutesPerDay, profile.schedule.join(), profile.weekendStyle].join("|");
+  const start = profile.stageStart ?? profile.startDate;
+  const key = [profile.level, profile.targetLevel, start, profile.minutesPerDay, profile.schedule.join(), profile.weekendStyle].join("|");
   let m = memo.get(content);
   if (!m) memo.set(content, (m = new Map()));
   const hit = m.get(key);
@@ -69,7 +70,7 @@ export function stageTimeline(profile: Profile, content: Content): StageSpan[] {
     const len = Math.max(7, Math.round(stage.weeksTypical * 7 * scale));
     const span: StageSpan = {
       stage, startDay: day, endDay: day + len - 1,
-      startDate: addDays(profile.startDate, day), endDate: addDays(profile.startDate, day + len - 1),
+      startDate: addDays(start, day), endDate: addDays(start, day + len - 1),
     };
     day += len;
     return span;
@@ -81,7 +82,8 @@ export function stageTimeline(profile: Profile, content: Content): StageSpan[] {
 export function stageFor(profile: Profile, date: Date | DateKey, content: Content): StageInfo {
   const k = toKey(date);
   const stages = stageTimeline(profile, content);
-  const dayIndex = daysBetween(profile.startDate, k);
+  const start = profile.stageStart ?? profile.startDate;
+  const dayIndex = daysBetween(start, k);
   const totalDays = stages.length ? stages[stages.length - 1].endDay + 1 : 0;
   let index: number;
   if (dayIndex < 0) index = -1;
@@ -94,7 +96,7 @@ export function stageFor(profile: Profile, date: Date | DateKey, content: Conten
   return {
     stages, index, current, level, dayIndex, totalDays,
     progress: totalDays ? Math.min(1, Math.max(0, (dayIndex + 1) / totalDays)) : 1,
-    etaDate: totalDays ? addDays(profile.startDate, totalDays - 1) : null,
+    etaDate: totalDays ? addDays(start, totalDays - 1) : null,
     weeklyMinutes: weeklyMinutes(profile),
   };
 }
