@@ -1,0 +1,264 @@
+// First-run wizard (P1-4). Each step is a stop on the learner's own line: the line fills
+// toward the next stop as they go, and the last step shows the first week laid on it.
+import { lazy, Suspense, useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { Content, DateKey, GoalId, Level, Profile, UiLang, WeekendStyle } from "../types";
+import { addDays, buildDay, dowOf, planMinutes, stageFor, topicFor } from "../engine";
+import { makeT, type T } from "../i18n";
+import { defaultProfile, guessLang, newId, PROFILE_VERSION } from "../profile";
+import { GOAL_TAGS, nextLevel, RECOMMENDED } from "../options";
+import type { PlacementResult } from "../placement";
+import Icon from "../components/Icon";
+import { reducedMotion } from "../components/motion";
+import {
+  Chips, DaysPicker, GoalsPicker, LangPicker, LevelPicker, MinutesPicker, Options, TargetPicker,
+  TOOLS, TOPIC_TAGS, tagName, toolName, WeekendPicker, weeklyHours,
+} from "./fields";
+
+const PlacementRun = lazy(() => import("./Placement").then((m) => ({ default: m.PlacementRun })));
+const PlacementSummary = lazy(() => import("./Placement").then((m) => ({ default: m.PlacementSummary })));
+
+export const STEPS = ["lang", "goals", "level", "time", "interests", "start", "preview"] as const;
+type Step = (typeof STEPS)[number];
+
+interface Draft {
+  uiLang: UiLang;
+  goals: GoalId[];
+  levelMode: "test" | "self" | null;
+  levelSet: boolean;
+  level: Level;
+  targetLevel: Level;
+  minutesPerDay: number;
+  schedule: number[];
+  weekendStyle: WeekendStyle;
+  interests: string[];
+  interestsTouched: boolean;
+  tools: string[];
+  startDate: DateKey;
+}
+
+const v = (o: Record<string, string | number>) => o as CSSProperties;
+const instant = () => reducedMotion() || typeof document.body.animate !== "function";
+
+/** The progress line: stops for every step, the filled part grows to the current one. */
+function Route({ t, at }: { t: T; at: number }) {
+  return (
+    <div className="route" role="progressbar" aria-label={t.t("ob.route")} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={at + 1}
+      aria-valuetext={`${t.t("ob.step", { n: at + 1, total: STEPS.length })} · ${t.any(`ob.s.${STEPS[at]}`)}`}>
+      <span className="route-track" aria-hidden="true"><span className="route-fill" style={v({ "--p": at / (STEPS.length - 1) })} /></span>
+      <ol aria-hidden="true">
+        {STEPS.map((s, i) => (
+          <li key={s} className={i < at ? "done" : i === at ? "now" : ""}>
+            <i key={i === at ? "now" : "x"} /><span>{t.any(`ob.s.${s}`)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Head({ t, step, title, sub }: { t: T; step: number; title: string; sub?: string }) {
+  return (
+    <div className="ob-head">
+      <span className="overline">{t.t("ob.step", { n: step + 1, total: STEPS.length })}</span>
+      <h1 className="h1">{title}</h1>
+      {sub && <p className="sub">{sub}</p>}
+    </div>
+  );
+}
+
+/** The first week on a vertical line: each day a stop with its tasks. */
+export function WeekPreview({ t, p, content }: { t: T; p: Profile; content: Content }) {
+  const days = Array.from({ length: 7 }, (_, i) => buildDay(p, addDays(p.startDate, i), content));
+  const title = (id: string) => { const a = content.activities.find((x) => x.id === id); return a ? t.l(a.title) : id; };
+  const topic = topicFor(p, p.startDate, content);
+  return (
+    <>
+      {topic && (
+        <div className="card topic">
+          <span className="card-label">{t.t("topicWeek")}</span>
+          <span className="quote">{t.l(topic.title)}</span>
+          <p className="sub">{t.l(topic.hint)}</p>
+        </div>
+      )}
+      <ol className="pv">
+        {days.map((d, i) => (
+          <li key={d.date} className={`pv-day ${d.kind}`} style={v({ "--i": i })}>
+            <i aria-hidden="true" />
+            <div>
+              <b>{t.weekdayLong(d.date)}, {t.dayMonth(d.date)}</b>
+              <span className="pv-meta">{t.kind(d.kind)}{d.items.length ? ` · ${t.t("min", { n: planMinutes(d) })}` : ""}</span>
+              {d.items.length > 0 && <span className="pv-items">{d.items.map((x) => title(x.activityId)).join(" · ")}</span>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+export default function Onboarding({ content, todayKey, onFinish }: { content: Content | null; todayKey: DateKey; onFinish(p: Profile): void }) {
+  const id = useMemo(newId, []);
+  const [d, setD] = useState<Draft>(() => ({
+    uiLang: guessLang(), goals: [], levelMode: null, levelSet: false, level: "A2", targetLevel: "B1",
+    minutesPerDay: RECOMMENDED.minutesPerDay, schedule: [...RECOMMENDED.schedule], weekendStyle: RECOMMENDED.weekendStyle,
+    interests: [], interestsTouched: false, tools: [], startDate: todayKey,
+  }));
+  const [step, setStep] = useState(0);
+  const [dir, setDir] = useState(1);
+  const [leaving, setLeaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [res, setRes] = useState<PlacementResult | null>(null);
+  const [retake, setRetake] = useState(0);
+  const pane = useRef<HTMLElement>(null);
+  const t = useMemo(() => makeT(d.uiLang), [d.uiLang]);
+  const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
+
+  // leave 180ms toward the past, then the next step comes in from the side of travel (MOTION.md rule 3)
+  const go = (to: number) => {
+    if (to < 0 || to >= STEPS.length || leaving) return;
+    const s = STEPS[to];
+    if (s === "interests" && !d.interestsTouched) set({ interests: [...new Set(d.goals.flatMap((g) => GOAL_TAGS[g]))] });
+    setDir(to > step ? 1 : -1);
+    if (instant()) { setStep(to); return; }
+    setLeaving(true);
+    setTimeout(() => { setLeaving(false); setStep(to); scrollTo({ top: 0 }); }, 180);
+  };
+
+  const profile = (): Profile => ({
+    version: PROFILE_VERSION, id, uiLang: d.uiLang, level: d.level, targetLevel: d.targetLevel,
+    goals: d.goals, interests: d.interests, minutesPerDay: d.minutesPerDay, schedule: d.schedule,
+    weekendStyle: d.weekendStyle, startDate: d.startDate, tools: d.tools,
+  });
+  const skip = () => onFinish({ ...defaultProfile(todayKey, d.uiLang), id });
+  const finish = () => { location.hash = "#today"; onFinish(profile()); };
+
+  const onResult = useCallback((r: PlacementResult) => setRes(r), []);
+  const cur: Step = STEPS[step];
+  const canNext = cur === "goals" ? d.goals.length > 0 : cur === "level" ? d.levelSet && !testing : cur === "preview" ? !!content : true;
+
+  let body: ReactNode;
+  switch (cur) {
+    case "lang":
+      body = <>
+        <Head t={t} step={step} title={t.t("ob.lang.h")} sub={t.t("ob.lang.sub")} />
+        <LangPicker value={d.uiLang} onChange={(l) => set({ uiLang: l })} label={t.t("set.lang")} />
+      </>;
+      break;
+    case "goals":
+      body = <>
+        <Head t={t} step={step} title={t.t("ob.goals.h")} sub={t.t("ob.goals.sub")} />
+        <GoalsPicker t={t} value={d.goals} onChange={(g) => set({ goals: g })} />
+      </>;
+      break;
+    case "level":
+      if (testing && !res) {
+        body = <PlacementRun key={retake} t={t} lang={d.uiLang} seed={`${id}:${retake}`} onDone={onResult} onQuit={() => setTesting(false)} />;
+      } else if (testing && res) {
+        body = <PlacementSummary t={t} r={res}
+          onAccept={(level, target) => { set({ level, targetLevel: target, levelSet: true }); setTesting(false); }}
+          onRetake={() => { setRes(null); setRetake((n) => n + 1); }} />;
+      } else {
+        body = <>
+          <Head t={t} step={step} title={t.t("ob.level.h")} sub={t.t("ob.level.sub")} />
+          <Options items={["test", "self"] as const} value={d.levelMode} label={t.t("p.level")}
+            onChange={(m) => { set({ levelMode: m }); if (m === "test") { setRes(null); setTesting(true); } }}
+            title={(m) => t.any(`ob.level.${m}`)} hint={(m) => t.any(`ob.level.${m}Hint`)}
+            extra={(m) => m === "test" && d.levelMode === "test" && d.levelSet ? <span className="opt-tag">{d.level}</span> : null} />
+          {d.levelMode === "self" && (
+            <div className="ob-more">
+              <h3>{t.t("ob.level.now")}</h3>
+              <LevelPicker t={t} value={d.levelSet ? d.level : null} label={t.t("ob.level.now")}
+                onChange={(l) => set({ level: l, targetLevel: nextLevel(l), levelSet: true })} />
+            </div>
+          )}
+          {d.levelSet && (
+            <div className="ob-more">
+              <h3>{t.t("ob.target")}</h3>
+              <p className="hint">{t.t("ob.targetHint")}</p>
+              <TargetPicker t={t} level={d.level} value={d.targetLevel} onChange={(l) => set({ targetLevel: l })} />
+            </div>
+          )}
+        </>;
+      }
+      break;
+    case "time":
+      body = <>
+        <Head t={t} step={step} title={t.t("ob.time.h")} sub={t.t("ob.time.sub")} />
+        <MinutesPicker t={t} value={d.minutesPerDay} onChange={(m) => set({ minutesPerDay: m })} />
+        <div className="ob-more">
+          <h3>{t.t("ob.days")}</h3>
+          <DaysPicker t={t} value={d.schedule} onChange={(s) => set({ schedule: s })} />
+        </div>
+        {(d.schedule.includes(0) || d.schedule.includes(6)) && (
+          <div className="ob-more">
+            <h3>{t.t("ob.weekend")}</h3>
+            <WeekendPicker t={t} value={d.weekendStyle} onChange={(w) => set({ weekendStyle: w })} />
+          </div>
+        )}
+        <p className="ob-total">{weeklyHours(t, d.minutesPerDay, d.schedule, d.weekendStyle)}</p>
+      </>;
+      break;
+    case "interests":
+      body = <>
+        <Head t={t} step={step} title={t.t("ob.interests.h")} sub={t.t("ob.interests.sub")} />
+        <Chips items={TOPIC_TAGS} value={d.interests} onChange={(x) => set({ interests: x, interestsTouched: true })} label={t.t("set.interests")} name={tagName(t)} />
+        <div className="ob-more">
+          <h3>{t.t("ob.tools")}</h3>
+          <p className="hint">{t.t("ob.toolsHint")}</p>
+          <Chips items={TOOLS} value={d.tools} onChange={(x) => set({ tools: x })} label={t.t("set.tools")} name={toolName(t)} />
+        </div>
+      </>;
+      break;
+    case "start": {
+      const toMon = (8 - dowOf(todayKey)) % 7 || 7;
+      const opts: [string, DateKey][] = [["today", todayKey], ["tomorrow", addDays(todayKey, 1)], ["monday", addDays(todayKey, toMon)]];
+      const custom = !opts.some(([, k]) => k === d.startDate);
+      body = <>
+        <Head t={t} step={step} title={t.t("ob.start.h")} sub={t.t("ob.start.sub")} />
+        <Options items={opts.map(([n]) => n)} value={opts.find(([, k]) => k === d.startDate)?.[0] ?? null} label={t.t("set.start")}
+          onChange={(n) => set({ startDate: opts.find(([x]) => x === n)![1] })}
+          title={(n) => t.any(`ob.start.${n}`)} hint={(n) => t.dayTitle(opts.find(([x]) => x === n)![1])} />
+        <label className={`date-field${custom ? " is-on" : ""}`}>
+          <span>{t.t("ob.start.other")}</span>
+          <input type="date" value={d.startDate} min={todayKey} onChange={(e) => e.target.value && set({ startDate: e.target.value })} />
+        </label>
+      </>;
+      break;
+    }
+    case "preview": {
+      const p = profile();
+      const st = content ? stageFor(p, p.startDate, content) : null;
+      body = <>
+        <Head t={t} step={step} title={t.t("ob.preview.h")}
+          sub={st?.etaDate ? t.t("ob.preview.eta", { level: p.level, target: p.targetLevel, eta: t.dayMonth(st.etaDate) }) : undefined} />
+        {content ? <WeekPreview t={t} p={p} content={content} /> : <div className="loading" aria-busy="true"><i /><span className="sr">{t.t("ob.preview.wait")}</span></div>}
+      </>;
+      break;
+    }
+  }
+
+  const testView = cur === "level" && testing;
+  return (
+    <div className="ob" lang={d.uiLang}>
+      <header className="ob-top">
+        <span className="logo">
+          <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
+          English Daily
+        </span>
+        {cur !== "preview" && <button type="button" className="link" onClick={skip}>{t.t("ob.skip")}</button>}
+      </header>
+      <Route t={t} at={step} />
+      <main ref={pane} key={step} className={`ob-step${leaving ? " is-leaving" : ""}${testView ? " is-test" : ""}`} style={v({ "--dir": dir })}>
+        <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}>{body}</Suspense>
+      </main>
+      {!testView && (
+        <footer className="ob-foot">
+          {step > 0 ? <button type="button" className="icon-btn back" onClick={() => go(step - 1)} aria-label={t.t("ob.back")}><Icon name="left" /></button> : <span />}
+          {cur === "preview"
+            ? <button type="button" className="pill is-primary go" disabled={!canNext} onClick={finish}>{t.t("ob.go")}<Icon name="right" /></button>
+            : <button type="button" className="pill is-primary go" disabled={!canNext} onClick={() => go(step + 1)}>{t.t("ob.next")}<Icon name="right" /></button>}
+        </footer>
+      )}
+    </div>
+  );
+}

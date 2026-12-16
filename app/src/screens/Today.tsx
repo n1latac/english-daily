@@ -26,8 +26,10 @@ export default function Today() {
   useEffect(() => { setSel(todayKey); }, [todayKey]);
 
   const minKey = profile.startDate < todayKey ? profile.startDate : todayKey;
+  // coming days can be opened to see and edit their plan (marking waits for the day)
+  const maxKey = addDays(todayKey, 13);
   const pick = (k: DateKey) => {
-    if (k === sel || k > todayKey || k < minKey) return false;
+    if (k === sel || k > maxKey || k < minKey) return false;
     setDir(k > sel ? 1 : -1);
     setSel(k);
     return true;
@@ -61,7 +63,7 @@ export default function Today() {
   };
 
   const n = daysBetween(todayKey, sel);
-  const title = n === 0 ? t.t("today") : n === -1 ? t.t("yesterday") : t.dayMonth(sel);
+  const title = n === 0 ? t.t("today") : n === -1 ? t.t("yesterday") : n === 1 ? t.t("tomorrow") : t.dayMonth(sel);
   const sub = `${t.weekdayLong(sel)}${Math.abs(n) <= 1 ? `, ${t.dayMonth(sel)}` : ""}${d.dayIndex > 0 ? ` · ${t.t("dayN", { n: d.dayIndex })}` : ""}`;
 
   return (

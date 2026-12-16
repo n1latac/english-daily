@@ -1,7 +1,7 @@
 // Inline SVG icons (no icon font, no library). Stroke uses currentColor.
 const P = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-export type IconName = "today" | "calendar" | "stats" | "plan" | "theme" | "left" | "right" | "down" | "play" | "pause" | "out";
+export type IconName = "today" | "calendar" | "stats" | "plan" | "theme" | "left" | "right" | "down" | "play" | "pause" | "out" | "settings" | "edit" | "check" | "swap" | "close" | "plus";
 
 export default function Icon({ name, className }: { name: IconName; className?: string }) {
   const c = { className, "aria-hidden": true as const };
@@ -16,6 +16,12 @@ export default function Icon({ name, className }: { name: IconName; className?: 
     case "down": return <svg viewBox="0 0 18 18" {...c}><path d="m4 7 5 5 5-5" {...P} strokeWidth="2" /></svg>;
     case "play": return <svg viewBox="0 0 12 12" {...c}><path d="M3 1.5v9l7-4.5z" fill="currentColor" /></svg>;
     case "pause": return <svg viewBox="0 0 12 12" {...c}><path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor" /></svg>;
+    case "settings": return <svg viewBox="0 0 26 26" {...c}><g {...P} strokeWidth="2"><path d="M4 8h18M4 18h18" /><circle cx="9" cy="8" r="3" fill="var(--c-bg)" /><circle cx="17" cy="18" r="3" fill="var(--c-bg)" /></g></svg>;
+    case "edit": return <svg viewBox="0 0 16 16" {...c}><path d="M3 13h3l7-7-3-3-7 7z" {...P} strokeWidth="1.8" /></svg>;
+    case "check": return <svg viewBox="0 0 16 16" {...c}><path d="m3 8.5 3.2 3L13 4.5" {...P} strokeWidth="2" /></svg>;
+    case "swap": return <svg viewBox="0 0 18 18" {...c}><path d="M3 6h11l-3-3M15 12H4l3 3" {...P} strokeWidth="1.8" /></svg>;
+    case "close": return <svg viewBox="0 0 18 18" {...c}><path d="m4.5 4.5 9 9m0-9-9 9" {...P} strokeWidth="1.8" /></svg>;
+    case "plus": return <svg viewBox="0 0 16 16" {...c}><path d="M8 3v10M3 8h10" {...P} strokeWidth="2" /></svg>;
     case "out": return <svg viewBox="0 0 14 14" {...c}><path d="M5 2h7v7M12 2 3 11" {...P} strokeWidth="1.8" /></svg>;
   }
 }

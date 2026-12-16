@@ -1,18 +1,36 @@
-import type { Content } from "../types";
+import type { Activity, Content, Stage, Topic } from "../types";
 
 /**
- * The only entry point for content. Today it serves the stub from ../content-stub;
- * once the real library in /content is ready, change the three imports below.
+ * The only entry point for content: the library in /content at the repo root.
+ * Each file is a dynamic import, so Vite puts it in its own chunk and the first
+ * screen (and the onboarding's first steps) don't wait for it.
+ *
+ * content/*.json already has the shape of types.ts (checked by the JSON Schemas in
+ * content/schema and by content.test.ts), so the adapter only narrows types:
+ * - `goals` is string[] in JSON, `GoalId[] | ["*"]` in types;
+ * - topic tags are a closed list in the schema, `string` in types (see TOPIC_TAGS in ../options).
  */
-export async function loadContent(): Promise<Content> {
-  const [topics, activities, stages] = await Promise.all([
-    import("../content-stub/topics.json"),
-    import("../content-stub/activities.json"),
-    import("../content-stub/stages.json"),
-  ]);
+let pending: Promise<Content> | null = null;
+
+export function adaptContent(raw: { topics: unknown; activities: unknown; stages: unknown }): Content {
   return {
-    topics: topics.default,
-    activities: activities.default,
-    stages: stages.default,
-  } as Content;
+    topics: raw.topics as Topic[],
+    activities: raw.activities as Activity[],
+    stages: raw.stages as Stage[],
+  };
+}
+
+export function loadContent(): Promise<Content> {
+  return (pending ??= Promise.all([
+    import("../../../content/topics.json"),
+    import("../../../content/activities.json"),
+    import("../../../content/stages.json"),
+  ]).then(([topics, activities, stages]) =>
+    adaptContent({ topics: topics.default, activities: activities.default, stages: stages.default }),
+  ).catch((e) => { pending = null; throw e; }));
+}
+
+/** Placement test bank (P1-3): only the onboarding and settings need it. */
+export function loadPlacementBank() {
+  return import("../../../content/placement.json").then((m) => m.default);
 }

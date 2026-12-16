@@ -1,13 +1,18 @@
 // View models: everything a screen shows, computed from AppState. Components only render these.
 import { useState } from "react";
-import type { Activity, ActivityKind, DateKey, DayKind, Resource, Topic } from "../types";
-import { addDays, daysBetween, mondayOf, parseKey, planMinutes, stageFor, topicFor, weekIndex, type DayStatus, type StageInfo, type WeekStat } from "../engine";
+import type { Activity, ActivityKind, DateKey, DayKind, ExcuseReason, Resource, Topic } from "../types";
+import {
+  addActivity, addDays, addItem, customItem, daysBetween, libraryFor, mondayOf, parseKey, planMinutes, profileOn, removeItem,
+  replaceItem, stageFor, topicFor, weekIndex, type DayStatus, type StageInfo, type WeekStat,
+} from "../engine";
 import { useApp } from "./context";
 
 
 export interface DayTask {
   activityId: string;
   activity?: Activity;
+  /** The learner's own task (title and link typed by hand). */
+  custom: boolean;
   title: string;
   desc: string;
   note?: string;
@@ -38,23 +43,39 @@ export interface DayView {
   toggle(activityId: string, on: boolean): void;
   setPhrases(v: string): void;
   setNote(v: string): void;
+  // ---- manual edits (P1-5) ----
+  /** The day can be edited: on or after the plan start. */
+  canEdit: boolean;
+  /** The plan was changed by hand (profile.overrides has this day). */
+  edited: boolean;
+  excused?: ExcuseReason;
+  /** Library activities that fit this day and are not in it yet. */
+  library: Activity[];
+  replace(activityId: string, withId: string): void;
+  remove(activityId: string): void;
+  add(activityId: string): void;
+  addCustom(title: string, minutes: number, url?: string): void;
+  excuse(reason: ExcuseReason | null): void;
+  resetEdits(): void;
 }
 
 export function useDayView(k: DateKey): DayView {
-  const { plan, history, content, profile, todayKey, t, status, toggle, setText } = useApp();
+  const { plan, history, content, profile, todayKey, t, status, toggle, setText, editDay, resetDay, setExcused } = useApp();
   const p = plan(k);
   const rec = history[k];
   const st = status(k);
   const topic = content.topics.find((x) => x.id === p.topicId);
+  const level = profileOn(profile, k).level;
   const tasks: DayTask[] = p.items.map((it) => {
     const a = content.activities.find((x) => x.id === it.activityId);
+    const own: Resource[] = it.url ? [{ title: hostOf(it.url), url: it.url, levels: [], free: true }] : [];
     return {
-      activityId: it.activityId, activity: a,
-      title: a ? t.l(a.title) : it.activityId,
-      desc: a ? t.l(a.desc) : "",
+      activityId: it.activityId, activity: a, custom: !a,
+      title: it.title || (a ? t.l(a.title) : it.activityId),
+      desc: a ? t.l(a.desc) : it.url ? hostOf(it.url) : "",
       note: it.note, minutes: it.minutes,
       done: !!rec?.done[it.activityId],
-      resources: (a?.resources ?? []).filter((r) => !r.levels.length || r.levels.includes(profile.level)),
+      resources: [...own, ...(a?.resources ?? []).filter((r) => !r.levels.length || r.levels.includes(level))],
     };
   });
   const totalMinutes = tasks.reduce((s, x) => s + x.minutes, 0);
@@ -62,7 +83,8 @@ export function useDayView(k: DateKey): DayView {
   const idx = k >= profile.startDate ? daysBetween(profile.startDate, k) + 1 : 0;
   const isToday = k === todayKey;
   const pill =
-    st === "full" ? t.t("pill.full", { n: doneMin })
+    p.excused && st === "rest" ? t.any(`pill.${p.excused}`)
+    : st === "full" ? t.t("pill.full", { n: doneMin })
     : st === "part" ? `${doneMin} / ${t.t("min", { n: totalMinutes })}`
     : st === "rest" ? t.t("pill.rest")
     : k < profile.startDate ? t.t("pill.before")
@@ -82,18 +104,34 @@ export function useDayView(k: DateKey): DayView {
     toggle: (id, on) => toggle(k, id, on),
     setPhrases: (v) => setText(k, "phrases", v),
     setNote: (v) => setText(k, "note", v),
+    canEdit: k >= profile.startDate,
+    edited: !!profile.overrides?.[k],
+    excused: p.excused,
+    library: libraryFor(profile, p, content, level),
+    replace: (id, withId) => { const a = byId(withId); if (a) editDay(k, (x) => replaceItem(x, id, a)); },
+    remove: (id) => editDay(k, (x) => removeItem(x, id)),
+    add: (id) => { const a = byId(id); if (a) editDay(k, (x) => addActivity(x, a)); },
+    addCustom: (title, minutes, url) => editDay(k, (x) => addItem(x, customItem(title, minutes, url))),
+    excuse: (reason) => setExcused(k, reason),
+    resetEdits: () => resetDay(k),
   };
+  function byId(id: string) { return content.activities.find((a) => a.id === id); }
+}
+
+function hostOf(url: string) {
+  try { return new URL(url).host.replace(/^www\./, ""); } catch { return url; }
 }
 
 /** Visual status of a day in the week strip, month and year: what the circle/dot shows. */
-export type DayCls = "full" | "part" | "miss" | "rest" | "none" | "future" | "before";
+export type DayCls = "full" | "part" | "miss" | "rest" | "off" | "none" | "future" | "before";
 export const isActive = (c: string) => c === "full" || c === "part";
 
 function useDayCls() {
-  const { todayKey, status, profile } = useApp();
+  const { todayKey, status, profile, plan } = useApp();
   return (k: DateKey): DayCls => {
     const st = status(k);
     if (st === "full" || st === "part") return k > todayKey ? "future" : st;
+    if (st === "rest" && plan(k).excused) return "off";
     if (k > todayKey) return "future";
     if (k < profile.startDate) return "before";
     if (st === "rest") return "rest";
@@ -112,7 +150,7 @@ export function useWeekStrip(anchor?: DateKey): StripDay[] {
     const k = addDays(mon, i);
     return {
       k, dow: t.weekdayShort(k), day: parseKey(k).getDate(), cls: cls(k), isToday: k === todayKey,
-      disabled: k > todayKey || k < profile.startDate, label: t.dayTitle(k),
+      disabled: k < profile.startDate, label: t.dayTitle(k),
     };
   });
 }
@@ -132,7 +170,7 @@ export function useMonth(initial: DateKey) {
     const d = new Date(month.getFullYear(), month.getMonth(), day);
     const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     const c = cls(k);
-    cells.push({ k, day, cls: c, isToday: k === todayKey, label: `${t.dayTitle(k)}${c === "full" ? `, ${t.t("lg.full")}` : c === "part" ? `, ${t.t("lg.part")}` : ""}` });
+    cells.push({ k, day, cls: c, isToday: k === todayKey, label: `${t.dayTitle(k)}${c === "full" ? `, ${t.t("lg.full")}` : c === "part" ? `, ${t.t("lg.part")}` : c === "off" ? `, ${t.t("lg.off")}` : ""}` });
   }
   const startMonth = first(profile.startDate < todayKey ? profile.startDate : todayKey);
   const todayMonth = first(todayKey);
@@ -140,7 +178,8 @@ export function useMonth(initial: DateKey) {
   return {
     title: t.monthLong(month.getMonth()), year: month.getFullYear(), monthIndex: month.getMonth(), key: `${month.getFullYear()}-${month.getMonth()}`,
     dows: t.dows(), cells, dir, color: month.getMonth() + 1,
-    canPrev: month > startMonth, canNext: month < todayMonth,
+    // two months ahead: enough to mark a vacation or edit a coming day
+    canPrev: month > startMonth, canNext: month < new Date(todayMonth.getFullYear(), todayMonth.getMonth() + 2, 1),
     prev: () => go(new Date(month.getFullYear(), month.getMonth() - 1, 1)),
     next: () => go(new Date(month.getFullYear(), month.getMonth() + 1, 1)),
     goTo: (y: number, m: number) => go(new Date(y, m, 1)),
@@ -173,23 +212,23 @@ export function useYear() {
 }
 
 export interface WeekRow extends WeekStat { label: string; minutesLabel: string }
-export interface KindRow { kind: ActivityKind; title: string; minutes: number; share: number; label: string }
+export interface KindRow { kind: ActivityKind | "custom"; title: string; minutes: number; share: number; label: string }
 
 export function useStatsView() {
   const { stats, t, history, plan, content, todayKey } = useApp();
-  const byKind = new Map<ActivityKind, number>();
+  const byKind = new Map<ActivityKind | "custom", number>();
   for (const [k, rec] of Object.entries(history)) {
     if (k > todayKey) continue;
     for (const it of plan(k).items) {
       if (!rec.done[it.activityId]) continue;
       const a = content.activities.find((x) => x.id === it.activityId);
-      if (a) byKind.set(a.kind, (byKind.get(a.kind) ?? 0) + it.minutes);
+      const kind = a ? a.kind : "custom";
+      byKind.set(kind, (byKind.get(kind) ?? 0) + it.minutes);
     }
   }
   const max = Math.max(1, ...byKind.values());
   const kinds: KindRow[] = [...byKind.entries()].sort((a, b) => b[1] - a[1]).map(([kind, minutes]) => {
-    const a = content.activities.find((x) => x.kind === kind);
-    return { kind, minutes, share: minutes / max, title: a ? t.l(a.title) : kind, label: t.t("min", { n: minutes }) };
+    return { kind, minutes, share: minutes / max, title: kind === "custom" ? t.t("de.custom") : t.any(`ak.${kind}`), label: t.t("min", { n: minutes }) };
   });
   const weeks: WeekRow[] = stats.weeks.slice(-12).reverse().map((w) => ({
     ...w,
@@ -240,7 +279,7 @@ export function usePlanView() {
     [t.t("p.minutes"), t.t("min", { n: profile.minutesPerDay })],
     [t.t("p.schedule"), [1, 2, 3, 4, 5, 6, 0].filter((d) => profile.schedule.includes(d)).map((d) => t.dows()[(d + 6) % 7]).join(", ")],
     [t.t("p.weekend"), t.ws(profile.weekendStyle)],
-    [t.t("p.goals"), profile.goals.join(", ")],
+    [t.t("p.goals"), profile.goals.map((g) => t.any(`goal.${g}`)).join(", ")],
     [t.t("p.start"), t.short(profile.startDate)],
   ];
   return { title: t.t("stagesTitle", { target: profile.targetLevel }), progress: info.progress, progressLabel, stages, week, topics, profileRows };

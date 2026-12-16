@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Content, DateKey, DayPlan, History, Profile } from "../types";
-import { buildDay, dayStatus, doneMinutes, keyOf, stats as calcStats } from "../engine";
+import type { Content, DateKey, DayPlan, ExcuseReason, History, Profile } from "../types";
+import {
+  applySettings, autoDay, buildDay, dayStatus, doneMinutes, editDay as engineEditDay, excuse, keyOf,
+  resetDay as engineResetDay, stats as calcStats,
+} from "../engine";
 import { loadContent } from "../content";
 import { LocalStorage, type Storage } from "../storage";
-import { defaultProfile } from "../profile";
 import { makeT } from "../i18n";
 import type { AppState } from "./context";
 
@@ -17,44 +19,59 @@ export function useTodayKey(): DateKey {
   return k;
 }
 
-/** Loads content + profile + history and exposes the actions. null while loading. */
-export function useAppState(storage: Storage = defaultStorage()): AppState | null {
+export type Boot =
+  | { phase: "loading" }
+  /** No profile yet: show the onboarding. Content keeps loading in the background. */
+  | { phase: "onboarding"; content: Content | null; todayKey: DateKey; finish(p: Profile): void }
+  | { phase: "ready"; state: AppState };
+
+/** Loads profile + history (+ content) and exposes the actions. */
+export function useAppState(storage: Storage = defaultStorage()): Boot {
   const [content, setContent] = useState<Content | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [history, setHistory] = useState<History>({});
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const todayKey = useTodayKey();
 
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const [c, p, h] = await Promise.all([loadContent(), storage.loadProfile(), storage.loadHistory()]);
-      let prof = p;
-      if (!prof) {
-        // Temporary until onboarding (P1-4).
-        prof = defaultProfile();
-        await storage.saveProfile(prof);
-      }
+    // content is a separate chunk: the onboarding starts without waiting for it
+    loadContent().then((c) => { if (alive) setContent(c); }, (e) => console.error("english-daily: content", e));
+    Promise.all([storage.loadProfile(), storage.loadHistory()]).then(([p, h]) => {
       if (!alive) return;
-      setContent(c);
-      setProfile(prof);
+      setProfile(p);
       setHistory(h);
-    })();
+    });
     return () => { alive = false; };
+  }, [storage]);
+
+  const saveProfile = useCallback((fn: (p: Profile) => Profile) => {
+    setProfile((prev) => {
+      if (!prev) return prev;
+      const next = fn(prev);
+      if (next !== prev) void storage.saveProfile(next);
+      return next;
+    });
   }, [storage]);
 
   const updateHistory = useCallback((fn: (h: History) => History) => {
     setHistory((prev) => {
       const next = fn(prev);
-      void storage.saveHistory(next);
+      if (next !== prev) void storage.saveHistory(next);
       return next;
     });
+  }, [storage]);
+
+  const finish = useCallback((p: Profile) => {
+    void storage.saveProfile(p);
+    setProfile(p);
   }, [storage]);
 
   useEffect(() => {
     if (profile) document.documentElement.lang = profile.uiLang;
   }, [profile]);
 
-  return useMemo<AppState | null>(() => {
+  const ready = useMemo<AppState | null>(() => {
     if (!content || !profile) return null;
     const cache = new Map<DateKey, DayPlan>();
     const plan = (k: DateKey) => {
@@ -62,10 +79,28 @@ export function useAppState(storage: Storage = defaultStorage()): AppState | nul
       if (!p) cache.set(k, (p = buildDay(profile, k, content, history)));
       return p;
     };
+    /** After a day's plan changed: drop marks of tasks that left the day, recount minutes. */
+    const syncRecord = (k: DateKey, next: Profile) => {
+      const np = buildDay(next, k, content);
+      updateHistory((h) => {
+        const rec = h[k];
+        if (!rec) return h;
+        const ids = new Set(np.items.map((i) => i.activityId));
+        const done = Object.fromEntries(Object.entries(rec.done).filter(([id]) => ids.has(id)));
+        return { ...h, [k]: { ...rec, done, minutes: doneMinutes(np, { ...rec, done }) } };
+      });
+    };
+    const changeDay = (k: DateKey, fn: (p: Profile) => Profile) => {
+      const next = fn(profile);
+      saveProfile(() => next);
+      syncRecord(k, next);
+    };
     return {
       profile, history, content, todayKey, plan,
       t: makeT(profile.uiLang),
       stats: calcStats(history, profile, content, todayKey),
+      toast,
+      notify: (text) => setToast({ id: Date.now(), text }),
       status: (k) => dayStatus(plan(k), history[k]),
       toggle: (k, id, on) =>
         updateHistory((h) => {
@@ -76,9 +111,28 @@ export function useAppState(storage: Storage = defaultStorage()): AppState | nul
         }),
       setText: (k, field, value) =>
         updateHistory((h) => ({ ...h, [k]: { ...(h[k] ?? { done: {}, minutes: 0 }), [field]: value } })),
-      reset: () => { void storage.clear().then(() => location.reload()); },
+      updateProfile: (patch) => saveProfile((p) => applySettings(p, patch, todayKey)),
+      editDay: (k, fn) => changeDay(k, (p) => engineEditDay(p, k, content, fn)),
+      resetDay: (k) => changeDay(k, (p) => engineResetDay(p, k)),
+      setExcused: (k, reason: ExcuseReason | null) => changeDay(k, (p) => {
+        if (reason) return engineEditDay(p, k, content, (x) => excuse(x, reason));
+        const before = p.overrides?.[k]?.before;
+        // the plan before was the engine's own: drop the override instead of freezing it
+        if (!before || JSON.stringify({ ...before, date: k }) === JSON.stringify(autoDay(p, k, content))) return engineResetDay(p, k);
+        return engineEditDay(p, k, content, (x) => excuse(x, null));
+      }),
+      reset: () => {
+        void storage.clear();
+        setHistory({});
+        setProfile(null);
+        location.hash = "";
+      },
     };
-  }, [content, profile, history, todayKey, updateHistory, storage]);
+  }, [content, profile, history, todayKey, toast, updateHistory, saveProfile, storage]);
+
+  if (profile === undefined) return { phase: "loading" };
+  if (profile === null) return { phase: "onboarding", content, todayKey, finish };
+  return ready ? { phase: "ready", state: ready } : { phase: "loading" };
 }
 
 let shared: Storage | null = null;

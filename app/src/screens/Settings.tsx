@@ -1,0 +1,117 @@
+// Settings (P1-5): every profile field. Each change goes through updateProfile, which
+// rebuilds the plan from today and keeps past days (engine/settings.ts).
+import { useCallback, useState, type CSSProperties } from "react";
+import type { Profile } from "../types";
+import { useApp } from "../state/context";
+import type { PlacementResult } from "../placement";
+import {
+  Chips, DaysPicker, Field, GoalsPicker, LangPicker, LevelPicker, MinutesPicker, TargetPicker,
+  TOOLS, TOPIC_TAGS, tagName, toolName, WeekendPicker, weeklyHours,
+} from "../setup/fields";
+import { PlacementRun, PlacementSummary } from "../setup/Placement";
+import { nextLevel } from "../options";
+import { LEVELS } from "../types";
+
+export default function Settings() {
+  const { t, profile, updateProfile, notify, reset, todayKey } = useApp();
+  const [testing, setTesting] = useState(0);
+  const [res, setRes] = useState<PlacementResult | null>(null);
+  const [sure, setSure] = useState(false);
+  const onResult = useCallback((r: PlacementResult) => setRes(r), []);
+
+  const save = (patch: Partial<Profile>, msg = t.t("set.saved")) => { updateProfile(patch); notify(msg); };
+
+  if (testing) {
+    return (
+      <div className="settings is-test">
+        {res
+          ? <PlacementSummary t={t} r={res}
+              onAccept={(level, targetLevel) => { save({ level, targetLevel }, t.t("set.levelSaved", { level })); setRes(null); setTesting(0); }}
+              onRetake={() => { setRes(null); setTesting((n) => n + 1); }} />
+          : <PlacementRun key={testing} t={t} lang={profile.uiLang} seed={`${profile.id}:${todayKey}:${testing}`} onDone={onResult} onQuit={() => setTesting(0)} />}
+      </div>
+    );
+  }
+
+  const sec = (i: number) => ({ "--i": i }) as CSSProperties;
+  return (
+    <>
+      <div className="screen-head">
+        <div>
+          <h1 className="h1">{t.t("settings")}</h1>
+          <p className="sub">{t.t("set.note")}</p>
+        </div>
+      </div>
+      <div className="settings">
+        <section className="card" style={sec(0)}>
+          <Field label={t.t("set.level")}>
+            <LevelPicker compact t={t} value={profile.level} label={t.t("p.level")}
+              onChange={(l) => save({ level: l, ...(LEVELS.indexOf(profile.targetLevel) <= LEVELS.indexOf(l) ? { targetLevel: nextLevel(l) } : {}) }, t.t("set.levelSaved", { level: l }))} />
+          </Field>
+          <Field label={t.t("ob.target")} hint={t.t("ob.targetHint")}>
+            <TargetPicker t={t} level={profile.level} value={profile.targetLevel} onChange={(l) => save({ targetLevel: l })} />
+          </Field>
+          <button type="button" className="pill" onClick={() => { setRes(null); setTesting(1); }}>{t.t("set.retake")}</button>
+        </section>
+
+        <section className="card" style={sec(1)}>
+          <Field label={t.t("set.time")}>
+            <MinutesPicker t={t} value={profile.minutesPerDay} onChange={(m) => save({ minutesPerDay: m })} />
+          </Field>
+          <Field label={t.t("ob.days")}>
+            <DaysPicker t={t} value={profile.schedule} onChange={(s) => save({ schedule: s })} />
+          </Field>
+          {(profile.schedule.includes(0) || profile.schedule.includes(6)) && (
+            <Field label={t.t("ob.weekend")}>
+              <WeekendPicker t={t} value={profile.weekendStyle} onChange={(w) => save({ weekendStyle: w })} />
+            </Field>
+          )}
+          <p className="ob-total">{weeklyHours(t, profile.minutesPerDay, profile.schedule, profile.weekendStyle)}</p>
+        </section>
+
+        <section className="card" style={sec(2)}>
+          <Field label={t.t("p.goals")}>
+            <GoalsPicker t={t} value={profile.goals} onChange={(g) => save({ goals: g })} />
+          </Field>
+        </section>
+
+        <section className="card" style={sec(3)}>
+          <Field label={t.t("set.interests")} hint={t.t("ob.interests.sub")}>
+            <Chips items={TOPIC_TAGS} value={profile.interests} onChange={(x) => save({ interests: x })} label={t.t("set.interests")} name={tagName(t)} />
+          </Field>
+          <Field label={t.t("set.tools")} hint={t.t("ob.toolsHint")}>
+            <Chips items={TOOLS} value={profile.tools} onChange={(x) => save({ tools: x })} label={t.t("set.tools")} name={toolName(t)} />
+          </Field>
+        </section>
+
+        <section className="card" style={sec(4)}>
+          <Field label={t.t("set.lang")}>
+            <LangPicker value={profile.uiLang} onChange={(l) => updateProfile({ uiLang: l })} label={t.t("set.lang")} />
+          </Field>
+          <Field label={t.t("set.start")} hint={t.t("ob.start.sub")}>
+            <label className="date-field is-on">
+              <span>{t.dayTitle(profile.startDate)}</span>
+              <input type="date" aria-label={t.t("set.start")} value={profile.startDate} onChange={(e) => e.target.value && save({ startDate: e.target.value })} />
+            </label>
+          </Field>
+        </section>
+
+        <section className="card data" style={sec(5)}>
+          <Field label={t.t("set.data")} hint={t.t("set.dataNote")}>
+            {/* P1-6: <DataTransfer /> from ../components/DataTransfer (export, import, move to another device) goes here. */}
+          </Field>
+        </section>
+
+        <section className="card danger" style={sec(6)}>
+          <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />
+          {sure ? (
+            <div className="row confirm">
+              <button type="button" className="pill is-danger" onClick={reset}>{t.t("set.resetSure")}</button>
+              <button type="button" className="pill ghost" onClick={() => setSure(false)}>{t.t("set.cancel")}</button>
+            </div>
+          ) : <button type="button" className="pill" onClick={() => setSure(true)}>{t.t("set.reset")}</button>}
+        </section>
+      </div>
+    </>
+  );
+}

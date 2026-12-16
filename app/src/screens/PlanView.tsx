@@ -4,7 +4,7 @@ import { usePlanView } from "../state/views";
 import Bar from "../components/Bar";
 
 export default function PlanView() {
-  const { t, reset } = useApp();
+  const { t } = useApp();
   const v = usePlanView();
   const nowIdx = v.stages.findIndex((s) => s.now);
   return (
@@ -51,7 +51,7 @@ export default function PlanView() {
           <h2>{t.t("profile")}</h2>
           <dl className="kv">{v.profileRows.map(([k, val]) => [<dt key={`k${k}`}>{k}</dt>, <dd key={`v${k}`}>{val}</dd>])}</dl>
           <p className="note">{t.t("profileNote")}</p>
-          <button type="button" className="pill" onClick={() => { if (confirm(t.t("resetConfirm"))) reset(); }}>{t.t("reset")}</button>
+          <a className="pill" href="#settings">{t.t("openSettings")}</a>
         </section>
       </div>
     </>
