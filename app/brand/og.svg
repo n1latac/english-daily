@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- OG image, «Маршрут v3». Rendered to public/og.png by brand/render.mjs (fonts from public/fonts). -->
+  <style>
+    @font-face { font-family: "Literata"; src: url("../public/fonts/literata.woff2") format("woff2"); font-weight: 400 700; }
+    @font-face { font-family: "Golos Text"; src: url("../public/fonts/golos-text.woff2") format("woff2"); font-weight: 400 700; }
+    .serif { font-family: "Literata", Georgia, serif; font-weight: 600; }
+    .ui { font-family: "Golos Text", system-ui, sans-serif; }
+  </style>
+  <rect width="1200" height="630" fill="#efede6"/>
+  <!-- brand -->
+  <g transform="translate(80 84)">
+    <path d="M0 0h52" stroke="#2f4bd8" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="26" cy="0" r="12" fill="#fbfaf6" stroke="#1c2240" stroke-width="6"/>
+    <text x="76" y="10" class="ui" font-size="30" font-weight="700" fill="#1c2240">English Daily</text>
+  </g>
+  <text x="78" y="236" class="serif" font-size="88" letter-spacing="-2.2" fill="#1c2240">Английский</text>
+  <text x="78" y="330" class="serif" font-size="88" letter-spacing="-2.2" fill="#1c2240">каждый день</text>
+  <text x="80" y="398" class="ui" font-size="30" fill="#5f647a">План под твой уровень, цель и время</text>
+  <!-- route -->
+  <g transform="translate(80 520)">
+    <path d="M0 0H1040" stroke="#e2ded3" stroke-width="14" stroke-linecap="round"/>
+    <path d="M0 0H560" stroke="#2f4bd8" stroke-width="14" stroke-linecap="round"/>
+    <g class="serif" font-size="30" fill="#1c2240" text-anchor="middle">
+      <circle cx="20" cy="0" r="18" fill="#2f4bd8" stroke="#fbfaf6" stroke-width="6"/><text x="20" y="66">A1</text>
+      <circle cx="280" cy="0" r="18" fill="#2f4bd8" stroke="#fbfaf6" stroke-width="6"/><text x="280" y="66">A2</text>
+      <circle cx="560" cy="0" r="26" fill="#fbfaf6" stroke="#e8502f" stroke-width="9"/><circle cx="560" cy="0" r="38" fill="none" stroke="#e8502f" stroke-width="3" opacity=".35"/><text x="560" y="74" fill="#e8502f">B1</text>
+      <circle cx="800" cy="0" r="18" fill="#fbfaf6" stroke="#d9d5c9" stroke-width="6"/><text x="800" y="66" fill="#5f647a">B2</text>
+      <circle cx="1020" cy="0" r="18" fill="#fbfaf6" stroke="#d9d5c9" stroke-width="6"/><text x="1020" y="66" fill="#5f647a">C1</text>
+    </g>
+  </g>
+  <!-- streak board -->
+  <g transform="translate(902 168)">
+    <rect width="96" height="128" rx="10" fill="#2f4bd8"/><rect x="108" width="96" height="128" rx="10" fill="#2f4bd8"/>
+    <text x="48" y="96" class="serif" font-size="84" fill="#fff" text-anchor="middle">2</text>
+    <text x="156" y="96" class="serif" font-size="84" fill="#fff" text-anchor="middle">3</text>
+    <text x="102" y="170" class="ui" font-size="24" font-weight="600" fill="#5f647a" text-anchor="middle">дня подряд</text>
+  </g>
+</svg>
