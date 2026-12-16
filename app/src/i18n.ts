@@ -93,6 +93,8 @@ const S = {
   streakShort: { ru: "{days} подряд", uk: "{days} поспіль", en: "{days} in a row" },
   streakAria: { ru: "Серия: {n} {days} подряд", uk: "Серія: {n} {days} поспіль", en: "Streak: {n} days in a row" },
   mark: { ru: "Отметить: {x}", uk: "Відмітити: {x}", en: "Mark: {x}" },
+  "sr.marked": { ru: "Отмечено: {x}", uk: "Відмічено: {x}", en: "Done: {x}" },
+  "sr.unmarked": { ru: "Отметка снята: {x}", uk: "Відмітку знято: {x}", en: "Unmarked: {x}" },
   timer: { ru: "Таймер", uk: "Таймер", en: "Timer" },
   more: { ru: "Подробнее", uk: "Докладніше", en: "Details" },
   theme: { ru: "Сменить тему", uk: "Змінити тему", en: "Switch theme" },

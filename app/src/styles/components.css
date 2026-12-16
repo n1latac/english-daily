@@ -75,7 +75,9 @@
 .wd.part i { box-shadow: inset 0 0 0 2.5px var(--c-accent); }
 .wd.miss i, .wd.rest i { background: transparent; box-shadow: none; color: var(--c-ink-2); }
 .wd.is-today:not(.full) i { box-shadow: inset 0 0 0 2.5px var(--c-here); }
-.wd.future i, .wd.before i { background: transparent; box-shadow: none; color: var(--c-ink-2); opacity: .55; }
+.wd.future i, .wd.before i { background: transparent; box-shadow: none; color: var(--c-ink-2); }
+.wd.future i { font-weight: 400; } /* без прозрачности: текст держит 4.5:1, как будущие дни в календаре */
+.wd.before i { opacity: .55; }      /* до старта — неактивная кнопка */
 .wd.is-selected::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--c-ink); animation: pop var(--t-mid) var(--ease-pop); }
 .wd.is-pop i { animation: wd-pop 480ms var(--ease-pop); }
 .wd:disabled { cursor: default; }
@@ -164,7 +166,9 @@
 .cell.full { color: var(--c-surface); }
 .cell.part i { background: var(--c-surface); box-shadow: inset 0 0 0 3px var(--c-mc); }
 .cell.miss, .cell.rest { color: var(--c-ink-2); }
-.cell.future, .cell.before { color: var(--c-ink-2); opacity: .45; cursor: default; }
+/* будущие дни не гасим прозрачностью (текст должен держать контраст 4.5:1), а пишем тоньше; до старта — неактивны */
+.cell.future { color: var(--c-ink-2); font-weight: 400; cursor: default; }
+.cell.before { color: var(--c-ink-2); opacity: .45; cursor: default; }
 .cell.today:not(.full) i { background: var(--c-surface); box-shadow: inset 0 0 0 3px var(--c-here); }
 .cell.today::before { content: ""; position: absolute; width: 46px; height: 46px; left: 50%; top: 50%; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px solid var(--c-here); animation: ping 2.4s var(--ease-out) infinite; }
 .cell:not(:disabled):active i { transform: scale(.9); }
@@ -206,7 +210,9 @@
   transform: translate(-50%, 105%); transition: transform 440ms var(--ease-out);
   background: var(--c-bg); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-sheet); padding: var(--sp-3) 20px calc(26px + var(--safe-b)); }
 .sheet.on { transform: translate(-50%, 0); }
-.sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--c-line); margin: 0 auto 14px; touch-action: none; }
+/* ручка: полоска 40×4, но зона нажатия и рамка фокуса 64×24 */
+.sheet .grab { display: block; width: 64px; height: 24px; margin: -10px auto 4px; border-radius: var(--r-pill); touch-action: none; }
+.sheet .grab::before { content: ""; display: block; width: 40px; height: 4px; margin: 10px auto; border-radius: 4px; background: var(--c-line); }
 .sheet-head { touch-action: none; }
 .sheet.on .sheet-body { animation: rise var(--t-mid) var(--ease-out) both; animation-delay: 120ms; }
 .sheet h3 { margin: 0; font: 600 28px/1.1 var(--f-serif); letter-spacing: -.02em; }

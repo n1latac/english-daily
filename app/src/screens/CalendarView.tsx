@@ -45,7 +45,7 @@ export default function CalendarView() {
           {mode === "month"
             ? <MonthGrid m={m} onPick={setOpen} prevLabel={t.t("prevMonth")} nextLabel={t.t("nextMonth")} />
             : <YearGrid months={y.months} onPick={(yy, mm) => { m.goTo(yy, mm); setMode("month"); }}
-                label={(mm) => `${mm.title}: ${mm.active} ${t.days(mm.active)}`} />}
+                daysWord={(n) => t.days(n)} />}
         </div>
         <div className="side">
           <div className="card legend">
@@ -62,7 +62,7 @@ export default function CalendarView() {
             ))}
           </div>
           <div className="card level">
-            <h3>{t.t("levelTitle", { level: profile.level, target: profile.targetLevel })}</h3>
+            <h2>{t.t("levelTitle", { level: profile.level, target: profile.targetLevel })}</h2>
             <p>{t.t("levelNote")}</p>
             <a className="pill" href="#plan">{t.t("openPlan")}</a>
           </div>

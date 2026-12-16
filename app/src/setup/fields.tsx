@@ -140,9 +140,9 @@ export function DaysPicker({ t, value, onChange }: { t: T; value: number[]; onCh
       {WEEK_ORDER.map((d, i) => {
         const on = value.includes(d);
         return (
-          <button key={d} type="button" className="day" aria-pressed={on} aria-label={long[i]}
+          <button key={d} type="button" className="day" aria-pressed={on}
             onClick={() => { if (on && value.length <= 1) return; onChange(toggle(value, d).sort()); }}>
-            <i>{names[i]}</i>
+            <i>{names[i]}</i><span className="sr">, {long[i]}</span>
           </button>
         );
       })}
@@ -174,7 +174,7 @@ export function weeklyHours(t: T, minutesPerDay: number, schedule: number[], wee
 export function Field({ label, children, hint }: { label: string; children?: ReactNode; hint?: string }) {
   return (
     <div className="set-field">
-      <h3>{label}</h3>
+      <h2>{label}</h2>
       {hint && <p className="hint">{hint}</p>}
       {children}
     </div>

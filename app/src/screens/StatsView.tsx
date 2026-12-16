@@ -24,7 +24,7 @@ export default function StatsView() {
               {weeks.map((w) => (
                 <div className="meter" key={w.weekStart}>
                   <span>{w.label}</span>
-                  <Bar value={w.completion} />
+                  <Bar value={w.completion} label={w.label} />
                   <span className="num">{w.minutesLabel}</span>
                 </div>
               ))}
@@ -38,7 +38,7 @@ export default function StatsView() {
               {kinds.map((k) => (
                 <div className="meter" key={k.kind}>
                   <span>{k.title}</span>
-                  <Bar value={k.share} />
+                  <Bar value={k.share} label={k.title} />
                   <span className="num">{k.label}</span>
                 </div>
               ))}
