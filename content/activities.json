@@ -685,5 +685,56 @@
       { "title": "TOEFL iBT: free practice", "url": "https://www.ets.org/toefl/test-takers/ibt/prepare.html", "levels": ["B2", "C1"], "free": true },
       { "title": "Cambridge English: for learners", "url": "https://www.cambridgeenglish.org/learners/", "levels": ["B1", "B2", "C1"], "free": true }
     ]
+  },
+  {
+    "id": "vocab-academic",
+    "kind": "vocab",
+    "title": { "ru": "Академическая лексика", "uk": "Академічна лексика", "en": "Academic vocabulary" },
+    "desc": { "ru": "Возьми 5 слов или связок из академического списка (however, in contrast, account for) и напиши с каждым одно предложение по теме недели. Прочитай вслух и отметь, какое было труднее всего вставить естественно.", "uk": "Візьми 5 слів або зв'язок з академічного списку (however, in contrast, account for) і напиши з кожним одне речення на тему тижня. Прочитай уголос і познач, яке було найважче вставити природно.", "en": "Take 5 words or linkers from an academic word list (however, in contrast, account for) and write one sentence with each about this week's topic. Read them aloud and mark the one that was hardest to use naturally." },
+    "minutes": { "min": 5, "default": 10, "max": 15 },
+    "levels": ["B1", "B2", "C1"],
+    "goals": ["study", "exam", "work-general"],
+    "weight": 2,
+    "resources": [
+      { "title": "OPAL: Oxford Phrasal Academic Lexicon", "url": "https://www.oxfordlearnersdictionaries.com/wordlists/opal", "levels": ["B2", "C1"], "free": true },
+      { "title": "Cambridge Dictionary", "url": "https://dictionary.cambridge.org/", "levels": ["B1", "B2", "C1"], "free": true }
+    ]
+  },
+  {
+    "id": "write-summary",
+    "kind": "write",
+    "title": { "ru": "Пересказ в трёх предложениях", "uk": "Переказ у трьох реченнях", "en": "Three-sentence summary" },
+    "desc": { "ru": "Возьми статью или видео, которые ты читал или смотрел на этой неделе, и уложи суть в 3 предложения своими словами: о чём, главный довод, твоё мнение. Без копирования фраз из оригинала.", "uk": "Візьми статтю чи відео, які ти читав або дивився цього тижня, і вклади суть у 3 речення своїми словами: про що, головний аргумент, твоя думка. Без копіювання фраз з оригіналу.", "en": "Pick an article or video you read or watched this week and boil it down to 3 sentences in your own words: what it's about, the main argument, and what you think. Don't copy any phrases from the original." },
+    "minutes": { "min": 5, "default": 10, "max": 15 },
+    "levels": ["B1", "B2", "C1"],
+    "goals": ["study", "exam", "work-general", "work-it"],
+    "weight": 2,
+    "resources": [
+      { "title": "Write & Improve (Cambridge)", "url": "https://writeandimprove.com/", "levels": ["B1", "B2", "C1"], "free": true }
+    ]
+  },
+  {
+    "id": "speak-travel-situations",
+    "kind": "speak",
+    "title": { "ru": "Сложные ситуации в поездке", "uk": "Складні ситуації в подорожі", "en": "Tricky travel situations" },
+    "desc": { "ru": "Выбери ситуацию: отменили рейс, номер не тот, что бронировал, в счёте лишняя строка. Скажи вслух 1–2 минуты: опиши проблему, вежливо, но твёрдо попроси решение и предложи свой вариант. Повтори, сделав ответ короче и увереннее.", "uk": "Обери ситуацію: скасували рейс, номер не той, що бронював, у рахунку зайвий рядок. Скажи вголос 1–2 хвилини: опиши проблему, ввічливо, але твердо попроси розв'язання і запропонуй свій варіант. Повтори, зробивши відповідь коротшою та впевненішою.", "en": "Pick a situation: a cancelled flight, a room that isn't what you booked, an extra charge on the bill. Speak for 1–2 minutes: describe the problem, ask for a fix politely but firmly, and suggest your own solution. Then do it again, shorter and more confident." },
+    "minutes": { "min": 5, "default": 10, "max": 15 },
+    "levels": ["B2", "C1"],
+    "goals": ["travel", "relocation", "speaking"],
+    "weight": 2
+  },
+  {
+    "id": "vocab-travel-phrases",
+    "kind": "vocab",
+    "title": { "ru": "Фразы опытного путешественника", "uk": "Фрази досвідченого мандрівника", "en": "Phrases for seasoned travellers" },
+    "desc": { "ru": "Собери 6 фраз уровнем выше «где вокзал?»: попросить о компенсации, договориться о скидке, описать место ярко (off the beaten track, a tourist trap). Скажи каждую в своём примере и запиши две лучшие в тетрадь.", "uk": "Збери 6 фраз рівнем вище за «де вокзал?»: попросити компенсацію, домовитися про знижку, яскраво описати місце (off the beaten track, a tourist trap). Скажи кожну у своєму прикладі й запиши дві найкращі в зошит.", "en": "Collect 6 phrases a step beyond 'where's the station?': asking for compensation, negotiating a discount, describing a place vividly (off the beaten track, a tourist trap). Say each in an example of your own and note the best two in your notebook." },
+    "minutes": { "min": 5, "default": 10, "max": 15 },
+    "levels": ["B2", "C1"],
+    "goals": ["travel", "relocation"],
+    "weight": 2,
+    "resources": [
+      { "title": "Cambridge Dictionary", "url": "https://dictionary.cambridge.org/", "levels": ["B2", "C1"], "free": true },
+      { "title": "YouGlish", "url": "https://youglish.com/", "levels": ["B2", "C1"], "free": true }
+    ]
   }
 ]

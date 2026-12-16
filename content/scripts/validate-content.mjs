@@ -32,8 +32,13 @@ const GOAL_TAGS = {
 
 /** Coverage thresholds. */
 const MIN_TOPICS_PER_LEVEL = 12;
-const MIN_TOPICS_PER_LEVEL_GOAL = 2;
-const MIN_ACTIVITIES_PER_LEVEL_GOAL = 8; // for a profile with no tools at all
+const MIN_TOPICS_PER_LEVEL_GOAL = 5;
+const MIN_ACTIVITIES_PER_LEVEL_GOAL = 10; // for a profile with no tools at all
+// A 15-minute day (and a 10-minute light day) needs activities that fit in 5–10 minutes.
+const SHORT_DAY_MAX_MIN = 10; // an activity is "short" if minutes.min ≤ this
+const MIN_SHORT_ACTIVITIES_PER_LEVEL_GOAL = 8;
+const MIN_SHORT_KINDS_PER_LEVEL_GOAL = 5;
+const MIN_FIVE_MINUTE_ACTIVITIES_PER_LEVEL_GOAL = 4; // minutes.min = 5
 const MIN_KINDS_PER_LEVEL_GOAL = 6;
 const REQUIRED_KINDS = ["vocab", "listen", "speak", "read", "grammar", "review"];
 
@@ -240,12 +245,18 @@ for (const level of LEVELS) {
     const all = activities.filter((a) => a.levels.includes(level) && goalOk(a, goal));
     const noTools = all.filter((a) => !a.needsTool);
     const kinds = new Set(noTools.map((a) => a.kind));
+    const short = noTools.filter((a) => a.minutes.min <= SHORT_DAY_MAX_MIN);
+    const shortKinds = new Set(short.map((a) => a.kind));
+    const fiveMin = noTools.filter((a) => a.minutes.min <= 5);
     row.cells[goal] = { topics: gt.length, acts: all.length, free: noTools.length };
     const where = `coverage ${level} × ${goal}`;
     if (gt.length < MIN_TOPICS_PER_LEVEL_GOAL) err(where, `${gt.length} topics, need ≥ ${MIN_TOPICS_PER_LEVEL_GOAL}`);
     if (noTools.length < MIN_ACTIVITIES_PER_LEVEL_GOAL) err(where, `${noTools.length} tool-free activities, need ≥ ${MIN_ACTIVITIES_PER_LEVEL_GOAL}`);
     if (kinds.size < MIN_KINDS_PER_LEVEL_GOAL) err(where, `${kinds.size} activity kinds without tools, need ≥ ${MIN_KINDS_PER_LEVEL_GOAL}`);
     for (const k of REQUIRED_KINDS) if (!kinds.has(k)) err(where, `no tool-free "${k}" activity`);
+    if (short.length < MIN_SHORT_ACTIVITIES_PER_LEVEL_GOAL) err(where, `${short.length} tool-free activities with min ≤ ${SHORT_DAY_MAX_MIN} minutes, need ≥ ${MIN_SHORT_ACTIVITIES_PER_LEVEL_GOAL} for a 15-minute day`);
+    if (shortKinds.size < MIN_SHORT_KINDS_PER_LEVEL_GOAL) err(where, `${shortKinds.size} kinds among short activities, need ≥ ${MIN_SHORT_KINDS_PER_LEVEL_GOAL}`);
+    if (fiveMin.length < MIN_FIVE_MINUTE_ACTIVITIES_PER_LEVEL_GOAL) err(where, `${fiveMin.length} tool-free 5-minute activities, need ≥ ${MIN_FIVE_MINUTE_ACTIVITIES_PER_LEVEL_GOAL}`);
   }
   table.push(row);
 }

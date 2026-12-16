@@ -1001,5 +1001,328 @@
       "What problem will future generations blame us for?",
       "If you could send one message to people in 2100, what would it be?"
     ]
+  },
+  {
+    "id": "apps-at-work",
+    "title": { "ru": "Программы на работе", "uk": "Програми на роботі", "en": "Apps and tools at work" },
+    "hint": { "ru": "компьютер, программы, что нравится, что раздражает", "uk": "комп'ютер, програми, що подобається, що дратує", "en": "computer, software, what you like, what annoys you" },
+    "levels": ["A1", "A2"],
+    "tags": ["work-it", "tech"],
+    "prompts": [
+      "Do you use a laptop or a desktop computer at work?",
+      "What programs do you open every morning?",
+      "Do you use Windows, macOS or Linux?",
+      "What is your favourite app for work? Why?",
+      "How many hours a day do you look at a screen?",
+      "Which app do you not like? What is the problem with it?",
+      "What do you do when your computer is very slow?",
+      "Tell me about a new tool you started using this year."
+    ]
+  },
+  {
+    "id": "video-calls",
+    "title": { "ru": "Созвоны и видеовстречи", "uk": "Дзвінки й відеозустрічі", "en": "Video calls" },
+    "hint": { "ru": "привет и прощание, «тебя не слышно», камера, как часто", "uk": "привітання і прощання, «тебе не чути», камера, як часто", "en": "hello and goodbye, 'I can't hear you', camera, how often" },
+    "levels": ["A1", "A2"],
+    "tags": ["work-it", "work-general", "tech"],
+    "prompts": [
+      "How many calls do you have in a day?",
+      "Do you use Zoom, Teams, Google Meet or something else?",
+      "Do you turn your camera on or off?",
+      "What do you say at the start of a call?",
+      "What do you say when you can't hear someone?",
+      "Where do you sit when you have a call?",
+      "Do you like calls or do you prefer messages? Why?",
+      "Tell me about a funny or strange thing that happened on a call."
+    ]
+  },
+  {
+    "id": "my-team",
+    "title": { "ru": "Моя команда", "uk": "Моя команда", "en": "My team" },
+    "hint": { "ru": "кто в команде, кто что делает, где сидите, обед вместе", "uk": "хто в команді, хто що робить, де сидите, обід разом", "en": "who's on the team, who does what, where you sit, lunch together" },
+    "levels": ["A1", "A2"],
+    "tags": ["work-it", "work-general", "social"],
+    "prompts": [
+      "How many people are there in your team?",
+      "Who is your manager?",
+      "What does each person in your team do?",
+      "Do you work in the same office or in different cities?",
+      "Do you have lunch with your colleagues?",
+      "Who do you ask for help when you have a problem?",
+      "What do you like about your team?",
+      "Describe a good day at work with your team."
+    ]
+  },
+  {
+    "id": "jobs-professions",
+    "title": { "ru": "Профессии", "uk": "Професії", "en": "Jobs and professions" },
+    "hint": { "ru": "кем работают родные, где работают, работа мечты", "uk": "ким працюють рідні, де працюють, робота мрії", "en": "family members' jobs, workplaces, dream job" },
+    "levels": ["A1", "A2"],
+    "tags": ["work-general", "personal"],
+    "prompts": [
+      "What do you do?",
+      "What do your parents do?",
+      "Where does a nurse work? And a chef?",
+      "What job did you want when you were a child?",
+      "Which jobs are very difficult, in your opinion?",
+      "Do you know someone with an interesting job? What do they do?",
+      "Would you like to work outside or in an office? Why?",
+      "What is your dream job and why?"
+    ]
+  },
+  {
+    "id": "english-lessons",
+    "title": { "ru": "Как я учу английский", "uk": "Як я вчу англійську", "en": "My English lessons" },
+    "hint": { "ru": "зачем учишь, когда, что легко, что трудно", "uk": "навіщо вчиш, коли, що легко, що важко", "en": "why you learn, when, what's easy, what's hard" },
+    "levels": ["A1", "A2"],
+    "tags": ["study", "exam"],
+    "prompts": [
+      "Why do you learn English?",
+      "When do you study English: in the morning or in the evening?",
+      "How many minutes a day do you study?",
+      "What is easy for you in English? What is difficult?",
+      "Do you have a teacher or do you study alone?",
+      "What English words do you use every day?",
+      "What app or book do you use to learn?",
+      "What do you want to do in English one year from now?"
+    ]
+  },
+  {
+    "id": "school-days",
+    "title": { "ru": "Школьные годы", "uk": "Шкільні роки", "en": "School days" },
+    "hint": { "ru": "школа, любимые предметы, учителя, одноклассники", "uk": "школа, улюблені предмети, вчителі, однокласники", "en": "your school, favourite subjects, teachers, classmates" },
+    "levels": ["A1", "A2"],
+    "tags": ["study", "personal"],
+    "prompts": [
+      "Where was your school?",
+      "What was your favourite subject?",
+      "What subject did you not like?",
+      "Who was your favourite teacher?",
+      "What time did school start?",
+      "What did you do in the breaks between lessons?",
+      "Were you a good student? Why or why not?",
+      "What do you remember about your first day at school?"
+    ]
+  },
+  {
+    "id": "in-class",
+    "title": { "ru": "На уроке", "uk": "На уроці", "en": "In class" },
+    "hint": { "ru": "попросить повторить, спросить слово, понять задание", "uk": "попросити повторити, спитати слово, зрозуміти завдання", "en": "asking to repeat, asking for a word, understanding a task" },
+    "levels": ["A1", "A2"],
+    "tags": ["study", "exam", "social"],
+    "prompts": [
+      "What do you say when you don't understand?",
+      "How do you ask what a word means?",
+      "How do you ask someone to speak more slowly?",
+      "How do you spell your name?",
+      "What things do you have on your desk when you study?",
+      "Do you like working in pairs or alone? Why?",
+      "Do you ask questions in class or do you stay quiet?",
+      "What makes a lesson interesting for you?"
+    ]
+  },
+  {
+    "id": "holiday-plans",
+    "title": { "ru": "Планы на отпуск", "uk": "Плани на відпустку", "en": "Holiday plans" },
+    "hint": { "ru": "куда поедешь, с кем, на сколько, что будешь делать", "uk": "куди поїдеш, з ким, на скільки, що робитимеш", "en": "where you're going, who with, how long, what you'll do" },
+    "levels": ["A1", "A2"],
+    "tags": ["travel", "fun"],
+    "prompts": [
+      "Do you like holidays at the sea or in the mountains?",
+      "Where do you want to go next summer?",
+      "Who do you usually go on holiday with?",
+      "Do you like hot or cold places?",
+      "How long is a good holiday for you?",
+      "What do you like doing on holiday?",
+      "Do you take a lot of photos when you travel?",
+      "Tell me about your perfect holiday day."
+    ]
+  },
+  {
+    "id": "packing-trip",
+    "title": { "ru": "Собираемся в поездку", "uk": "Збираємося в подорож", "en": "Packing for a trip" },
+    "hint": { "ru": "чемодан, документы, что взять, что забыл", "uk": "валіза, документи, що взяти, що забув", "en": "suitcase, documents, what to take, what you forgot" },
+    "levels": ["A1", "A2"],
+    "tags": ["travel", "daily"],
+    "prompts": [
+      "Do you have a big suitcase or a small backpack?",
+      "What do you always take on a trip?",
+      "What documents do you need when you travel?",
+      "Do you pack the day before or on the same day?",
+      "What clothes do you take for a weekend trip?",
+      "Do you take too many things or too few?",
+      "What did you forget on your last trip?",
+      "What is the most useful thing to take on holiday? Why?"
+    ]
+  },
+  {
+    "id": "weekend",
+    "title": { "ru": "Мои выходные", "uk": "Мої вихідні", "en": "My weekend" },
+    "hint": { "ru": "суббота и воскресенье, отдых, кино, игры, друзья", "uk": "субота й неділя, відпочинок, кіно, ігри, друзі", "en": "Saturday and Sunday, rest, films, games, friends" },
+    "levels": ["A1", "A2"],
+    "tags": ["fun", "daily", "social"],
+    "prompts": [
+      "What time do you get up at the weekend?",
+      "Do you stay at home or go out on Saturday?",
+      "What did you do last weekend?",
+      "Do you watch films or play games at the weekend?",
+      "Who do you see at the weekend?",
+      "What is your favourite thing to do on Sunday?",
+      "Is your weekend busy or quiet?",
+      "Describe a perfect weekend for you."
+    ]
+  },
+  {
+    "id": "online-learning",
+    "title": { "ru": "Онлайн-курсы и самообучение", "uk": "Онлайн-курси та самонавчання", "en": "Online courses and self-study" },
+    "hint": { "ru": "курсы, мотивация, бросить на полпути, что работает", "uk": "курси, мотивація, кинути на півдорозі, що працює", "en": "courses, motivation, giving up halfway, what works" },
+    "levels": ["B1", "B2"],
+    "tags": ["study", "tech"],
+    "prompts": [
+      "Have you ever taken an online course? What was it about?",
+      "Did you finish it? Why or why not?",
+      "What helps you stay motivated when you study alone?",
+      "Do you prefer videos, texts or live lessons? Why?",
+      "Is a free course as good as a paid one?",
+      "What is the most useful thing you have learnt from the internet?",
+      "Should online certificates count as much as university degrees?",
+      "How will learning change in the next ten years, in your opinion?"
+    ]
+  },
+  {
+    "id": "exams-tests",
+    "title": { "ru": "Экзамены и тесты", "uk": "Іспити й тести", "en": "Exams and tests" },
+    "hint": { "ru": "подготовка, волнение, удачный и неудачный экзамен, честность оценок", "uk": "підготовка, хвилювання, вдалий і невдалий іспит, чесність оцінок", "en": "preparation, nerves, a good and a bad exam, whether grades are fair" },
+    "levels": ["B1", "B2"],
+    "tags": ["exam", "study", "personal"],
+    "prompts": [
+      "What was the last exam you took?",
+      "How do you usually prepare for an exam?",
+      "Do you get nervous before tests? What do you do about it?",
+      "Tell me about an exam that went better or worse than you expected.",
+      "Is it better to study a little every day or a lot just before the exam?",
+      "Are written exams a fair way to measure what people know?",
+      "Should students be allowed to use the internet during exams?",
+      "What would a better way of testing language skills look like?"
+    ]
+  },
+  {
+    "id": "travel-problems",
+    "title": { "ru": "Когда в поездке что-то пошло не так", "uk": "Коли в подорожі щось пішло не так", "en": "When travel goes wrong" },
+    "hint": { "ru": "задержки, потерянный багаж, жалобы, как выкрутиться", "uk": "затримки, загублений багаж, скарги, як дати раду", "en": "delays, lost luggage, complaints, how to sort it out" },
+    "levels": ["B1", "B2"],
+    "tags": ["travel"],
+    "prompts": [
+      "Have you ever missed a train or a flight?",
+      "What would you do if your luggage didn't arrive?",
+      "Tell me about a hotel room that wasn't what you expected.",
+      "How do you complain politely in English?",
+      "Have you ever been ill or hurt while travelling?",
+      "Is travel insurance worth the money?",
+      "What is the best way to stay calm when plans fall apart?",
+      "Which travel disaster makes a good story now, even if it wasn't fun at the time?"
+    ]
+  },
+  {
+    "id": "digital-nomads",
+    "title": { "ru": "Цифровые кочевники", "uk": "Цифрові кочівники", "en": "Digital nomads" },
+    "hint": { "ru": "работа из разных стран, визы, налоги, одиночество, влияние на местных", "uk": "робота з різних країн, візи, податки, самотність, вплив на місцевих", "en": "working from different countries, visas, taxes, loneliness, impact on locals" },
+    "levels": ["B2", "C1"],
+    "tags": ["travel", "work-it", "relocation"],
+    "prompts": [
+      "Would you like to work from a different country every few months?",
+      "What do you need to work well when you're on the move?",
+      "Which cities are popular with digital nomads, and why?",
+      "What are the hidden costs of this lifestyle?",
+      "How do time zones affect a remote team?",
+      "Do digital nomads help local economies or push up prices for locals?",
+      "Should countries compete for remote workers with special visas?",
+      "Is the nomad lifestyle sustainable in the long run, or is it a phase?"
+    ]
+  },
+  {
+    "id": "solo-travel",
+    "title": { "ru": "Путешествовать одному", "uk": "Подорожувати самому", "en": "Travelling alone" },
+    "hint": { "ru": "свобода, безопасность, знакомства, одиночество", "uk": "свобода, безпека, знайомства, самотність", "en": "freedom, safety, meeting people, loneliness" },
+    "levels": ["B2", "C1"],
+    "tags": ["travel", "personal"],
+    "prompts": [
+      "Have you ever travelled on your own? Where did you go?",
+      "What are the main advantages of travelling solo?",
+      "What would worry you most about a trip alone?",
+      "How do solo travellers usually meet other people?",
+      "Do you think travelling alone changes the way you see a place?",
+      "Is solo travel equally safe for everyone? Why or why not?",
+      "Some say you only really get to know yourself on a solo trip. Do you agree?",
+      "Has social media made solo travel less of an adventure?"
+    ]
+  },
+  {
+    "id": "expat-life",
+    "title": { "ru": "Жизнь экспата", "uk": "Життя експата", "en": "Expat life and belonging" },
+    "hint": { "ru": "чувство дома, экспатский пузырь, ностальгия, вернуться или остаться", "uk": "відчуття дому, експатська бульбашка, ностальгія, повернутися чи залишитися", "en": "feeling at home, the expat bubble, homesickness, going back or staying" },
+    "levels": ["B2", "C1"],
+    "tags": ["relocation", "culture", "travel"],
+    "prompts": [
+      "How long does it take for a new city to start feeling like home?",
+      "Do most of your friends abroad come from your own country? Why?",
+      "What do you miss most about home, and what don't you miss at all?",
+      "Is the word 'expat' different from 'immigrant'? Who gets called what?",
+      "How much should newcomers adapt to local customs?",
+      "Can you belong to two countries at once, or do you end up belonging to neither?",
+      "What does a successful integration actually look like?",
+      "What would make you decide to go back for good?"
+    ]
+  },
+  {
+    "id": "workplace-culture",
+    "title": { "ru": "Рабочая культура и обратная связь", "uk": "Робоча культура та зворотний зв'язок", "en": "Workplace culture and feedback" },
+    "hint": { "ru": "прямота, иерархия, как хвалить и критиковать, различия между странами", "uk": "прямота, ієрархія, як хвалити й критикувати, відмінності між країнами", "en": "directness, hierarchy, praise and criticism, differences between countries" },
+    "levels": ["B2", "C1"],
+    "tags": ["work-general", "culture"],
+    "prompts": [
+      "How would you describe the culture at your current or last workplace?",
+      "Do people at your work call the boss by their first name?",
+      "How do you prefer to receive criticism: directly or gently?",
+      "Tell me about the most useful piece of feedback you've ever had.",
+      "How does feedback differ between cultures you've worked with?",
+      "Can a company have a strong culture if everyone works remotely?",
+      "Is a flat hierarchy always better, or does it just hide who really decides?",
+      "What does 'culture fit' mean in hiring, and can it become a problem?"
+    ]
+  },
+  {
+    "id": "meetings-decisions",
+    "title": { "ru": "Совещания и решения", "uk": "Наради й рішення", "en": "Meetings and decisions" },
+    "hint": { "ru": "лишние встречи, как прервать, как спорить, кто принимает решение", "uk": "зайві зустрічі, як перебити, як сперечатися, хто ухвалює рішення", "en": "pointless meetings, interrupting, disagreeing, who makes the call" },
+    "levels": ["B2", "C1"],
+    "tags": ["work-general", "work-it"],
+    "prompts": [
+      "How many hours a week do you spend in meetings?",
+      "What makes a meeting worth having?",
+      "How do you politely interrupt someone who is talking too long?",
+      "How do you disagree with a senior colleague in a meeting?",
+      "Tell me about a decision your team got wrong. What went wrong in the process?",
+      "Should decisions be made by consensus or by one accountable person?",
+      "Are written proposals better than meetings for making decisions?",
+      "How would you redesign the way your company makes decisions?"
+    ]
+  },
+  {
+    "id": "neighbours-street",
+    "title": { "ru": "Соседи и моя улица", "uk": "Сусіди та моя вулиця", "en": "Neighbours and my street" },
+    "hint": { "ru": "кто живёт рядом, магазины рядом, познакомиться, попросить помощи", "uk": "хто живе поруч, крамниці поблизу, познайомитися, попросити допомоги", "en": "who lives nearby, local shops, saying hello, asking for help" },
+    "levels": ["A1", "A2"],
+    "tags": ["relocation", "social", "daily"],
+    "prompts": [
+      "What is the name of your street?",
+      "How many neighbours do you know by name?",
+      "What is there on your street: shops, a park, a café?",
+      "Where is the nearest supermarket?",
+      "What do you say to a new neighbour?",
+      "Is your street quiet or noisy?",
+      "How do you ask a neighbour for help?",
+      "What do you like about your neighbourhood, and what do you want to change?"
+    ]
   }
 ]
