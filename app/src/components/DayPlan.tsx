@@ -199,7 +199,7 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
           </div>
           {adding === "lib" && <Picker items={d.library} title={t.t("de.pickAdd")} onPick={(id) => { d.add(id); setAdding(null); }} />}
           {adding === "own" && <OwnTask onAdd={(a, b, c) => { d.addCustom(a, b, c); setAdding(null); }} />}
-          {!d.excused && d.kind !== "rest" && (
+          {!d.excused && d.kind !== "rest" && d.status !== "full" && d.status !== "part" && (
             <div className="off-row">
               <span>{t.t("de.offHint")}</span>
               <div className="row">

@@ -176,6 +176,7 @@
 .plan-h.end { justify-content: flex-end; gap: var(--sp-2); align-items: center; }
 .task.is-edit { animation: rise var(--t-mid) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
 .task-body.is-edit { grid-template-columns: minmax(0, 1fr) auto auto; cursor: default; }
+.task-body .nm { overflow-wrap: break-word; hyphens: auto; }
 .task-tools { display: flex; gap: 2px; margin-top: -6px; }
 .task-tools .icon-btn { color: var(--c-ink-2); }
 .picker { grid-column: 2; display: grid; gap: var(--sp-2); padding: var(--sp-3); margin: 0 0 var(--sp-3); border-radius: var(--r-l); background: var(--c-surface); animation: rise var(--t-mid) var(--ease-out) both; }
