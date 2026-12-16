@@ -1,6 +1,6 @@
 // First-run wizard (P1-4). Each step is a stop on the learner's own line: the line fills
 // toward the next stop as they go, and the last step shows the first week laid on it.
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Content, DateKey, GoalId, Level, Profile, UiLang, WeekendStyle } from "../types";
 import { addDays, buildDay, dowOf, planMinutes, stageFor, topicFor } from "../engine";
 import { makeT, type T } from "../i18n";
@@ -13,7 +13,9 @@ import {
   Chips, DaysPicker, GoalsPicker, LangPicker, LevelPicker, MinutesPicker, Options, TargetPicker,
   TOOLS, TOPIC_TAGS, tagName, toolName, WeekendPicker, weeklyHours,
 } from "./fields";
-import { PlacementRun, PlacementSummary } from "./Placement";
+
+const PlacementRun = lazy(() => import("./Placement").then((m) => ({ default: m.PlacementRun })));
+const PlacementSummary = lazy(() => import("./Placement").then((m) => ({ default: m.PlacementSummary })));
 
 export const STEPS = ["lang", "goals", "level", "time", "interests", "start", "preview"] as const;
 type Step = (typeof STEPS)[number];
@@ -247,7 +249,7 @@ export default function Onboarding({ content, todayKey, onFinish }: { content: C
       </header>
       <Route t={t} at={step} />
       <main ref={pane} key={step} className={`ob-step${leaving ? " is-leaving" : ""}${testView ? " is-test" : ""}`} style={v({ "--dir": dir })}>
-        {body}
+        <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}>{body}</Suspense>
       </main>
       {!testView && (
         <footer className="ob-foot">

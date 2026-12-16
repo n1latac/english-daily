@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AppContext } from "./state/context";
 import { useAppState } from "./state/useAppState";
 import { SCREENS, useHashView, VIEWS } from "./state/useHashView";
@@ -6,9 +6,11 @@ import Today from "./screens/Today";
 import CalendarView from "./screens/CalendarView";
 import StatsView from "./screens/StatsView";
 import PlanView from "./screens/PlanView";
-import Settings from "./screens/Settings";
 import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
+
+// Settings and the placement test are rarely opened: their own chunk.
+const Settings = lazy(() => import("./screens/Settings"));
 
 const THEME_KEY = "ed-theme";
 const THEME_COLOR = { light: "#efede6", dark: "#17181c" } as const;
@@ -79,7 +81,7 @@ export default function App() {
           {view === "calendar" && <CalendarView />}
           {view === "stats" && <StatsView />}
           {view === "plan" && <PlanView />}
-          {view === "settings" && <Settings />}
+          {view === "settings" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><Settings /></Suspense>}
         </main>
         <Toast toast={state.toast} />
       </div>

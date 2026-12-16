@@ -25,6 +25,7 @@ describe("settings and day edits", () => {
     render(<App />);
     await screen.findByText("Today's plan");
     await go("#settings");
+    await screen.findByRole("heading", { name: "Settings" });
     fireEvent.click(screen.getByRole("button", { name: "60 min" }));
     expect(document.querySelector(".toast")!.textContent).toMatch(/Plan updated from today/);
     const p = saved();
@@ -43,6 +44,7 @@ describe("settings and day edits", () => {
     render(<App />);
     await screen.findByText("Today's plan");
     await go("#settings");
+    await screen.findByRole("heading", { name: "Settings" });
     fireEvent.click(screen.getByRole("button", { name: /Українська/ }));
     expect(screen.getByRole("heading", { name: "Налаштування" })).toBeTruthy();
     expect(saved().past).toBeUndefined();
@@ -52,6 +54,7 @@ describe("settings and day edits", () => {
     render(<App />);
     await screen.findByText("Today's plan");
     await go("#settings");
+    await screen.findByRole("heading", { name: "Settings" });
     fireEvent.click(screen.getByRole("button", { name: "Reset everything" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, delete everything" }));
     expect(await screen.findByText("Step 1 of 7")).toBeTruthy();
