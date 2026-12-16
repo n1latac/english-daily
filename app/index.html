@@ -3,20 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>English Daily</title>
-<meta name="description" content="Личный план английского: задания на каждый день под твой уровень, цель и время.">
-<meta name="theme-color" content="#efede6">
+<title>English Daily — английский каждый день</title>
+<meta name="description" content="Личный план английского: задания на каждый день под твой уровень, цель и время. Бесплатно, без регистрации, данные остаются в браузере.">
+<meta name="theme-color" content="#efede6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17181c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <script>
   // Theme before first paint: saved choice, else the system setting (tokens.css handles the no-attribute case).
-  (function () { try { var t = localStorage.getItem("ed-theme"); if (t === "light" || t === "dark") { document.documentElement.dataset.theme = t; if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#17181c"; } } catch (e) {} })();
+  (function () { try { var t = localStorage.getItem("ed-theme"); if (t === "light" || t === "dark") { document.documentElement.dataset.theme = t; document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = t === "dark" ? "#17181c" : "#efede6"; }); } } catch (e) {} })();
 </script>
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Literata:opsz,wght@7..72,400..700&display=swap">
+
+<!-- Self-hosted fonts: latin + cyrillic subset, variable weight (see app/brand/README.md). Preloaded because the first screen uses both. -->
+<link rel="preload" href="/fonts/golos-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Golos Text"; src: url("/fonts/golos-text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Literata"; src: url("/fonts/literata.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+</style>
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="English Daily">
+<meta property="og:title" content="English Daily — английский каждый день">
+<meta property="og:description" content="План под твой уровень, цель и время: задания на каждый день, календарь и серия.">
+<meta property="og:url" content="%SITE_URL%/">
+<meta property="og:image" content="%SITE_URL%/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="English Daily: линия-маршрут от A1 до C1 и счётчик дней подряд">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div id="root"></div>
-<script type="module" src="./src/main.tsx"></script>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
