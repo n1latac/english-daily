@@ -1,0 +1,20 @@
+/* «Данные» (P1-6): блок на экране «План», шторки импорта и QR. Только токены из tokens.css. */
+.dt .note { margin-top: var(--sp-2); }
+.dt-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.dt-actions .pill:disabled { opacity: .5; }
+
+.dt-preview { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-5); color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); }
+.dt-preview b { font: 600 var(--fs-display)/var(--lh-tight) var(--f-serif); letter-spacing: var(--tracking-display); color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.dt-seg { display: grid; margin-top: var(--sp-2); }
+.dt-seg button { min-width: 0; }
+.dt-hint { margin: var(--sp-3) 0 var(--sp-4); color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); }
+.dt-hint.is-swap { animation: rise var(--t-mid) var(--ease-out) both; }
+.dt-err { margin: 0 0 var(--sp-4); font-size: var(--fs-body); line-height: var(--lh-body); }
+
+/* QR stays dark-on-light in both themes: phone cameras read inverted codes unreliably.
+   Colours = light-theme --c-surface / --c-ink. */
+.dt-qr { margin: 0 0 var(--sp-4); display: grid; place-items: center; }
+.dt-qr svg { width: min(100%, 340px); height: auto; aspect-ratio: 1; border-radius: var(--r-m); animation: qr-in var(--t-slow) var(--ease-out) both; }
+.dt-qr .bg { fill: #fbfaf6; }
+.dt-qr .fg { fill: #1c2240; }
+@keyframes qr-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }

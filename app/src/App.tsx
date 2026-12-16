@@ -7,6 +7,7 @@ import CalendarView from "./screens/CalendarView";
 import StatsView from "./screens/StatsView";
 import PlanView from "./screens/PlanView";
 import Icon from "./components/Icon";
+import { ImportLink } from "./components/DataTransfer";
 
 const THEME_KEY = "ed-theme";
 const THEME_COLOR = { light: "#efede6", dark: "#17181c" } as const;
@@ -64,6 +65,7 @@ export default function App() {
           {view === "stats" && <StatsView />}
           {view === "plan" && <PlanView />}
         </main>
+        <ImportLink />
       </div>
     </AppContext.Provider>
   );

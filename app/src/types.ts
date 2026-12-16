@@ -126,6 +126,8 @@ export interface DayRecord {
   note?: string;
   /** New phrases of the day, one per line (same as the old tracker). */
   phrases?: string;
+  /** ISO time of the last change; lets a merge pick the newer copy of a day (P1-6). */
+  updatedAt?: string;
 }
 
 export type History = Record<DateKey, DayRecord>;

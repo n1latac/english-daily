@@ -54,6 +54,7 @@ export function migrateHistory(raw: unknown): History {
       minutes: typeof r.minutes === "number" ? r.minutes : 0,
       ...(typeof r.note === "string" ? { note: r.note } : {}),
       ...(typeof r.phrases === "string" ? { phrases: r.phrases } : {}),
+      ...(typeof r.updatedAt === "string" ? { updatedAt: r.updatedAt } : {}),
     };
   }
   return out;

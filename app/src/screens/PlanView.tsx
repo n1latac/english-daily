@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useApp } from "../state/context";
 import { usePlanView } from "../state/views";
 import Bar from "../components/Bar";
+import DataTransfer from "../components/DataTransfer";
 
 export default function PlanView() {
   const { t, reset } = useApp();
@@ -53,6 +54,8 @@ export default function PlanView() {
           <p className="note">{t.t("profileNote")}</p>
           <button type="button" className="pill" onClick={() => { if (confirm(t.t("resetConfirm"))) reset(); }}>{t.t("reset")}</button>
         </section>
+
+        <DataTransfer />
       </div>
     </>
   );
