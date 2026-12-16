@@ -1,0 +1,11 @@
+{
+  "exportedAt": "2026-12-16",
+  "plan": { "startDate": "2026-12-02", "dailyMinutes": 60, "goal": "B2" },
+  "days": {
+    "2026-12-02": {
+      "done": { "speak": true },
+      "minutes": 20,
+      "phrases": "I've been living here for two years.\nI'm looking for a new job.\nOne of the hardest tasks was…\nIt's a one-way trip.\nI want to grow professionally.\nLet me think for a second.\nThat's a good question.\nI used to work remotely.\nI'm getting the hang of it."
+    }
+  }
+}

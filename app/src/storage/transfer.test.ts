@@ -118,8 +118,8 @@ describe("mergeHistory", () => {
 });
 
 describe("importLegacyTracker", () => {
-  it("imports site/data.json: 1 day, 9 phrases, speak mapped", () => {
-    const json = JSON.parse(readFileSync(root("site/data.json"), "utf8"));
+  it("imports the old tracker export (site/data.json shape): 1 day, 9 phrases, speak mapped", () => {
+    const json = JSON.parse(readFileSync(new URL("./fixtures/legacy-tracker.json", import.meta.url), "utf8"));
     const r = importLegacyTracker(json)!;
     expect(Object.keys(r.history)).toEqual(["2026-12-02"]);
     const day = r.history["2026-12-02"];
