@@ -1,0 +1,42 @@
+[
+  {
+    "id": "about-me",
+    "title": { "ru": "О себе", "uk": "Про себе", "en": "About me" },
+    "hint": { "ru": "биография, характер, привычки", "uk": "біографія, характер, звички", "en": "background, character, habits" },
+    "levels": ["A1", "A2", "B1"],
+    "tags": ["personal"],
+    "prompts": ["Tell me about yourself.", "What does a typical day look like for you?", "What are you good at?", "What did you do last weekend?"]
+  },
+  {
+    "id": "work-career",
+    "title": { "ru": "Работа и карьера", "uk": "Робота і кар'єра", "en": "Work and career" },
+    "hint": { "ru": "опыт, планы, собеседования", "uk": "досвід, плани, співбесіди", "en": "experience, plans, job interviews" },
+    "levels": ["A2", "B1", "B2", "C1"],
+    "tags": ["work", "it"],
+    "prompts": ["What do you do for a living?", "Tell me about a project you're proud of.", "Where do you see yourself in five years?", "What's your biggest strength and weakness?"]
+  },
+  {
+    "id": "tech-ai",
+    "title": { "ru": "Технологии и ИИ", "uk": "Технології та ШІ", "en": "Technology and AI" },
+    "hint": { "ru": "гаджеты, ИИ, будущее профессий", "uk": "гаджети, ШІ, майбутнє професій", "en": "gadgets, AI, the future of jobs" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["tech", "it"],
+    "prompts": ["Which apps do you use every day and why?", "Will AI replace your job? Why or why not?", "What technology would you never give up?"]
+  },
+  {
+    "id": "travel",
+    "title": { "ru": "Путешествия и культура", "uk": "Подорожі та культура", "en": "Travel and culture" },
+    "hint": { "ru": "страны, переезд, традиции", "uk": "країни, переїзд, традиції", "en": "countries, moving abroad, traditions" },
+    "levels": ["A1", "A2", "B1", "B2", "C1"],
+    "tags": ["travel", "culture"],
+    "prompts": ["What's the best trip you've ever had?", "Which country would you like to live in?", "What surprised you most abroad?"]
+  },
+  {
+    "id": "food-health",
+    "title": { "ru": "Еда, здоровье, спорт", "uk": "Їжа, здоров'я, спорт", "en": "Food, health, sport" },
+    "hint": { "ru": "режим, рецепты, тренировки", "uk": "режим, рецепти, тренування", "en": "routines, recipes, workouts" },
+    "levels": ["A1", "A2", "B1", "B2"],
+    "tags": ["health", "lifestyle"],
+    "prompts": ["What did you eat yesterday?", "How do you stay healthy?", "Describe a dish from your country."]
+  }
+]

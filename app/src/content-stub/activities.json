@@ -1,0 +1,87 @@
+[
+  {
+    "id": "vocab-cards",
+    "kind": "vocab",
+    "title": { "ru": "Фразы на карточках", "uk": "Фрази на картках", "en": "Phrase flashcards" },
+    "desc": { "ru": "Повтори карточки и добавь новые фразы по теме недели.", "uk": "Повтори картки й додай нові фрази за темою тижня.", "en": "Review your cards and add new phrases on this week's topic." },
+    "minutes": { "min": 5, "default": 10, "max": 15 },
+    "levels": ["A1", "A2", "B1", "B2", "C1"],
+    "goals": ["*"],
+    "weight": 3
+  },
+  {
+    "id": "listen-podcast",
+    "kind": "listen",
+    "title": { "ru": "Слушание", "uk": "Слухання", "en": "Listening" },
+    "desc": { "ru": "Подкаст или видео по теме недели. Выпиши 3 фразы.", "uk": "Подкаст або відео за темою тижня. Випиши 3 фрази.", "en": "A podcast or video on this week's topic. Write down 3 phrases." },
+    "minutes": { "min": 10, "default": 15, "max": 25 },
+    "levels": ["A2", "B1", "B2", "C1"],
+    "goals": ["*"],
+    "weight": 3,
+    "resources": [
+      { "title": "6 Minute English (BBC)", "url": "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english", "levels": ["A2", "B1", "B2"], "free": true },
+      { "title": "Easy English (YouTube)", "url": "https://www.youtube.com/@EasyEnglishVideos", "levels": ["A2", "B1"], "free": true }
+    ]
+  },
+  {
+    "id": "shadowing",
+    "kind": "shadow",
+    "title": { "ru": "Shadowing", "uk": "Shadowing", "en": "Shadowing" },
+    "desc": { "ru": "Минута прослушанного: повторяй вслух сразу за диктором.", "uk": "Хвилина прослуханого: повторюй уголос одразу за диктором.", "en": "One minute of audio: repeat aloud right after the speaker." },
+    "minutes": { "min": 5, "default": 5, "max": 10 },
+    "levels": ["A2", "B1", "B2", "C1"],
+    "goals": ["speaking", "work-it", "relocation", "travel"],
+    "weight": 1.5
+  },
+  {
+    "id": "ai-conversation",
+    "kind": "speak",
+    "title": { "ru": "Разговор с ИИ", "uk": "Розмова з ШІ", "en": "Conversation with AI" },
+    "desc": { "ru": "Попроси задавать вопросы по теме недели и в конце разобрать ошибки.", "uk": "Попроси ставити питання за темою тижня і наприкінці розібрати помилки.", "en": "Ask it to quiz you on this week's topic and review your mistakes at the end." },
+    "minutes": { "min": 10, "default": 20, "max": 30 },
+    "levels": ["A2", "B1", "B2", "C1"],
+    "goals": ["*"],
+    "weight": 3,
+    "needsTool": "ai-chat"
+  },
+  {
+    "id": "grammar-mistakes",
+    "kind": "grammar",
+    "title": { "ru": "Грамматика по своим ошибкам", "uk": "Граматика за своїми помилками", "en": "Grammar from your mistakes" },
+    "desc": { "ru": "Одно правило и 10 своих примеров вслух.", "uk": "Одне правило і 10 своїх прикладів уголос.", "en": "One rule and ten of your own examples, out loud." },
+    "minutes": { "min": 10, "default": 20, "max": 25 },
+    "levels": ["A1", "A2", "B1", "B2", "C1"],
+    "goals": ["*"],
+    "weight": 2
+  },
+  {
+    "id": "work-reading",
+    "kind": "read",
+    "title": { "ru": "Английский для своей работы", "uk": "Англійська для своєї роботи", "en": "English for your job" },
+    "desc": { "ru": "Статья, документация или видео по профессии. Перескажи вслух.", "uk": "Стаття, документація чи відео з професії. Перекажи вголос.", "en": "An article, docs or a video about your field. Retell it aloud." },
+    "minutes": { "min": 10, "default": 10, "max": 20 },
+    "levels": ["B1", "B2", "C1"],
+    "goals": ["work-it", "work-general", "study"],
+    "weight": 2
+  },
+  {
+    "id": "write-text",
+    "kind": "write",
+    "title": { "ru": "Текст на 150–200 слов", "uk": "Текст на 150–200 слів", "en": "A 150–200 word text" },
+    "desc": { "ru": "На тему недели. Попроси ИИ или учителя проверить.", "uk": "На тему тижня. Попроси ШІ або вчителя перевірити.", "en": "On this week's topic. Ask an AI or a teacher to check it." },
+    "minutes": { "min": 15, "default": 25, "max": 30 },
+    "levels": ["A2", "B1", "B2", "C1"],
+    "goals": ["*"],
+    "weight": 1.5
+  },
+  {
+    "id": "week-review",
+    "kind": "review",
+    "title": { "ru": "Повторение недели", "uk": "Повторення тижня", "en": "Weekly review" },
+    "desc": { "ru": "Перечитай заметки и 3 минуты расскажи вслух по теме недели.", "uk": "Перечитай нотатки й 3 хвилини розкажи вголос за темою тижня.", "en": "Reread your notes and talk about the topic aloud for 3 minutes." },
+    "minutes": { "min": 10, "default": 15, "max": 20 },
+    "levels": ["A1", "A2", "B1", "B2", "C1"],
+    "goals": ["*"],
+    "weight": 1
+  }
+]

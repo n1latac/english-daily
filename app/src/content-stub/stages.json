@@ -1,0 +1,42 @@
+[
+  {
+    "from": "A1", "to": "A2",
+    "title": { "ru": "Основа", "uk": "Основа", "en": "Foundations" },
+    "weeksTypical": 10,
+    "skills": [
+      { "ru": "Present и Past Simple, вопросы", "uk": "Present і Past Simple, питання", "en": "Present and Past Simple, questions" },
+      { "ru": "500 самых частых слов", "uk": "500 найчастіших слів", "en": "The 500 most common words" }
+    ],
+    "milestone": { "ru": "Рассказываю о себе и своём дне", "uk": "Розповідаю про себе і свій день", "en": "I can talk about myself and my day" }
+  },
+  {
+    "from": "A2", "to": "B1",
+    "title": { "ru": "Вспомнить базу", "uk": "Згадати базу", "en": "Rebuild the basics" },
+    "weeksTypical": 12,
+    "skills": [
+      { "ru": "Времена, вопросы, can / should / have to", "uk": "Часи, питання, can / should / have to", "en": "Tenses, questions, can / should / have to" },
+      { "ru": "Частые разговорные фразы", "uk": "Часті розмовні фрази", "en": "Common spoken phrases" }
+    ],
+    "milestone": { "ru": "Говорю о себе и опыте 3 минуты без остановок", "uk": "Говорю про себе і досвід 3 хвилини без зупинок", "en": "I talk about myself for 3 minutes without stopping" }
+  },
+  {
+    "from": "B1", "to": "B2",
+    "title": { "ru": "Беглость", "uk": "Вільність", "en": "Fluency" },
+    "weeksTypical": 16,
+    "skills": [
+      { "ru": "Мнение, спор, истории", "uk": "Думка, суперечка, історії", "en": "Opinions, arguing, storytelling" },
+      { "ru": "Phrasal verbs и связки", "uk": "Phrasal verbs і зв'язки", "en": "Phrasal verbs and linkers" }
+    ],
+    "milestone": { "ru": "10 минут разговора на любую тему", "uk": "10 хвилин розмови на будь-яку тему", "en": "A 10-minute conversation on any topic" }
+  },
+  {
+    "from": "B2", "to": "C1",
+    "title": { "ru": "Свободно", "uk": "Вільно", "en": "Advanced" },
+    "weeksTypical": 24,
+    "skills": [
+      { "ru": "Идиомы и быстрая речь", "uk": "Ідіоми та швидке мовлення", "en": "Idioms and fast speech" },
+      { "ru": "Подкасты для носителей", "uk": "Подкасти для носіїв", "en": "Podcasts for native speakers" }
+    ],
+    "milestone": { "ru": "Работаю и спорю на английском без подготовки", "uk": "Працюю і сперечаюся англійською без підготовки", "en": "I work and argue in English without preparing" }
+  }
+]

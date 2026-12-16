@@ -1,0 +1,1005 @@
+[
+  {
+    "id": "about-me",
+    "title": { "ru": "О себе", "uk": "Про себе", "en": "About me" },
+    "hint": { "ru": "имя, откуда ты, чем занимаешься, характер", "uk": "ім'я, звідки ти, чим займаєшся, характер", "en": "name, where you're from, what you do, character" },
+    "levels": ["A1", "A2"],
+    "tags": ["personal", "daily", "exam", "study"],
+    "prompts": [
+      "What's your name and where are you from?",
+      "How old are you and where do you live now?",
+      "What do you do: do you work or study?",
+      "What languages do you speak?",
+      "What do you like doing in your free time?",
+      "What are three words that describe you?",
+      "What is your favourite day of the week and why?",
+      "Tell me about one thing you want to learn this year."
+    ]
+  },
+  {
+    "id": "family-friends",
+    "title": { "ru": "Семья и друзья", "uk": "Родина і друзі", "en": "Family and friends" },
+    "hint": { "ru": "кто есть кто, внешность, что делаете вместе", "uk": "хто є хто, зовнішність, що робите разом", "en": "who's who, looks, what you do together" },
+    "levels": ["A1", "A2"],
+    "tags": ["personal", "social"],
+    "prompts": [
+      "How many people are there in your family?",
+      "Do you have any brothers or sisters?",
+      "Who is your best friend? What does he or she look like?",
+      "What do you usually do with your family at the weekend?",
+      "Who do you talk to every day?",
+      "How did you meet your best friend?",
+      "Who in your family are you most similar to? Why?",
+      "What was the last thing you did with your friends?"
+    ]
+  },
+  {
+    "id": "my-day",
+    "title": { "ru": "Мой день", "uk": "Мій день", "en": "My day" },
+    "hint": { "ru": "утро, распорядок, время, привычки", "uk": "ранок, розпорядок, час, звички", "en": "morning, routine, time, habits" },
+    "levels": ["A1", "A2"],
+    "tags": ["daily", "exam", "work-general"],
+    "prompts": [
+      "What time do you usually get up?",
+      "What do you have for breakfast?",
+      "How do you get to work or school?",
+      "What do you do in the evening?",
+      "What time do you go to bed?",
+      "What is the busiest part of your day?",
+      "How is your weekend different from your weekdays?",
+      "What did you do yesterday, from morning to evening?"
+    ]
+  },
+  {
+    "id": "home",
+    "title": { "ru": "Дом и комната", "uk": "Дім і кімната", "en": "Home and my room" },
+    "hint": { "ru": "квартира, мебель, район, соседи", "uk": "квартира, меблі, район, сусіди", "en": "flat, furniture, neighbourhood, neighbours" },
+    "levels": ["A1", "A2"],
+    "tags": ["daily", "relocation"],
+    "prompts": [
+      "Do you live in a house or a flat?",
+      "How many rooms are there in your home?",
+      "What is your favourite room and why?",
+      "What can you see from your window?",
+      "What is there near your home: shops, a park, a station?",
+      "Do you know your neighbours?",
+      "What would you like to change in your home?",
+      "Describe your dream home."
+    ]
+  },
+  {
+    "id": "food-shopping",
+    "title": { "ru": "Еда и продукты", "uk": "Їжа і продукти", "en": "Food and groceries" },
+    "hint": { "ru": "что ешь, магазин, цены, любимые блюда", "uk": "що їси, магазин, ціни, улюблені страви", "en": "what you eat, the shop, prices, favourite dishes" },
+    "levels": ["A1", "A2"],
+    "tags": ["food", "daily"],
+    "prompts": [
+      "What is your favourite food?",
+      "What do you usually eat for lunch?",
+      "Where do you buy food?",
+      "Is there any food you don't like?",
+      "Do you prefer tea or coffee?",
+      "What is a traditional dish from your country?",
+      "What did you buy the last time you went shopping?",
+      "Do you eat more healthy food now than five years ago?"
+    ]
+  },
+  {
+    "id": "cafe-restaurant",
+    "title": { "ru": "В кафе и ресторане", "uk": "У кафе та ресторані", "en": "At a café or restaurant" },
+    "hint": { "ru": "заказать, попросить счёт, пожаловаться", "uk": "замовити, попросити рахунок, поскаржитися", "en": "ordering, asking for the bill, complaining" },
+    "levels": ["A1", "A2", "B1"],
+    "tags": ["food", "travel", "daily"],
+    "prompts": [
+      "How often do you eat out?",
+      "What do you usually order in a café?",
+      "How do you ask for the menu and for the bill in English?",
+      "What is your favourite café or restaurant? What is it like?",
+      "Do people leave tips in your country? How much?",
+      "What would you say if your food was cold?",
+      "Tell me about the best meal you've ever had in a restaurant.",
+      "Do you prefer cooking at home or eating out? Why?"
+    ]
+  },
+  {
+    "id": "city-directions",
+    "title": { "ru": "Город: как пройти", "uk": "Місто: як пройти", "en": "Around town" },
+    "hint": { "ru": "спросить дорогу, места в городе, транспорт", "uk": "запитати дорогу, місця в місті, транспорт", "en": "asking the way, places in town, transport" },
+    "levels": ["A1", "A2"],
+    "tags": ["travel", "relocation", "daily"],
+    "prompts": [
+      "What is your city or town like?",
+      "How do you ask for directions in English?",
+      "How do you get from your home to the city centre?",
+      "Is public transport good where you live?",
+      "What places would you show a tourist in your city?",
+      "Explain to me how to get from your home to the nearest shop.",
+      "Have you ever got lost? What happened?",
+      "What is one thing you would change in your city?"
+    ]
+  },
+  {
+    "id": "weather-seasons",
+    "title": { "ru": "Погода и времена года", "uk": "Погода і пори року", "en": "Weather and seasons" },
+    "hint": { "ru": "погода сегодня, любимое время года, планы", "uk": "погода сьогодні, улюблена пора року, плани", "en": "today's weather, favourite season, plans" },
+    "levels": ["A1", "A2"],
+    "tags": ["daily", "nature"],
+    "prompts": [
+      "What's the weather like today?",
+      "What is your favourite season? Why?",
+      "What do you usually wear in winter?",
+      "What do you like to do when it rains?",
+      "Is the weather in your country different from other countries?",
+      "What was the weather like on your last holiday?",
+      "Does the weather change your mood?",
+      "Has the weather in your city changed in the last ten years?"
+    ]
+  },
+  {
+    "id": "clothes-shopping",
+    "title": { "ru": "Одежда и покупки", "uk": "Одяг і покупки", "en": "Clothes and shopping" },
+    "hint": { "ru": "размер, примерка, цена, возврат", "uk": "розмір, приміряти, ціна, повернення", "en": "size, trying on, price, returns" },
+    "levels": ["A1", "A2"],
+    "tags": ["daily", "money"],
+    "prompts": [
+      "What are you wearing today?",
+      "Do you like shopping for clothes?",
+      "Do you prefer shopping online or in a shop?",
+      "What do you say when you want to try something on?",
+      "What was the last thing you bought for yourself?",
+      "Have you ever returned something to a shop? Why?",
+      "What clothes do people wear for work in your country?",
+      "Do you think expensive clothes are worth the money?"
+    ]
+  },
+  {
+    "id": "transport",
+    "title": { "ru": "Транспорт", "uk": "Транспорт", "en": "Getting around" },
+    "hint": { "ru": "билеты, расписание, машина, велосипед", "uk": "квитки, розклад, авто, велосипед", "en": "tickets, timetables, car, bike" },
+    "levels": ["A1", "A2"],
+    "tags": ["travel", "relocation", "daily"],
+    "prompts": [
+      "How do you usually travel around your city?",
+      "Do you have a car or a bike?",
+      "How do you buy a train or bus ticket in English?",
+      "How long does it take you to get to work or school?",
+      "What is the longest journey you have made?",
+      "Do you prefer trains or planes? Why?",
+      "What do you do when your bus or train is late?",
+      "What would make public transport better in your city?"
+    ]
+  },
+  {
+    "id": "my-job-simple",
+    "title": { "ru": "Моя работа простыми словами", "uk": "Моя робота простими словами", "en": "My job in simple words" },
+    "hint": { "ru": "где работаешь, обязанности, коллеги", "uk": "де працюєш, обов'язки, колеги", "en": "where you work, duties, colleagues" },
+    "levels": ["A1", "A2"],
+    "tags": ["work-general", "work-it", "personal"],
+    "prompts": [
+      "What is your job?",
+      "Where do you work: in an office, at home or somewhere else?",
+      "What time do you start and finish work?",
+      "What do you do on a normal working day?",
+      "What do you like about your job?",
+      "What is difficult in your job?",
+      "Tell me about your colleagues.",
+      "What job did you want to do when you were a child?"
+    ]
+  },
+  {
+    "id": "computers-phones",
+    "title": { "ru": "Компьютер и телефон", "uk": "Комп'ютер і телефон", "en": "Computers and phones" },
+    "hint": { "ru": "приложения, интернет, что ломается", "uk": "застосунки, інтернет, що ламається", "en": "apps, the internet, things that break" },
+    "levels": ["A1", "A2"],
+    "tags": ["tech", "work-it", "daily"],
+    "prompts": [
+      "What phone do you have?",
+      "Which apps do you use every day?",
+      "How many hours a day do you use your computer?",
+      "What do you use the internet for?",
+      "What do you do when your computer doesn't work?",
+      "Do you play games on your phone?",
+      "What was your first phone or computer like?",
+      "Could you live one week without your phone? Why or why not?"
+    ]
+  },
+  {
+    "id": "hobbies",
+    "title": { "ru": "Хобби и свободное время", "uk": "Хобі та вільний час", "en": "Hobbies and free time" },
+    "hint": { "ru": "что любишь делать, как начал, планы", "uk": "що любиш робити, як почав, плани", "en": "what you love doing, how you started, plans" },
+    "levels": ["A1", "A2", "B1"],
+    "tags": ["fun", "personal"],
+    "prompts": [
+      "What do you do in your free time?",
+      "Do you prefer staying at home or going out?",
+      "How did you start your favourite hobby?",
+      "How much time do you spend on your hobby every week?",
+      "Is there a hobby you gave up? Why?",
+      "What new hobby would you like to try?",
+      "Can a hobby become a job? Would you want that?",
+      "Why do you think some people have no hobbies at all?"
+    ]
+  },
+  {
+    "id": "pets-animals",
+    "title": { "ru": "Домашние животные", "uk": "Домашні тварини", "en": "Pets and animals" },
+    "hint": { "ru": "питомцы, любимые животные, зоопарк", "uk": "улюбленці, улюблені тварини, зоопарк", "en": "pets, favourite animals, zoos" },
+    "levels": ["A1", "A2"],
+    "tags": ["nature", "fun", "personal"],
+    "prompts": [
+      "Do you have a pet?",
+      "What is your favourite animal?",
+      "Are you a cat person or a dog person?",
+      "Did you have a pet when you were a child?",
+      "What animals are popular pets in your country?",
+      "How do you take care of a pet?",
+      "Do you think zoos are a good idea?",
+      "What animal would you be and why?"
+    ]
+  },
+  {
+    "id": "health-doctor",
+    "title": { "ru": "Здоровье и у врача", "uk": "Здоров'я і в лікаря", "en": "Health and seeing a doctor" },
+    "hint": { "ru": "симптомы, аптека, запись к врачу", "uk": "симптоми, аптека, запис до лікаря", "en": "symptoms, the pharmacy, booking an appointment" },
+    "levels": ["A1", "A2", "B1"],
+    "tags": ["health", "relocation", "daily"],
+    "prompts": [
+      "How do you feel today?",
+      "What do you do when you have a cold?",
+      "How do you tell a doctor that something hurts?",
+      "When did you last see a doctor?",
+      "What medicine do you always have at home?",
+      "How do you book a doctor's appointment in your country?",
+      "What would you say at a pharmacy if you had a headache?",
+      "Is it easy to see a doctor where you live? What could be better?"
+    ]
+  },
+  {
+    "id": "holidays-celebrations",
+    "title": { "ru": "Праздники и традиции", "uk": "Свята і традиції", "en": "Holidays and celebrations" },
+    "hint": { "ru": "дни рождения, Новый год, традиции семьи", "uk": "дні народження, Новий рік, родинні традиції", "en": "birthdays, New Year, family traditions" },
+    "levels": ["A1", "A2", "B1"],
+    "tags": ["culture", "social"],
+    "prompts": [
+      "When is your birthday?",
+      "What is your favourite holiday?",
+      "How do you celebrate New Year?",
+      "What food do people eat on holidays in your country?",
+      "Tell me about the best birthday you've had.",
+      "What holiday from another country would you like to try?",
+      "Are traditions important to you? Why?",
+      "How have holidays in your country changed since you were a child?"
+    ]
+  },
+  {
+    "id": "study-learning",
+    "title": { "ru": "Учёба и школа", "uk": "Навчання і школа", "en": "School and learning" },
+    "hint": { "ru": "школа, любимые предметы, как ты учишься", "uk": "школа, улюблені предмети, як ти вчишся", "en": "school, favourite subjects, how you learn" },
+    "levels": ["A1", "A2"],
+    "tags": ["study", "exam", "personal"],
+    "prompts": [
+      "Are you a student?",
+      "What was your favourite subject at school?",
+      "Why are you learning English?",
+      "How do you learn new words?",
+      "What is difficult for you in English?",
+      "Who was your best teacher? Why?",
+      "Do you prefer learning alone or in a group?",
+      "What would you like to study next?"
+    ]
+  },
+  {
+    "id": "travel-stories",
+    "title": { "ru": "Путешествия", "uk": "Подорожі", "en": "Travel stories" },
+    "hint": { "ru": "где был, куда хочешь, планы поездки", "uk": "де був, куди хочеш, плани поїздки", "en": "where you've been, where you want to go, trip plans" },
+    "levels": ["A2", "B1"],
+    "tags": ["travel", "culture"],
+    "prompts": [
+      "Where did you go on your last holiday?",
+      "Do you prefer beach holidays or city breaks?",
+      "What do you always pack?",
+      "What was the most beautiful place you have ever visited?",
+      "Have you ever had a problem while travelling? What happened?",
+      "Do you like planning trips or being spontaneous?",
+      "Which country would you most like to visit and why?",
+      "How has travelling changed the way you see the world?"
+    ]
+  },
+  {
+    "id": "hotel-airport",
+    "title": { "ru": "Аэропорт и гостиница", "uk": "Аеропорт і готель", "en": "Airport and hotel" },
+    "hint": { "ru": "регистрация, багаж, заселение, проблемы с номером", "uk": "реєстрація, багаж, поселення, проблеми з номером", "en": "check-in, luggage, booking in, room problems" },
+    "levels": ["A2", "B1"],
+    "tags": ["travel"],
+    "prompts": [
+      "How do you usually book a hotel or apartment?",
+      "What do you say when you check in at a hotel?",
+      "What questions can you hear at passport control?",
+      "What would you do if the airline lost your bag?",
+      "What is more important for you in a hotel: location or comfort?",
+      "Tell me about a flight that went wrong.",
+      "How would you complain about a noisy room politely?",
+      "Do you prefer hotels, hostels or renting a flat? Why?"
+    ]
+  },
+  {
+    "id": "renting-flat",
+    "title": { "ru": "Аренда жилья", "uk": "Оренда житла", "en": "Renting a flat" },
+    "hint": { "ru": "поиск, просмотр, договор, депозит, арендодатель", "uk": "пошук, перегляд, договір, депозит, орендодавець", "en": "searching, viewings, the lease, deposit, landlord" },
+    "levels": ["A2", "B1", "B2"],
+    "tags": ["relocation", "money", "daily"],
+    "prompts": [
+      "How did you find the place where you live now?",
+      "What questions would you ask at a flat viewing?",
+      "What is more important to you: a bigger flat or a better area?",
+      "How much of their income do people in your city spend on rent?",
+      "Have you ever had a problem with a landlord or neighbours?",
+      "What should a good rental contract include?",
+      "Is it better to rent or to buy a home? Why?",
+      "How would you negotiate a lower rent?"
+    ]
+  },
+  {
+    "id": "first-days-abroad",
+    "title": { "ru": "Первые дни в новой стране", "uk": "Перші дні в новій країні", "en": "First days in a new country" },
+    "hint": { "ru": "SIM-карта, банк, регистрация, найти своих", "uk": "SIM-картка, банк, реєстрація, знайти своїх", "en": "SIM card, bank account, registering, finding people" },
+    "levels": ["A2", "B1"],
+    "tags": ["relocation", "daily"],
+    "prompts": [
+      "Have you ever lived in another country or city?",
+      "What are the first five things you need to do after moving?",
+      "How do you open a bank account in English?",
+      "What would you ask in a phone shop to get a SIM card?",
+      "How can you meet new people in a new city?",
+      "What would you miss most about your home country?",
+      "What surprised you most when you first came to a new place?",
+      "What advice would you give someone moving to your country?"
+    ]
+  },
+  {
+    "id": "job-interview-basics",
+    "title": { "ru": "Собеседование: основы", "uk": "Співбесіда: основи", "en": "Job interview basics" },
+    "hint": { "ru": "рассказ о себе, опыт, сильные стороны", "uk": "розповідь про себе, досвід, сильні сторони", "en": "introducing yourself, experience, strengths" },
+    "levels": ["A2", "B1"],
+    "tags": ["work-general", "work-it"],
+    "prompts": [
+      "Can you tell me a little about yourself?",
+      "What was your last job and what did you do there?",
+      "Why do you want this job?",
+      "What are your strengths?",
+      "What is one thing you want to get better at?",
+      "Tell me about a problem you solved at work.",
+      "Why are you looking for a new job?",
+      "Do you have any questions for us?"
+    ]
+  },
+  {
+    "id": "small-talk",
+    "title": { "ru": "Small talk", "uk": "Small talk", "en": "Small talk" },
+    "hint": { "ru": "начать разговор, поддержать, закончить", "uk": "почати розмову, підтримати, завершити", "en": "starting, keeping and ending a chat" },
+    "levels": ["A2", "B1", "B2"],
+    "tags": ["social", "work-general", "daily"],
+    "prompts": [
+      "How was your weekend?",
+      "Have you got any plans for the holidays?",
+      "How do you usually start a conversation with someone new?",
+      "What topics are safe for small talk in your country, and which are not?",
+      "How do you politely end a conversation?",
+      "Tell me about a time you met someone interesting by chance.",
+      "Is small talk a waste of time or an important skill?",
+      "How is small talk different in your culture and in English-speaking countries?"
+    ]
+  },
+  {
+    "id": "sport-fitness",
+    "title": { "ru": "Спорт и тренировки", "uk": "Спорт і тренування", "en": "Sport and fitness" },
+    "hint": { "ru": "что тренируешь, мотивация, любимый спорт", "uk": "що тренуєш, мотивація, улюблений спорт", "en": "how you train, motivation, favourite sports" },
+    "levels": ["A2", "B1"],
+    "tags": ["health", "fun"],
+    "prompts": [
+      "Do you do any sport?",
+      "Do you prefer watching sport or doing it?",
+      "How often do you exercise?",
+      "What sport is the most popular in your country?",
+      "Have you ever taken part in a competition?",
+      "How do you stay motivated to exercise?",
+      "Is it better to train alone, with friends or with a coach?",
+      "Should sport be compulsory at school? Why or why not?"
+    ]
+  },
+  {
+    "id": "movies-series",
+    "title": { "ru": "Фильмы и сериалы", "uk": "Фільми та серіали", "en": "Films and series" },
+    "hint": { "ru": "что смотришь, советуешь, обсуждаешь", "uk": "що дивишся, радиш, обговорюєш", "en": "what you watch, recommend and talk about" },
+    "levels": ["A2", "B1", "B2"],
+    "tags": ["fun", "culture"],
+    "prompts": [
+      "What are you watching at the moment?",
+      "What kind of films do you like?",
+      "Tell me about a film you saw recently. What was it about?",
+      "Do you watch films in English? With or without subtitles?",
+      "Which series would you recommend to a friend, and why?",
+      "Do you prefer watching at home or in the cinema?",
+      "Is a book usually better than the film? Give an example.",
+      "Why do you think some series become so popular around the world?"
+    ]
+  },
+  {
+    "id": "music",
+    "title": { "ru": "Музыка", "uk": "Музика", "en": "Music" },
+    "hint": { "ru": "что слушаешь, концерты, песни на английском", "uk": "що слухаєш, концерти, пісні англійською", "en": "what you listen to, concerts, songs in English" },
+    "levels": ["A2", "B1"],
+    "tags": ["fun", "culture"],
+    "prompts": [
+      "What music do you like?",
+      "When do you usually listen to music?",
+      "Do you play any instrument?",
+      "Tell me about a concert you went to.",
+      "Is there a song that reminds you of a special time?",
+      "Do you understand the words of songs in English?",
+      "How has the way people listen to music changed?",
+      "Can music help you learn a language? How?"
+    ]
+  },
+  {
+    "id": "cooking-recipes",
+    "title": { "ru": "Готовка и рецепты", "uk": "Готування і рецепти", "en": "Cooking and recipes" },
+    "hint": { "ru": "как готовить, рецепт шаг за шагом, кухни мира", "uk": "як готувати, рецепт крок за кроком, кухні світу", "en": "how to cook, a recipe step by step, world cuisines" },
+    "levels": ["A2", "B1"],
+    "tags": ["food", "daily"],
+    "prompts": [
+      "Can you cook? What can you make?",
+      "Who cooks in your family?",
+      "Explain how to make your favourite dish, step by step.",
+      "What did you cook last week?",
+      "Have you ever had a disaster in the kitchen?",
+      "What food from another country do you love?",
+      "Do you follow recipes or improvise?",
+      "Is cooking at home cheaper and healthier? Always?"
+    ]
+  },
+  {
+    "id": "money-budget",
+    "title": { "ru": "Деньги и бюджет", "uk": "Гроші та бюджет", "en": "Money and budgeting" },
+    "hint": { "ru": "траты, экономия, цены, покупки онлайн", "uk": "витрати, заощадження, ціни, покупки онлайн", "en": "spending, saving, prices, online shopping" },
+    "levels": ["A2", "B1", "B2"],
+    "tags": ["money", "daily"],
+    "prompts": [
+      "Do you prefer paying by card or in cash?",
+      "What do you spend most of your money on?",
+      "Do you plan a budget every month?",
+      "What is something expensive you bought and don't regret?",
+      "What is the best way to save money?",
+      "Have prices in your country changed a lot recently? How?",
+      "Should children get pocket money? How much?",
+      "Does money make people happy? Up to what point?"
+    ]
+  },
+  {
+    "id": "gadgets-apps",
+    "title": { "ru": "Гаджеты и приложения", "uk": "Гаджети та застосунки", "en": "Gadgets and apps" },
+    "hint": { "ru": "что используешь, что советуешь, цифровые привычки", "uk": "чим користуєшся, що радиш, цифрові звички", "en": "what you use, what you recommend, digital habits" },
+    "levels": ["A2", "B1"],
+    "tags": ["tech", "daily"],
+    "prompts": [
+      "What is the most useful app on your phone?",
+      "What gadget did you buy recently?",
+      "Explain to someone older how to use your favourite app.",
+      "How much screen time do you have a day? Is it too much?",
+      "What app would you like someone to invent?",
+      "Do you read reviews before buying a gadget?",
+      "Are smart home devices useful or just a fashion?",
+      "How do you protect your personal data online?"
+    ]
+  },
+  {
+    "id": "daily-standup",
+    "title": { "ru": "Стендап и задачи", "uk": "Стендап і задачі", "en": "Stand-ups and tasks" },
+    "hint": { "ru": "что сделал, что делаю, что мешает", "uk": "що зробив, що роблю, що заважає", "en": "what I did, what I'm doing, what's blocking me" },
+    "levels": ["A2", "B1", "B2"],
+    "tags": ["work-it", "work-general"],
+    "prompts": [
+      "What did you work on yesterday?",
+      "What are you going to do today?",
+      "Is anything blocking you right now?",
+      "Describe the last bug you fixed. What was the cause?",
+      "How do you estimate how long a task will take?",
+      "What do you do when a task is taking much longer than planned?",
+      "How do you ask a colleague for help without wasting their time?",
+      "What makes a stand-up meeting useful and what makes it a waste of time?"
+    ]
+  },
+  {
+    "id": "career-plans",
+    "title": { "ru": "Работа и карьера", "uk": "Робота і кар'єра", "en": "Work and career" },
+    "hint": { "ru": "опыт, планы, смена профессии, рост", "uk": "досвід, плани, зміна професії, зростання", "en": "experience, plans, changing careers, growth" },
+    "levels": ["B1", "B2"],
+    "tags": ["work-general", "work-it"],
+    "prompts": [
+      "How did you choose your profession?",
+      "What was your first job like?",
+      "Where do you see yourself in five years?",
+      "Tell me about a project you're proud of.",
+      "What skills would you like to develop next year?",
+      "Would you rather be a manager or a strong specialist? Why?",
+      "Have you ever thought about changing careers completely?",
+      "What does success at work mean to you?"
+    ]
+  },
+  {
+    "id": "remote-work",
+    "title": { "ru": "Удалёнка и офис", "uk": "Віддалена робота й офіс", "en": "Remote work and the office" },
+    "hint": { "ru": "плюсы и минусы, созвоны, распорядок дома", "uk": "плюси й мінуси, дзвінки, розпорядок удома", "en": "pros and cons, calls, a routine at home" },
+    "levels": ["B1", "B2"],
+    "tags": ["work-general", "work-it", "relocation"],
+    "prompts": [
+      "Do you work from home, in an office or both?",
+      "What does your workspace look like?",
+      "What are the biggest advantages of remote work for you?",
+      "How do you stay focused at home?",
+      "How do you build relationships with colleagues you never meet?",
+      "What makes an online meeting effective?",
+      "Should companies make people come back to the office?",
+      "How will offices look in ten years?"
+    ]
+  },
+  {
+    "id": "code-review",
+    "title": { "ru": "Код-ревью и обсуждение кода", "uk": "Код-рев'ю та обговорення коду", "en": "Code review and talking about code" },
+    "hint": { "ru": "объяснить решение, дать и принять фидбек", "uk": "пояснити рішення, дати й прийняти фідбек", "en": "explaining a solution, giving and taking feedback" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["work-it", "tech"],
+    "prompts": [
+      "Explain what your last pull request changed and why.",
+      "How do you give critical feedback on someone's code politely?",
+      "How do you react when a reviewer disagrees with you?",
+      "What do you check first when you review code?",
+      "What makes code easy to read?",
+      "Describe a technical decision you'd make differently now.",
+      "How would you explain technical debt to a non-technical manager?",
+      "Should code reviews block a release? When is it OK to skip one?"
+    ]
+  },
+  {
+    "id": "tech-interview",
+    "title": { "ru": "Техническое собеседование", "uk": "Технічна співбесіда", "en": "Technical interview" },
+    "hint": { "ru": "проекты, архитектура, STAR, вопросы работодателю", "uk": "проєкти, архітектура, STAR, питання роботодавцю", "en": "projects, system design, STAR answers, your questions" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["work-it", "tech"],
+    "prompts": [
+      "Walk me through your current tech stack and why your team chose it.",
+      "Tell me about the most difficult bug you've ever fixed.",
+      "Describe a time you disagreed with a teammate. What happened?",
+      "How would you design a URL shortener? Talk me through it.",
+      "How do you make sure your code is ready for production?",
+      "Tell me about a time you missed a deadline. What did you learn?",
+      "How do you keep up with new technologies?",
+      "What questions would you ask to understand if a team is a good fit for you?"
+    ]
+  },
+  {
+    "id": "ai-future-jobs",
+    "title": { "ru": "ИИ и будущее профессий", "uk": "ШІ та майбутнє професій", "en": "AI and the future of work" },
+    "hint": { "ru": "как ИИ меняет работу, риски, новые навыки", "uk": "як ШІ змінює роботу, ризики, нові навички", "en": "how AI changes work, risks, new skills" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["tech", "work-it", "news"],
+    "prompts": [
+      "How do you use AI tools in your daily life?",
+      "What tasks would you happily give to AI?",
+      "Which jobs are most likely to change because of AI?",
+      "Will AI replace your job? Why or why not?",
+      "What skills will be most valuable in ten years?",
+      "Should students be allowed to use AI for homework?",
+      "Who is responsible when an AI system makes a harmful mistake?",
+      "Is it possible to regulate AI without slowing down progress?"
+    ]
+  },
+  {
+    "id": "social-media",
+    "title": { "ru": "Соцсети", "uk": "Соцмережі", "en": "Social media" },
+    "hint": { "ru": "что читаешь, влияние, фейки, цифровой детокс", "uk": "що читаєш, вплив, фейки, цифровий детокс", "en": "what you follow, influence, fakes, digital detox" },
+    "levels": ["B1", "B2"],
+    "tags": ["tech", "social", "news"],
+    "prompts": [
+      "Which social networks do you use and what for?",
+      "Who do you follow and why?",
+      "Have you ever tried a digital detox? How did it go?",
+      "How can you tell if a post is fake?",
+      "Do social networks bring people together or push them apart?",
+      "Should there be an age limit for social media?",
+      "How have influencers changed advertising?",
+      "Is it possible to have a successful career today without being online?"
+    ]
+  },
+  {
+    "id": "culture-shock",
+    "title": { "ru": "Культурный шок", "uk": "Культурний шок", "en": "Culture shock" },
+    "hint": { "ru": "привычки, стереотипы, адаптация", "uk": "звички, стереотипи, адаптація", "en": "habits, stereotypes, adapting" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["relocation", "culture", "travel"],
+    "prompts": [
+      "What would surprise a foreigner most about your country?",
+      "Have you ever experienced culture shock? What happened?",
+      "Which habits from another culture would you like to adopt?",
+      "What stereotypes do people have about your country? Are they true?",
+      "How long does it take to feel at home in a new country?",
+      "Should immigrants adapt to the local culture or keep their own?",
+      "How does language affect the way people see you abroad?",
+      "What can a city do to help newcomers feel welcome?"
+    ]
+  },
+  {
+    "id": "bureaucracy-documents",
+    "title": { "ru": "Документы и бюрократия", "uk": "Документи й бюрократія", "en": "Paperwork and bureaucracy" },
+    "hint": { "ru": "виза, ВНЖ, налоги, госучреждения", "uk": "віза, посвідка на проживання, податки, держустанови", "en": "visas, residence permits, taxes, offices" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["relocation", "money"],
+    "prompts": [
+      "What documents do you need to move to another country?",
+      "Tell me about a time you had to deal with a lot of paperwork.",
+      "How do you prepare for an appointment at a government office?",
+      "How would you ask an official to explain something again more simply?",
+      "What would you do if your application was rejected?",
+      "Are taxes in your country fair? Why or why not?",
+      "Should all public services be available online?",
+      "What makes bureaucracy so hard to change?"
+    ]
+  },
+  {
+    "id": "healthy-habits",
+    "title": { "ru": "Сон, стресс, привычки", "uk": "Сон, стрес, звички", "en": "Sleep, stress and habits" },
+    "hint": { "ru": "режим, выгорание, полезные и вредные привычки", "uk": "режим, вигорання, корисні та шкідливі звички", "en": "routine, burnout, good and bad habits" },
+    "levels": ["B1", "B2"],
+    "tags": ["health", "personal"],
+    "prompts": [
+      "How many hours do you sleep and is it enough?",
+      "What do you do to relax after a hard day?",
+      "Which habit has helped you most in the last year?",
+      "Which bad habit would you like to break?",
+      "Have you ever felt burned out? What helped?",
+      "Can technology help us live healthier lives, or does it do the opposite?",
+      "Should employers care about their employees' mental health?",
+      "Why is it so hard to change habits even when we know they're bad for us?"
+    ]
+  },
+  {
+    "id": "studying-abroad",
+    "title": { "ru": "Учёба за границей и онлайн", "uk": "Навчання за кордоном та онлайн", "en": "Studying abroad and online" },
+    "hint": { "ru": "университеты, курсы, онлайн-образование", "uk": "університети, курси, онлайн-освіта", "en": "universities, courses, online learning" },
+    "levels": ["A2", "B1", "B2"],
+    "tags": ["study", "relocation", "exam"],
+    "prompts": [
+      "What did you study, or what would you like to study?",
+      "Have you ever taken an online course? Did you finish it?",
+      "What are the pros and cons of studying abroad?",
+      "How do you choose a good course or university?",
+      "Do you learn better with deadlines or at your own pace?",
+      "Is a university degree still necessary to get a good job?",
+      "What makes a great teacher, online or offline?",
+      "How will education change in the next twenty years?"
+    ]
+  },
+  {
+    "id": "exam-speaking",
+    "title": { "ru": "Экзамен: устная часть", "uk": "Іспит: усна частина", "en": "Exam speaking practice" },
+    "hint": { "ru": "вопросы в стиле IELTS и Cambridge, ответ с примерами", "uk": "питання у стилі IELTS і Cambridge, відповідь із прикладами", "en": "IELTS and Cambridge style questions, answers with examples" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["exam", "study"],
+    "prompts": [
+      "Do you work or are you a student? What do you enjoy about it?",
+      "Describe a place you would like to visit. Say where it is, what you'd do there and why.",
+      "Describe a person who has influenced you. Explain how.",
+      "Describe a skill that took you a long time to learn.",
+      "Do you think people read less than they used to? Why?",
+      "What are the advantages and disadvantages of living in a big city?",
+      "Some people say exams are not a good way to measure ability. Do you agree?",
+      "How might the way people communicate change in the future?"
+    ]
+  },
+  {
+    "id": "environment",
+    "title": { "ru": "Экология и климат", "uk": "Екологія та клімат", "en": "Environment and climate" },
+    "hint": { "ru": "привычки, переработка, климат, решения", "uk": "звички, переробка, клімат, рішення", "en": "habits, recycling, climate, solutions" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["nature", "news"],
+    "prompts": [
+      "What do you do to protect the environment?",
+      "Do people in your country recycle?",
+      "Have you noticed climate change where you live?",
+      "Should flying be more expensive to reduce pollution?",
+      "Who should do more: individuals, companies or governments?",
+      "Is it fair to ask developing countries to cut emissions?",
+      "Can technology solve climate change on its own?",
+      "What would a truly green city look like?"
+    ]
+  },
+  {
+    "id": "books-reading",
+    "title": { "ru": "Книги и чтение", "uk": "Книжки та читання", "en": "Books and reading" },
+    "hint": { "ru": "что читаешь, любимые авторы, бумага или экран", "uk": "що читаєш, улюблені автори, папір чи екран", "en": "what you read, favourite authors, paper or screen" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["culture", "fun", "study"],
+    "prompts": [
+      "What are you reading at the moment?",
+      "What book would you recommend to everyone?",
+      "Do you prefer paper books, e-books or audiobooks?",
+      "Have you ever read a book in English? How was it?",
+      "Which book changed the way you think?",
+      "Should schools make children read classic literature?",
+      "Why do some people never read for pleasure?",
+      "Will books still matter in fifty years?"
+    ]
+  },
+  {
+    "id": "relationships",
+    "title": { "ru": "Отношения и общение", "uk": "Стосунки та спілкування", "en": "Relationships and communication" },
+    "hint": { "ru": "дружба, конфликты, границы, доверие", "uk": "дружба, конфлікти, межі, довіра", "en": "friendship, conflict, boundaries, trust" },
+    "levels": ["B1", "B2"],
+    "tags": ["social", "personal"],
+    "prompts": [
+      "What makes a good friend?",
+      "How do you usually solve arguments with people close to you?",
+      "Is it easier to make friends as a child or as an adult?",
+      "Tell me about a time you had to say no to someone.",
+      "Can you stay friends with someone whose views are very different?",
+      "How has technology changed relationships?",
+      "Is honesty always the best policy?",
+      "Why do some friendships last for decades while others fade?"
+    ]
+  },
+  {
+    "id": "city-vs-countryside",
+    "title": { "ru": "Город или деревня", "uk": "Місто чи село", "en": "City or countryside" },
+    "hint": { "ru": "где жить, цены, природа, инфраструктура", "uk": "де жити, ціни, природа, інфраструктура", "en": "where to live, costs, nature, infrastructure" },
+    "levels": ["B1", "B2"],
+    "tags": ["daily", "relocation", "nature"],
+    "prompts": [
+      "Did you grow up in a city or in the countryside?",
+      "What do you like most about the place you live?",
+      "Would you move to a small village? Why or why not?",
+      "What makes a neighbourhood a good place to live?",
+      "How has remote work changed where people choose to live?",
+      "Why are big cities so expensive?",
+      "Should governments encourage people to move out of capitals?",
+      "What will cities look like in 2050?"
+    ]
+  },
+  {
+    "id": "responsible-travel",
+    "title": { "ru": "Туризм и его последствия", "uk": "Туризм і його наслідки", "en": "Tourism and its impact" },
+    "hint": { "ru": "массовый туризм, местные жители, путешествовать с умом", "uk": "масовий туризм, місцеві жителі, подорожувати з розумом", "en": "overtourism, locals, travelling responsibly" },
+    "levels": ["B2", "C1"],
+    "tags": ["travel", "culture", "nature"],
+    "prompts": [
+      "What kind of traveller are you?",
+      "Have you visited a place that was ruined by too many tourists?",
+      "How do tourists change the lives of local people?",
+      "Should popular cities limit the number of visitors?",
+      "Is travelling to 'see the world' still justified given its carbon footprint?",
+      "How can travellers avoid stereotypes about the places they visit?",
+      "Do travel bloggers show a realistic picture of travelling?",
+      "What will travel look like in twenty years?"
+    ]
+  },
+  {
+    "id": "news-media",
+    "title": { "ru": "Новости и медиа", "uk": "Новини та медіа", "en": "News and the media" },
+    "hint": { "ru": "откуда новости, доверие, пропаганда", "uk": "звідки новини, довіра, пропаганда", "en": "where you get news, trust, propaganda" },
+    "levels": ["B2", "C1"],
+    "tags": ["news", "social"],
+    "prompts": [
+      "Where do you get your news from?",
+      "What news story have you followed closely recently?",
+      "How do you check whether a news story is true?",
+      "Is it possible for news to be completely objective?",
+      "Should people pay for journalism? Do you?",
+      "How do algorithms change what news we see?",
+      "Is it healthy to follow the news every day?",
+      "Where is the line between free speech and harmful content?"
+    ]
+  },
+  {
+    "id": "leadership",
+    "title": { "ru": "Лидерство и управление", "uk": "Лідерство й управління", "en": "Leadership and management" },
+    "hint": { "ru": "хороший руководитель, мотивация команды, решения", "uk": "добрий керівник, мотивація команди, рішення", "en": "good managers, motivating a team, decisions" },
+    "levels": ["B2", "C1"],
+    "tags": ["work-general", "work-it"],
+    "prompts": [
+      "Describe the best manager you've ever had.",
+      "Are leaders born or made?",
+      "How would you motivate a team that has lost interest in a project?",
+      "How do you handle a team member who keeps missing deadlines?",
+      "Should a manager be friends with their team?",
+      "How do you make a decision when the team is split fifty-fifty?",
+      "What's the difference between a boss and a leader?",
+      "How should leadership change in fully remote teams?"
+    ]
+  },
+  {
+    "id": "negotiation-salary",
+    "title": { "ru": "Переговоры и зарплата", "uk": "Перемовини й зарплата", "en": "Negotiation and salary" },
+    "hint": { "ru": "попросить повышение, торговаться, компромисс", "uk": "попросити підвищення, торгуватися, компроміс", "en": "asking for a raise, bargaining, compromise" },
+    "levels": ["B2", "C1"],
+    "tags": ["work-general", "money", "work-it"],
+    "prompts": [
+      "Have you ever negotiated your salary? How did it go?",
+      "How do you prepare for a difficult conversation with your manager?",
+      "What would you say if a company offered you less than you expected?",
+      "Apart from money, what can you negotiate in a job offer?",
+      "Should salaries be public inside a company?",
+      "How do you say no to a client without losing them?",
+      "Is it better to make the first offer or wait for the other side?",
+      "Why do some people find negotiating so uncomfortable?"
+    ]
+  },
+  {
+    "id": "startups-product",
+    "title": { "ru": "Стартапы и продукт", "uk": "Стартапи та продукт", "en": "Startups and products" },
+    "hint": { "ru": "идея, пользователи, рост, провалы", "uk": "ідея, користувачі, зростання, провали", "en": "ideas, users, growth, failure" },
+    "levels": ["B2", "C1"],
+    "tags": ["work-it", "tech", "money"],
+    "prompts": [
+      "Have you ever had an idea for a product or startup?",
+      "What product do you love and why does it work so well?",
+      "Would you rather work at a startup or a large corporation?",
+      "How do you know if people actually need a product?",
+      "Pitch me an app idea in one minute.",
+      "Why do most startups fail?",
+      "Is 'move fast and break things' still a good philosophy?",
+      "Should tech companies be held responsible for how people use their products?"
+    ]
+  },
+  {
+    "id": "privacy-ethics",
+    "title": { "ru": "Приватность и этика технологий", "uk": "Приватність та етика технологій", "en": "Privacy and tech ethics" },
+    "hint": { "ru": "данные, слежка, кто отвечает за алгоритмы", "uk": "дані, стеження, хто відповідає за алгоритми", "en": "data, surveillance, who's responsible for algorithms" },
+    "levels": ["B2", "C1"],
+    "tags": ["tech", "news", "work-it"],
+    "prompts": [
+      "How much do you worry about your personal data online?",
+      "Would you trade some privacy for more convenience? Where's your limit?",
+      "Should employers be allowed to monitor what employees do on their computers?",
+      "Is facial recognition in public places acceptable?",
+      "Who should own the data you generate: you or the company?",
+      "Should developers refuse to build products they think are unethical?",
+      "How can ordinary people understand the algorithms that shape their lives?",
+      "Is total privacy even possible in the modern world?"
+    ]
+  },
+  {
+    "id": "personal-finance",
+    "title": { "ru": "Личные финансы и инвестиции", "uk": "Особисті фінанси та інвестиції", "en": "Personal finance and investing" },
+    "hint": { "ru": "подушка, инвестиции, кредиты, финансовая грамотность", "uk": "подушка безпеки, інвестиції, кредити, фінансова грамотність", "en": "emergency fund, investing, loans, financial literacy" },
+    "levels": ["B2", "C1"],
+    "tags": ["money"],
+    "prompts": [
+      "What did your parents teach you about money?",
+      "What's the best financial decision you've made?",
+      "Is it better to save money or to spend it on experiences?",
+      "Would you take out a loan to study or buy a home?",
+      "Should financial literacy be taught at school?",
+      "What's the difference between investing and gambling?",
+      "Is a cashless society a good idea?",
+      "How much money is 'enough'?"
+    ]
+  },
+  {
+    "id": "education-system",
+    "title": { "ru": "Система образования", "uk": "Система освіти", "en": "The education system" },
+    "hint": { "ru": "школа, экзамены, что надо менять", "uk": "школа, іспити, що треба змінити", "en": "schools, exams, what needs to change" },
+    "levels": ["B2", "C1"],
+    "tags": ["study", "exam", "news"],
+    "prompts": [
+      "What was the most useful thing you learned at school?",
+      "What should schools teach that they don't teach now?",
+      "Are exams a fair way to measure what students know?",
+      "Should university be free for everyone?",
+      "Is homework useful or a waste of time?",
+      "How should teachers deal with students using AI?",
+      "Should children choose what they study from an early age?",
+      "What would you change first if you ran your country's education system?"
+    ]
+  },
+  {
+    "id": "public-speaking",
+    "title": { "ru": "Выступления и презентации", "uk": "Виступи та презентації", "en": "Public speaking and presentations" },
+    "hint": { "ru": "структура, волнение, вопросы из зала", "uk": "структура, хвилювання, питання із залу", "en": "structure, nerves, questions from the audience" },
+    "levels": ["B2", "C1"],
+    "tags": ["work-general", "study", "work-it"],
+    "prompts": [
+      "Do you enjoy speaking in front of people?",
+      "Tell me about a presentation that went well or badly.",
+      "How do you deal with nerves before speaking in public?",
+      "What makes a presentation memorable?",
+      "How do you handle a question you can't answer?",
+      "Present your current project in two minutes as if to the CEO.",
+      "Are slides helpful or do they get in the way?",
+      "Can anyone learn to be a great speaker, or is it a talent?"
+    ]
+  },
+  {
+    "id": "identity-languages",
+    "title": { "ru": "Языки и идентичность", "uk": "Мови та ідентичність", "en": "Languages and identity" },
+    "hint": { "ru": "жизнь на двух языках, глобализация, акцент", "uk": "життя двома мовами, глобалізація, акцент", "en": "living in two languages, globalisation, accents" },
+    "levels": ["B2", "C1"],
+    "tags": ["culture", "relocation", "study"],
+    "prompts": [
+      "Do you feel like a different person when you speak English?",
+      "Is it important to lose your accent?",
+      "Will English remain the global language?",
+      "What is lost when a language disappears?",
+      "Should children of immigrants keep their parents' language?",
+      "Does globalisation make cultures more similar or more interesting?",
+      "Can you truly understand a culture without speaking its language?",
+      "Where do you feel 'at home', and has that changed over time?"
+    ]
+  },
+  {
+    "id": "science-discoveries",
+    "title": { "ru": "Наука и открытия", "uk": "Наука та відкриття", "en": "Science and discovery" },
+    "hint": { "ru": "космос, медицина, открытия, которые всё изменили", "uk": "космос, медицина, відкриття, що все змінили", "en": "space, medicine, discoveries that changed everything" },
+    "levels": ["B2", "C1"],
+    "tags": ["tech", "news", "health"],
+    "prompts": [
+      "Which scientific discovery has changed your life the most?",
+      "Would you go to Mars if you had the chance?",
+      "Should governments spend more money on space or on problems on Earth?",
+      "How do you decide whether to trust a scientific claim?",
+      "What medical breakthrough do you hope to see in your lifetime?",
+      "Should there be limits on gene editing?",
+      "Why do some people distrust science?",
+      "How should scientists explain uncertainty to the public?"
+    ]
+  },
+  {
+    "id": "humour-idioms",
+    "title": { "ru": "Юмор и идиомы", "uk": "Гумор та ідіоми", "en": "Humour and idioms" },
+    "hint": { "ru": "шутки, сарказм, комедии, что не переводится", "uk": "жарти, сарказм, комедії, що не перекладається", "en": "jokes, sarcasm, comedy, what doesn't translate" },
+    "levels": ["B2", "C1"],
+    "tags": ["fun", "culture", "social"],
+    "prompts": [
+      "What kind of humour do you like?",
+      "Tell me a joke from your country and explain why it's funny.",
+      "Which English idiom do you like the most and why?",
+      "Have you ever missed a joke because of the language?",
+      "Is British humour different from American humour? How?",
+      "Can you joke about anything, or are some topics off limits?",
+      "Why is sarcasm so hard to understand in a foreign language?",
+      "Is a sense of humour something you can learn?"
+    ]
+  },
+  {
+    "id": "ethical-dilemmas",
+    "title": { "ru": "Этические дилеммы", "uk": "Етичні дилеми", "en": "Ethical dilemmas" },
+    "hint": { "ru": "что бы ты сделал, аргументы за и против", "uk": "що б ти зробив, аргументи за і проти", "en": "what would you do, arguments for and against" },
+    "levels": ["B2", "C1"],
+    "tags": ["social", "exam"],
+    "prompts": [
+      "Would you report a colleague who was stealing small amounts from the company?",
+      "Is it ever OK to lie to protect someone's feelings?",
+      "You find a wallet with a lot of cash and an ID. What do you do, honestly?",
+      "Should a self-driving car protect its passenger or pedestrians first?",
+      "Is it wrong to buy cheap products if they were made in poor conditions?",
+      "Can a good person work for a company they believe is harmful?",
+      "Should people be judged by today's standards for what they said years ago?",
+      "Where do you draw the line between personal freedom and public safety?"
+    ]
+  },
+  {
+    "id": "future-society",
+    "title": { "ru": "Будущее", "uk": "Майбутнє", "en": "The future" },
+    "hint": { "ru": "прогнозы, мечты, мир через 20 лет", "uk": "прогнози, мрії, світ через 20 років", "en": "predictions, dreams, the world in 20 years" },
+    "levels": ["B1", "B2", "C1"],
+    "tags": ["tech", "personal", "news"],
+    "prompts": [
+      "Where do you see yourself in ten years?",
+      "What will your job look like in twenty years?",
+      "Which invention would you most like to see in your lifetime?",
+      "Are you optimistic or pessimistic about the future? Why?",
+      "Will people work fewer hours in the future?",
+      "Should we try to live much longer than we do now?",
+      "What problem will future generations blame us for?",
+      "If you could send one message to people in 2100, what would it be?"
+    ]
+  }
+]

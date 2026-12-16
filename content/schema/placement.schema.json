@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "placement.schema.json",
+  "title": "Placement test question bank",
+  "description": "Bank of questions for the adaptive placement test (P1-3). The engine lives in app/src/placement/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "instructions", "questions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "instructions": {
+      "description": "Instruction shown above a question, by question format.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["choice", "error", "reading", "listening"],
+      "properties": {
+        "choice": { "$ref": "#/definitions/L10n" },
+        "error": { "$ref": "#/definitions/L10n" },
+        "reading": { "$ref": "#/definitions/L10n" },
+        "listening": { "$ref": "#/definitions/L10n" }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 60,
+      "items": { "$ref": "#/definitions/Question" }
+    }
+  },
+  "definitions": {
+    "Level": { "enum": ["A1", "A2", "B1", "B2", "C1"] },
+    "Skill": { "enum": ["grammar", "vocab", "reading", "listening"] },
+    "L10n": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ru", "uk", "en"],
+      "properties": {
+        "ru": { "type": "string", "minLength": 1 },
+        "uk": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "level", "skill", "format", "prompt", "options", "answer", "explanation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(a1|a2|b1|b2|c1)-[a-z0-9-]+$" },
+        "level": { "$ref": "#/definitions/Level" },
+        "skill": { "$ref": "#/definitions/Skill" },
+        "format": {
+          "description": "choice: pick the option that fills the gap or answers. error: prompt is a sentence, options are its parts, answer is the wrong part. reading: answer about `passage`. listening: `audio` is spoken by browser TTS (en-US) and must not be shown before answering.",
+          "enum": ["choice", "error", "reading", "listening"]
+        },
+        "tags": {
+          "description": "Grammar point or vocabulary area, e.g. present-perfect, phrasal-verbs.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+        },
+        "passage": { "type": "string", "minLength": 1 },
+        "audio": { "type": "string", "minLength": 1 },
+        "prompt": { "description": "In English. ___ marks a gap.", "type": "string", "minLength": 1 },
+        "options": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "answer": { "description": "Index of the correct option.", "type": "integer", "minimum": 0, "maximum": 4 },
+        "explanation": { "$ref": "#/definitions/L10n" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "format": { "const": "reading" } } },
+          "then": { "required": ["passage"], "properties": { "passage": { "type": "string" }, "skill": { "const": "reading" } } }
+        },
+        {
+          "if": { "properties": { "format": { "const": "listening" } } },
+          "then": { "required": ["audio"], "properties": { "audio": { "type": "string" }, "skill": { "const": "listening" } } }
+        },
+        {
+          "if": { "properties": { "format": { "const": "error" } } },
+          "then": { "properties": { "skill": { "const": "grammar" } } }
+        },
+        {
+          "if": { "properties": { "format": { "enum": ["choice", "error"] } } },
+          "then": { "properties": { "passage": false, "audio": false } }
+        }
+      ]
+    }
+  }
+}

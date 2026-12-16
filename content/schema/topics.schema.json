@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "topics.schema.json",
+  "title": "topics.json: topics of the week",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.schema.json#/$defs/id" },
+      "title": { "$ref": "l10n.schema.json" },
+      "hint": { "$ref": "l10n.schema.json" },
+      "levels": { "$ref": "common.schema.json#/$defs/levels" },
+      "tags": {
+        "type": "array",
+        "items": { "$ref": "common.schema.json#/$defs/topicTag" },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "prompts": {
+        "description": "Conversation questions in English, easier first.",
+        "type": "array",
+        "items": { "type": "string", "minLength": 8, "pattern": "[?.!]$" },
+        "minItems": 6,
+        "maxItems": 10,
+        "uniqueItems": true
+      }
+    },
+    "required": ["id", "title", "hint", "levels", "tags", "prompts"],
+    "additionalProperties": false
+  }
+}

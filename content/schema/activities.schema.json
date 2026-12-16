@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "activities.schema.json",
+  "title": "activities.json: building blocks of a day",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "$ref": "common.schema.json#/$defs/id" },
+      "kind": { "$ref": "common.schema.json#/$defs/activityKind" },
+      "title": { "$ref": "l10n.schema.json" },
+      "desc": { "$ref": "l10n.schema.json" },
+      "minutes": {
+        "type": "object",
+        "properties": {
+          "min": { "type": "integer", "minimum": 5, "maximum": 90, "multipleOf": 5 },
+          "default": { "type": "integer", "minimum": 5, "maximum": 90, "multipleOf": 5 },
+          "max": { "type": "integer", "minimum": 5, "maximum": 120, "multipleOf": 5 }
+        },
+        "required": ["min", "default", "max"],
+        "additionalProperties": false
+      },
+      "levels": { "$ref": "common.schema.json#/$defs/levels" },
+      "goals": {
+        "oneOf": [
+          { "type": "array", "items": { "const": "*" }, "minItems": 1, "maxItems": 1 },
+          { "type": "array", "items": { "$ref": "common.schema.json#/$defs/goalId" }, "minItems": 1, "uniqueItems": true }
+        ]
+      },
+      "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 },
+      "needsTool": { "$ref": "common.schema.json#/$defs/tool" },
+      "resources": {
+        "type": "array",
+        "items": { "$ref": "resource.schema.json" },
+        "minItems": 1
+      }
+    },
+    "required": ["id", "kind", "title", "desc", "minutes", "levels", "goals", "weight"],
+    "additionalProperties": false
+  }
+}

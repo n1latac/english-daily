@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Daily</title>
+<meta name="description" content="Личный план английского: задания на каждый день под твой уровень, цель и время.">
+<meta name="theme-color" content="#efede6">
+<script>
+  // Theme before first paint: saved choice, else the system setting (tokens.css handles the no-attribute case).
+  (function () { try { var t = localStorage.getItem("ed-theme"); if (t === "light" || t === "dark") { document.documentElement.dataset.theme = t; if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#17181c"; } } catch (e) {} })();
+</script>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Literata:opsz,wght@7..72,400..700&display=swap">
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="./src/main.tsx"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+import type { Activity, ActivityKind, Content, DateKey, DayItem, DayKind, DayPlan, History, Level, Profile } from "../types";
+import { daysBetween, dowOf, toKey } from "./date";
+import { rng } from "./rng";
+import { budgetFor, kindOfWeekday } from "./schedule";
+import { stageFor } from "./stage";
+import { topicFor } from "./topic";
+
+const STEP = 5;
+
+/** How much a day kind favours each activity kind (default 1). */
+const KIND_BOOST: Record<DayKind, Partial<Record<ActivityKind, number>>> = {
+  study: { write: 0.5, review: 0.3, test: 0.3 },
+  light: { vocab: 2, listen: 1.5, watch: 1.5, review: 1.2, speak: 0.8, grammar: 0.5, write: 0.3, read: 0.7 },
+  review: { review: 4, write: 2.5, grammar: 1.5, vocab: 1.5, test: 1.5, listen: 0.5, shadow: 0.4, speak: 0.6, read: 0.5, watch: 0.8 },
+  rest: {},
+};
+
+/** Order of items inside a day: warm-up → input → practice → output. */
+const FLOW: ActivityKind[] = ["vocab", "review", "listen", "shadow", "read", "watch", "grammar", "speak", "write", "test"];
+
+export function dayKind(profile: Profile, date: Date | DateKey): DayKind {
+  const k = toKey(date);
+  if (daysBetween(profile.startDate, k) < 0) return "rest";
+  return kindOfWeekday(profile, dowOf(k));
+}
+
+export function eligible(profile: Profile, content: Content, level: Level): Activity[] {
+  return content.activities.filter(
+    (a) =>
+      a.levels.includes(level) &&
+      (!a.needsTool || profile.tools.includes(a.needsTool)) &&
+      ((a.goals as string[]).includes("*") || a.goals.some((g) => profile.goals.includes(g as never))),
+  );
+}
+
+/**
+ * Picks activities for a minute budget: score = weight × goal match × day-kind
+ * boost × seeded jitter; one activity per kind; defaults first, then the
+ * leftover is spread in 5-minute steps up to each activity's max.
+ */
+export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed: string): DayItem[] {
+  if (budget <= 0 || !acts.length) return [];
+  const r = rng(seed);
+  const scored = acts
+    .map((a) => {
+      const goalMatch = (a.goals as string[]).includes("*") ? 1 : 1.5;
+      const boost = KIND_BOOST[kind][a.kind] ?? 1;
+      return { a, score: a.weight * goalMatch * boost * (0.75 + r() * 0.5) };
+    })
+    .sort((x, y) => y.score - x.score);
+
+  const picked: { a: Activity; minutes: number }[] = [];
+  const kinds = new Set<ActivityKind>();
+  let left = budget;
+  for (const { a } of scored) {
+    if (left < STEP) break;
+    if (kinds.has(a.kind)) continue;
+    let m = 0;
+    if (left >= a.minutes.default) m = a.minutes.default;
+    else if (left >= a.minutes.min) m = Math.max(a.minutes.min, Math.floor(left / STEP) * STEP);
+    if (!m) continue;
+    picked.push({ a, minutes: m });
+    kinds.add(a.kind);
+    left -= m;
+  }
+  if (!picked.length) {
+    // Budget below every activity's minimum: give the best one the whole budget.
+    picked.push({ a: scored[0].a, minutes: budget });
+    left = 0;
+  }
+  // Stretch toward max, round-robin in score order.
+  let grew = true;
+  while (left >= STEP && grew) {
+    grew = false;
+    for (const p of picked) {
+      if (left < STEP) break;
+      if (p.minutes + STEP <= p.a.minutes.max) { p.minutes += STEP; left -= STEP; grew = true; }
+    }
+  }
+  return picked
+    .sort((x, y) => FLOW.indexOf(x.a.kind) - FLOW.indexOf(y.a.kind))
+    .map(({ a, minutes }) => ({ activityId: a.id, minutes }));
+}
+
+/**
+ * The plan of one day. Same profile + date + content → same plan.
+ * `history` is accepted for the contract (adaptive plans, P3-2) and not used yet.
+ */
+export function buildDay(profile: Profile, date: Date | DateKey, content: Content, _history?: History): DayPlan {
+  const k = toKey(date);
+  const override = profile.overrides?.[k];
+  if (override) return { ...override, date: k };
+  const topic = topicFor(profile, k, content);
+  const kind = dayKind(profile, k);
+  if (kind === "rest") return { date: k, kind, topicId: topic?.id ?? "", items: [] };
+  const level = stageFor(profile, k, content).level;
+  const items = fillBudget(eligible(profile, content, level), budgetFor(profile, kind), kind, `${profile.id}:${k}`);
+  return { date: k, kind, topicId: topic?.id ?? "", items };
+}
+
+export const planMinutes = (plan: DayPlan) => plan.items.reduce((s, i) => s + i.minutes, 0);

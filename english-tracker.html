@@ -1,0 +1,501 @@
+<title>English Daily</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column on phones; on desktop "today" on the left, calendar + coach on the right, phases below. */
+:root {
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --surface-2: #f5f7fa;
+  --fg: #14202e;
+  --muted: #5b6878;
+  --line: #d8dee7;
+  --accent: #1f5fd1;
+  --accent-soft: #e3ecfb;
+  --done: #1d8a5b;
+  --done-soft: #d7efe3;
+  --part: #c98712;
+  --part-soft: #f8ebcf;
+  --miss: #e6e9ee;
+  --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151d; --surface: #17202b; --surface-2: #1d2835; --fg: #e6ecf3; --muted: #93a1b2;
+    --line: #2a3747; --accent: #6b9cf2; --accent-soft: #1f2f4a; --done: #47c08a; --done-soft: #183a2c;
+    --part: #e3a83c; --part-soft: #3b3020; --miss: #222d3a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151d; --surface: #17202b; --surface-2: #1d2835; --fg: #e6ecf3; --muted: #93a1b2;
+  --line: #2a3747; --accent: #6b9cf2; --accent-soft: #1f2f4a; --done: #47c08a; --done-soft: #183a2c;
+  --part: #e3a83c; --part-soft: #3b3020; --miss: #222d3a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 4vw, 30px); letter-spacing: -0.01em; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 17px; }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 700; }
+.muted { color: var(--muted); }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; min-width: 0; }
+
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; min-width: 96px; }
+.stat b { display: block; font-family: var(--font-mono); font-size: 20px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+
+.notice { background: var(--part-soft); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+
+.grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+.col { display: grid; gap: 20px; min-width: 0; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.dayhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--miss); color: var(--muted); }
+.pill.full { background: var(--done-soft); color: var(--done); }
+.pill.part { background: var(--part-soft); color: var(--part); }
+.topic { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+.topic strong { font-size: 16px; }
+
+.tasks { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.task { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.task.is-done { background: var(--done-soft); border-color: transparent; }
+.task input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--done); cursor: pointer; }
+.task label { cursor: pointer; font-weight: 700; }
+.task p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.task .mins { font-family: var(--font-mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.task .extra { margin-top: 6px; font-size: 13px; color: var(--fg); }
+.task a { color: var(--accent); }
+
+button { font: inherit; cursor: pointer; }
+.btn { border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; font-weight: 700; }
+textarea { width: 100%; min-height: 76px; resize: vertical; font: inherit; font-size: 14px; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.savestate { font-size: 12px; color: var(--muted); min-height: 18px; }
+
+.cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cal-head .nav { display: flex; gap: 6px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dow { font-size: 11px; text-align: center; color: var(--muted); font-weight: 700; padding-bottom: 2px; }
+.cell { aspect-ratio: 1; max-width: 100%; border: 0; border-radius: 9px; background: var(--miss); color: var(--fg); font-family: var(--font-mono); font-size: 13px; display: grid; place-items: center; position: relative; }
+.cell.empty { background: transparent; }
+.cell.full { background: var(--done); color: #fff; }
+.cell.part { background: var(--part-soft); color: var(--part); box-shadow: inset 0 0 0 1.5px var(--part); }
+.cell.before { opacity: 0.4; }
+.cell.future { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.cell.today::after { content: ""; position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.cell.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+
+.coach ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.coach li { border-left: 3px solid var(--part); padding: 4px 0 4px 12px; font-size: 14px; }
+.coach .wrong { text-decoration: line-through; color: var(--muted); }
+.coach .right { font-weight: 700; color: var(--done); }
+.coach .why { font-size: 13px; color: var(--muted); }
+
+.phases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .phases { grid-template-columns: minmax(0, 1fr); } }
+.phase { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 6px; align-content: start; }
+.phase.now { border-color: var(--accent); background: var(--accent-soft); }
+.phase h3 { font-size: 15px; }
+.phase ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.phase .goal { font-size: 13px; color: var(--done); font-weight: 600; }
+.bar { height: 6px; border-radius: 99px; background: var(--miss); overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) { .task, .cell { transition: background .15s, box-shadow .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow" id="subtitle">План: разговорный английский → B2</div>
+      <h1>English Daily</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="st-day">—</b><span>день плана</span></div>
+      <div class="stat"><b id="st-streak">0</b><span>дней подряд</span></div>
+      <div class="stat"><b id="st-days">0</b><span>дней занимался</span></div>
+      <div class="stat"><b id="st-hours">0</b><span>часов всего</span></div>
+    </div>
+  </header>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card" aria-labelledby="day-title">
+        <div class="dayhead">
+          <div>
+            <div class="eyebrow" id="day-kind">Сегодня</div>
+            <h2 id="day-title">—</h2>
+          </div>
+          <span class="pill" id="day-pill">не начато</span>
+        </div>
+        <div class="topic">
+          <span class="eyebrow">Тема недели</span>
+          <strong id="topic-name">—</strong>
+          <span class="muted" id="topic-hint" style="font-size:13px"></span>
+        </div>
+        <ul class="tasks" id="tasks"></ul>
+        <div class="field">
+          <label for="note">Что сделал, что было трудно</label>
+          <textarea id="note" placeholder="Например: послушал 6 Minute English про сон, говорил с Claude 20 минут, путал Past Simple и Present Perfect"></textarea>
+        </div>
+        <div class="field">
+          <label for="phrases">Новые фразы дня</label>
+          <textarea id="phrases" placeholder="I'm running late&#10;to get the hang of something"></textarea>
+        </div>
+        <div class="savestate" id="savestate"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card" aria-labelledby="cal-title">
+        <div class="cal-head">
+          <h2 id="cal-title">—</h2>
+          <div class="nav">
+            <button class="btn" id="prev" aria-label="Предыдущий месяц">←</button>
+            <button class="btn" id="go-today">Сегодня</button>
+            <button class="btn" id="next" aria-label="Следующий месяц">→</button>
+          </div>
+        </div>
+        <div class="cal" id="cal"></div>
+        <div class="legend">
+          <span><i style="background:var(--done)"></i>всё сделано</span>
+          <span><i style="background:var(--part-soft);box-shadow:inset 0 0 0 1.5px var(--part)"></i>частично</span>
+          <span><i style="background:var(--miss)"></i>пропуск</span>
+        </div>
+        <p class="muted" style="margin:0;font-size:13px">Нажми на день, чтобы открыть или дозаполнить его.</p>
+      </section>
+
+      <section class="card coach" aria-labelledby="coach-title">
+        <div>
+          <div class="eyebrow">От Claude</div>
+          <h2 id="coach-title">Над чем работаем</h2>
+        </div>
+        <div id="coach-level" class="muted" style="font-size:14px">Здесь появятся твой уровень и главные ошибки после первого разговора.</div>
+        <ul id="coach-list"></ul>
+        <div id="coach-next" style="font-size:14px"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="ph-title">
+    <div class="dayhead">
+      <h2 id="ph-title">Этапы</h2>
+      <span class="muted" style="font-size:13px" id="ph-progress"></span>
+    </div>
+    <div class="bar"><div id="ph-bar" style="width:0%"></div></div>
+    <div class="phases" id="phases"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- static plan ----------
+  var TOPICS = [
+    ["О себе", "биография, характер, привычки"],
+    ["Работа и карьера", "опыт, планы, поиск работы, собеседования"],
+    ["Технологии и ИИ", "гаджеты, ИИ, соцсети, будущее профессий"],
+    ["Путешествия и культура", "страны, переезд, традиции"],
+    ["Еда, здоровье, спорт", "режим, рецепты, тренировки"],
+    ["Деньги и покупки", "бюджет, цены, экономика"],
+    ["Фильмы, книги, игры", "что смотришь, советуешь, обсуждаешь"],
+    ["Город и жильё", "где жить, аренда, Болгария и Польша"],
+    ["Отношения и общение", "друзья, семья, конфликты"],
+    ["Образование", "учёба, саморазвитие, навыки"],
+    ["Новости и общество", "события, тренды, мнения"],
+    ["Будущее", "прогнозы, мечты, планы через 5 лет"]
+  ];
+  var PHASES = [
+    { name: "Вспомнить базу", range: "Месяцы 1–2 · A2+ → B1", from: 0, to: 60,
+      items: ["Времена, вопросы, can / should / have to", "Частые разговорные фразы", "Документация и коммиты на английском"],
+      goal: "Рассказываю о себе и опыте 3 минуты без остановок",
+      listen: [["6 Minute English (BBC)", "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english"], ["Easy English (YouTube)", "https://www.youtube.com/@EasyEnglishVideo"]] },
+    { name: "Беглость", range: "Месяцы 3–4 · B1 → B1+", from: 60, to: 120,
+      items: ["Мнение, спор, истории", "Phrasal verbs и связки", "Объясняю вслух свои проекты"],
+      goal: "10 минут разговора на любую тему",
+      listen: [["All Ears English", "https://www.allearsenglish.com/"], ["Luke's English Podcast", "https://teacherluke.co.uk/"]] },
+    { name: "Под работу", range: "Месяцы 5–6 · B1+ → B2", from: 120, to: 180,
+      items: ["Пробные собеседования, STAR", "Резюме и LinkedIn на английском", "Живой преподаватель 1–2 раза в месяц"],
+      goal: "Прохожу 30-минутное пробное интервью",
+      listen: [["Сериалы без русских субтитров", ""], ["Tech-подкасты: Syntax", "https://syntax.fm/"]] },
+    { name: "Реальная практика", range: "Месяц 7+ · B2", from: 180, to: 99999,
+      items: ["Отклики и реальные собеседования", "Подкасты для носителей", "Идиомы и быстрая речь"],
+      goal: "Работа, где английский каждый день",
+      listen: [["Lex Fridman Podcast", "https://lexfridman.com/podcast/"], ["Syntax", "https://syntax.fm/"]] }
+  ];
+  var IT_TASKS = [
+    "Прочитай раздел документации (React, Node, MDN) на английском и перескажи его вслух тремя предложениями.",
+    "Посмотри одно видео Fireship и выпиши 5 новых терминов с примерами.",
+    "Объясни вслух, как был устроен твой web-PowerPoint: архитектура, сложности, что бы сделал иначе.",
+    "Опиши вслух баг, который чинил: what happened, what I did, the result.",
+    "Ответь вслух на вопрос с собеседования: What's the difference between let, const and var?",
+    "Прочитай одну статью на dev.to или Hacker News и напиши 3 предложения о ней.",
+    "Напиши README на английском для любого своего проекта (5–7 предложений).",
+    "Ответь вслух: Tell me about a project you're proud of.",
+    "Объясни вслух, как работает event loop, как будто коллеге.",
+    "Пиши все коммиты и комментарии сегодня только на английском."
+  ];
+  function tasksFor(date, dayIndex, topic, phase) {
+    var dow = date.getDay();
+    var listen = phase.listen.map(function (l) { return l; });
+    if (dow === 6) return { kind: "Суббота · грамматика и кино", items: [
+      { id: "anki", t: "Фразы в Anki", m: 10, d: "Повтори карточки и добавь фразы недели." },
+      { id: "grammar", t: "Грамматика по своим ошибкам", m: 25, d: "Возьми ошибки из блока «Над чем работаем»: правило, 10 своих примеров вслух." },
+      { id: "series", t: "Серия с английскими субтитрами", m: 25, d: "Выпиши 5 фраз, которые хочешь говорить сам." }
+    ]};
+    if (dow === 0) return { kind: "Воскресенье · письмо и повторение", items: [
+      { id: "anki", t: "Фразы в Anki", m: 10, d: "Только повторение." },
+      { id: "writing", t: "Текст на 150–200 слов", m: 30, d: "Тема недели («" + topic[0] + "») или README проекта. Пришли Claude на проверку." },
+      { id: "review", t: "Повторение недели", m: 20, d: "Перечитай свои заметки за неделю и 3 минуты расскажи вслух по теме недели." }
+    ]};
+    return { kind: "Будний день · 60 минут", items: [
+      { id: "anki", t: "Фразы в Anki", m: 10, d: "Повтори карточки и добавь 10 новых фраз из сегодняшних материалов." },
+      { id: "listen", t: "Слушание", m: 15, d: "Подкаст или видео по теме недели.", links: listen },
+      { id: "shadow", t: "Shadowing", m: 5, d: "1 минута из прослушанного: повторяй вслух сразу за диктором, с его интонацией." },
+      { id: "speak", t: "Разговор с Claude", m: 20, d: "Тема недели. В конце разбор ошибок: выпиши 2–3 главные в заметки.", copy: true },
+      { id: "it", t: "IT-английский", m: 10, d: IT_TASKS[dayIndex % IT_TASKS.length] }
+    ]};
+  }
+
+  // ---------- date helpers ----------
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function daysBetween(a, b) { return Math.round((parseKey(keyOf(b)) - parseKey(keyOf(a))) / 86400000); }
+  var MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+  var MONTHS_G = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  var DOWS = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+
+  // ---------- state ----------
+  var today = new Date();
+  var todayKey = keyOf(today);
+  var state = {
+    start: null,          // "YYYY-MM-DD"
+    coach: null,
+    days: {},             // key -> {done:{}, note, phrases, minutes}
+    sel: todayKey,
+    month: new Date(today.getFullYear(), today.getMonth(), 1)
+  };
+  var db = null, mode = "loading";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function startDate() { return state.start ? parseKey(state.start) : today; }
+  function dayIndexOf(d) { return Math.max(0, daysBetween(startDate(), d)); }
+  function phaseOf(idx) { for (var i = 0; i < PHASES.length; i++) if (idx < PHASES[i].to) return i; return PHASES.length - 1; }
+  function topicOf(idx) { return TOPICS[Math.floor(idx / 7) % TOPICS.length]; }
+  function planFor(key) {
+    var d = parseKey(key), idx = dayIndexOf(d), ph = PHASES[phaseOf(idx)], tp = topicOf(idx);
+    var p = tasksFor(d, idx, tp, ph); p.idx = idx; p.topic = tp; p.phase = ph; return p;
+  }
+  function statusOf(key) {
+    var rec = state.days[key]; if (!rec || !rec.done) return "none";
+    var plan = planFor(key), n = 0;
+    plan.items.forEach(function (it) { if (rec.done[it.id]) n++; });
+    if (n === 0) return "none";
+    return n === plan.items.length ? "full" : "part";
+  }
+
+  // ---------- rendering ----------
+  function renderStats() {
+    var keys = Object.keys(state.days), active = 0, mins = 0;
+    keys.forEach(function (k) { if (statusOf(k) !== "none") { active++; mins += state.days[k].minutes || 0; } });
+    var streak = 0, d = new Date(today);
+    if (statusOf(keyOf(d)) === "none") d.setDate(d.getDate() - 1);
+    while (statusOf(keyOf(d)) !== "none") { streak++; d.setDate(d.getDate() - 1); }
+    $("st-day").textContent = state.start ? String(dayIndexOf(today) + 1) : "1";
+    $("st-streak").textContent = String(streak);
+    $("st-days").textContent = String(active);
+    $("st-hours").textContent = (Math.round(mins / 6) / 10).toString().replace(".", ",");
+  }
+
+  function renderDay() {
+    var key = state.sel, d = parseKey(key), plan = planFor(key), rec = state.days[key] || { done: {} };
+    var isToday = key === todayKey;
+    $("day-kind").textContent = (isToday ? "Сегодня · " : "") + plan.kind;
+    $("day-title").textContent = d.getDate() + " " + MONTHS_G[d.getMonth()] + ", " + DOWS[d.getDay()] + " · день " + (plan.idx + 1);
+    $("topic-name").textContent = plan.topic[0];
+    $("topic-hint").textContent = plan.topic[1];
+    var st = statusOf(key), pill = $("day-pill");
+    pill.className = "pill" + (st === "full" ? " full" : st === "part" ? " part" : "");
+    var doneMin = 0, total = 0;
+    plan.items.forEach(function (it) { total += it.m; if (rec.done && rec.done[it.id]) doneMin += it.m; });
+    pill.textContent = st === "full" ? "всё сделано · " + doneMin + " мин" : st === "part" ? doneMin + " из " + total + " мин" : "не начато";
+
+    var ul = $("tasks"); ul.textContent = "";
+    plan.items.forEach(function (it) {
+      var on = !!(rec.done && rec.done[it.id]);
+      var li = document.createElement("li"); li.className = "task" + (on ? " is-done" : "");
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "t-" + it.id; cb.checked = on;
+      cb.addEventListener("change", function () { toggle(it.id, cb.checked); });
+      var body = document.createElement("div"); body.style.minWidth = "0";
+      var lab = document.createElement("label"); lab.htmlFor = cb.id; lab.textContent = it.t;
+      var p = document.createElement("p"); p.textContent = it.d;
+      body.appendChild(lab); body.appendChild(p);
+      if (it.links && it.links.length) {
+        var ex = document.createElement("div"); ex.className = "extra"; ex.append("Для твоего этапа: ");
+        it.links.forEach(function (l, i) {
+          if (i) ex.append(", ");
+          if (l[1]) { var a = document.createElement("a"); a.href = l[1]; a.target = "_blank"; a.rel = "noopener"; a.textContent = l[0]; ex.appendChild(a); }
+          else ex.append(l[0]);
+        });
+        body.appendChild(ex);
+      }
+      if (it.copy) {
+        var row = document.createElement("div"); row.className = "extra";
+        var b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Скопировать запрос для Claude";
+        var prompt = "Let's practice speaking English. Topic of the week: " + plan.topic[0] + " (" + plan.topic[1] + "). Ask me questions one at a time, keep it natural, and at the end list my mistakes with corrections. Then update my English tracker.";
+        b.addEventListener("click", function () {
+          var ok = function () { b.textContent = "Скопировано, вставь в чат с Claude"; };
+          try { navigator.clipboard.writeText(prompt).then(ok, function () { fallbackCopy(prompt); ok(); }); }
+          catch (e) { fallbackCopy(prompt); ok(); }
+        });
+        row.appendChild(b); body.appendChild(row);
+      }
+      var mins = document.createElement("span"); mins.className = "mins"; mins.textContent = it.m + " мин";
+      li.appendChild(cb); li.appendChild(body); li.appendChild(mins); ul.appendChild(li);
+    });
+    var n = $("note"), ph = $("phrases");
+    if (document.activeElement !== n) n.value = rec.note || "";
+    if (document.activeElement !== ph) ph.value = rec.phrases || "";
+  }
+
+  function fallbackCopy(text) {
+    var t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove();
+  }
+
+  function renderCalendar() {
+    var m = state.month, cal = $("cal"); cal.textContent = "";
+    $("cal-title").textContent = MONTHS[m.getMonth()] + " " + m.getFullYear();
+    ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(function (w) { var e = document.createElement("div"); e.className = "dow"; e.textContent = w; cal.appendChild(e); });
+    var offset = (m.getDay() + 6) % 7;
+    for (var i = 0; i < offset; i++) { var e = document.createElement("div"); e.className = "cell empty"; cal.appendChild(e); }
+    var dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    for (var day = 1; day <= dim; day++) (function (day) {
+      var d = new Date(m.getFullYear(), m.getMonth(), day), k = keyOf(d);
+      var b = document.createElement("button"); b.type = "button"; b.textContent = String(day);
+      var cls = "cell", st = statusOf(k);
+      if (k > todayKey) cls += " future";
+      else if (st === "full") cls += " full";
+      else if (st === "part") cls += " part";
+      else if (state.start && k < state.start) cls += " before";
+      if (k === todayKey) cls += " today";
+      if (k === state.sel) cls += " sel";
+      b.className = cls;
+      b.setAttribute("aria-label", day + " " + MONTHS_G[m.getMonth()] + (st === "full" ? ", всё сделано" : st === "part" ? ", частично" : ""));
+      if (k > todayKey) b.disabled = true;
+      b.addEventListener("click", function () { flushText(); state.sel = k; renderAll(); });
+      cal.appendChild(b);
+    })(day);
+  }
+
+  function renderCoach() {
+    var c = state.coach, list = $("coach-list"); list.textContent = "";
+    if (!c) return;
+    $("coach-level").textContent = (c.level ? "Уровень сейчас: " + c.level : "") + (c.updated ? " · обновлено " + c.updated : "");
+    (c.focus || []).forEach(function (f) {
+      var li = document.createElement("li");
+      var w = document.createElement("span"); w.className = "wrong"; w.textContent = f.wrong || "";
+      var r = document.createElement("span"); r.className = "right"; r.textContent = f.right || "";
+      li.appendChild(w); li.append(" → "); li.appendChild(r);
+      if (f.why) { var y = document.createElement("div"); y.className = "why"; y.textContent = f.why; li.appendChild(y); }
+      list.appendChild(li);
+    });
+    $("coach-next").textContent = c.next ? "Дальше: " + c.next : "";
+  }
+
+  function renderPhases() {
+    var idx = dayIndexOf(today), cur = phaseOf(idx), box = $("phases"); box.textContent = "";
+    PHASES.forEach(function (p, i) {
+      var el = document.createElement("div"); el.className = "phase" + (i === cur ? " now" : "");
+      var ey = document.createElement("div"); ey.className = "eyebrow"; ey.textContent = p.range + (i === cur ? " · сейчас" : "");
+      var h = document.createElement("h3"); h.textContent = p.name;
+      var ul = document.createElement("ul"); p.items.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      var g = document.createElement("div"); g.className = "goal"; g.textContent = "✓ " + p.goal;
+      el.appendChild(ey); el.appendChild(h); el.appendChild(ul); el.appendChild(g); box.appendChild(el);
+    });
+    var pct = Math.min(100, Math.round((idx + 1) / 180 * 100));
+    $("ph-bar").style.width = pct + "%";
+    $("ph-progress").textContent = "день " + (idx + 1) + " из ~180 до B2";
+  }
+
+  function renderAll() { renderStats(); renderDay(); renderCalendar(); renderCoach(); renderPhases(); }
+
+  // ---------- saving ----------
+  var queue = Promise.resolve();
+  function saveDay(key) {
+    var rec = state.days[key]; if (!rec) return;
+    var plan = planFor(key), mins = 0;
+    plan.items.forEach(function (it) { if (rec.done[it.id]) mins += it.m; });
+    rec.minutes = mins;
+    var body = { date: key, done: Object.assign({}, rec.done), note: rec.note || "", phrases: rec.phrases || "", minutes: mins, updatedAt: new Date().toISOString() };
+    $("savestate").textContent = "Сохраняю…";
+    queue = queue.then(function () {
+      if (mode === "db") return db.doc("days/" + key).set(body);
+      try { localStorage.setItem("ed-days", JSON.stringify(state.days)); } catch (e) {}
+    }).then(function () { $("savestate").textContent = mode === "db" ? "Сохранено" : "Сохранено в этом браузере"; },
+      function (e) { $("savestate").textContent = "Не удалось сохранить: " + ((e && e.code) || "ошибка") + ". Попробуй ещё раз."; });
+  }
+  function ensure(key) { if (!state.days[key]) state.days[key] = { done: {}, note: "", phrases: "" }; var r = state.days[key]; if (!r.done) r.done = {}; return r; }
+  function toggle(id, on) { var r = ensure(state.sel); r.done[id] = on; saveDay(state.sel); renderAll(); }
+  var timer = null;
+  function onText() {
+    var r = ensure(state.sel); r.note = $("note").value; r.phrases = $("phrases").value;
+    clearTimeout(timer); $("savestate").textContent = "…";
+    timer = setTimeout(function () { timer = null; saveDay(state.sel); }, 900);
+  }
+  function flushText() { if (timer) { clearTimeout(timer); timer = null; saveDay(state.sel); } }
+  $("note").addEventListener("input", onText);
+  $("phrases").addEventListener("input", onText);
+  $("prev").addEventListener("click", function () { state.month = new Date(state.month.getFullYear(), state.month.getMonth() - 1, 1); renderCalendar(); });
+  $("next").addEventListener("click", function () { state.month = new Date(state.month.getFullYear(), state.month.getMonth() + 1, 1); renderCalendar(); });
+  $("go-today").addEventListener("click", function () { flushText(); state.sel = todayKey; state.month = new Date(today.getFullYear(), today.getMonth(), 1); renderAll(); });
+
+  // ---------- boot ----------
+  function useLocal(msg) {
+    mode = "local";
+    try { state.days = JSON.parse(localStorage.getItem("ed-days") || "{}") || {}; } catch (e) { state.days = {}; }
+    if (msg) { $("notice").textContent = msg; $("notice").hidden = false; }
+    renderAll();
+  }
+  renderAll();
+  var useP = (window.claude && window.claude.use) ? window.claude.use("db") : Promise.resolve(null);
+  useP.then(function (handle) {
+    if (!handle) { useLocal("Общее хранилище недоступно в этом окне: отметки сохраняются только в этом браузере, и Claude их не увидит."); return; }
+    db = handle; mode = "db";
+    var slow = setTimeout(function () { $("notice").textContent = "Не получается загрузить данные. Отметки могут быть неактуальны."; $("notice").hidden = false; }, 10000);
+    var clear = function (snap) { if (!snap || !snap.metadata || !snap.metadata.fromCache) { clearTimeout(slow); $("notice").hidden = true; } };
+    db.collection("days").onSnapshot(function (snap) {
+      clear(snap);
+      var next = {};
+      snap.docs.forEach(function (d) { var v = d.data() || {}; next[d.id] = { done: Object.assign({}, v.done || {}), note: v.note || "", phrases: v.phrases || "", minutes: v.minutes || 0 }; });
+      if (timer && state.days[state.sel]) next[state.sel] = state.days[state.sel];
+      state.days = next; renderAll();
+    }, function (e) { clearTimeout(slow); $("notice").textContent = "Данные недоступны (" + e.code + ")."; $("notice").hidden = false; });
+    db.doc("meta/plan").onSnapshot(function (s) { var v = s.exists ? s.data() : null; if (v && v.startDate) { state.start = String(v.startDate); renderAll(); } }, function () {});
+    db.doc("meta/coach").onSnapshot(function (s) { state.coach = s.exists ? s.data() : null; renderCoach(); }, function () {});
+  }, function () { useLocal("Общее хранилище недоступно: отметки сохраняются только в этом браузере."); });
+})();
+</script>

@@ -1,0 +1,58 @@
+[
+  {
+    "from": "A1",
+    "to": "A2",
+    "title": { "ru": "Первые фразы", "uk": "Перші фрази", "en": "First phrases" },
+    "weeksTypical": 12,
+    "skills": [
+      { "ru": "Present Simple, to be и вопросы с do/does", "uk": "Present Simple, to be і питання з do/does", "en": "Present Simple, to be and do/does questions" },
+      { "ru": "Past Simple: рассказать, что было вчера", "uk": "Past Simple: розповісти, що було вчора", "en": "Past Simple: saying what happened yesterday" },
+      { "ru": "Около 600 самых частых слов: семья, еда, дом, время, числа", "uk": "Близько 600 найчастіших слів: родина, їжа, дім, час, числа", "en": "About 600 everyday words: family, food, home, time, numbers" },
+      { "ru": "Понимать медленную речь на знакомые темы", "uk": "Розуміти повільне мовлення на знайомі теми", "en": "Following slow speech on familiar topics" },
+      { "ru": "Справляться в магазине, кафе и на улице", "uk": "Давати раду в магазині, кафе й на вулиці", "en": "Getting by in a shop, a café and on the street" }
+    ],
+    "milestone": { "ru": "Могу минуту рассказать о себе и своём дне и ответить на простые вопросы", "uk": "Можу хвилину розповідати про себе і свій день та відповісти на прості питання", "en": "I can talk about myself and my day for a minute and answer simple questions" }
+  },
+  {
+    "from": "A2",
+    "to": "B1",
+    "title": { "ru": "Вспомнить базу", "uk": "Згадати базу", "en": "Rebuild the basics" },
+    "weeksTypical": 16,
+    "skills": [
+      { "ru": "Времена Present/Past/Future, Present Perfect для опыта", "uk": "Часи Present/Past/Future, Present Perfect для досвіду", "en": "Present, past and future tenses, Present Perfect for experience" },
+      { "ru": "Модальные can / should / have to / must", "uk": "Модальні can / should / have to / must", "en": "Modals: can / should / have to / must" },
+      { "ru": "Частые разговорные фразы и связки: because, so, although", "uk": "Часті розмовні фрази й зв'язки: because, so, although", "en": "Common spoken phrases and linkers: because, so, although" },
+      { "ru": "Понимать подкасты для изучающих без субтитров", "uk": "Розуміти подкасти для тих, хто вчить, без субтитрів", "en": "Following learner podcasts without a transcript" },
+      { "ru": "Короткое письмо или сообщение без ошибок в базовой грамматике", "uk": "Короткий лист чи повідомлення без помилок у базовій граматиці", "en": "A short email or message with no basic grammar mistakes" }
+    ],
+    "milestone": { "ru": "Могу 3 минуты рассказать о себе и своём опыте без остановок", "uk": "Можу 3 хвилини розповідати про себе і свій досвід без зупинок", "en": "I can talk about myself and my experience for 3 minutes without stopping" }
+  },
+  {
+    "from": "B1",
+    "to": "B2",
+    "title": { "ru": "Беглость", "uk": "Вільне мовлення", "en": "Fluency" },
+    "weeksTypical": 24,
+    "skills": [
+      { "ru": "Высказать мнение, спорить, приводить примеры", "uk": "Висловити думку, сперечатися, наводити приклади", "en": "Giving opinions, arguing, backing them up with examples" },
+      { "ru": "Phrasal verbs и устойчивые сочетания слов", "uk": "Phrasal verbs і сталі словосполучення", "en": "Phrasal verbs and collocations" },
+      { "ru": "Условные предложения, пассив, косвенная речь", "uk": "Умовні речення, пасив, непряма мова", "en": "Conditionals, the passive, reported speech" },
+      { "ru": "Смотреть сериалы с английскими субтитрами и понимать большую часть", "uk": "Дивитися серіали з англійськими субтитрами й розуміти більшу частину", "en": "Watching series with English subtitles and getting most of it" },
+      { "ru": "Рассказывать истории и объяснять свою работу", "uk": "Розповідати історії та пояснювати свою роботу", "en": "Telling stories and explaining your work" }
+    ],
+    "milestone": { "ru": "Могу 10 минут разговаривать на любую бытовую или рабочую тему и прохожу 30-минутное пробное собеседование", "uk": "Можу 10 хвилин розмовляти на будь-яку побутову чи робочу тему і проходжу 30-хвилинну пробну співбесіду", "en": "I can hold a 10-minute conversation on any everyday or work topic and get through a 30-minute mock interview" }
+  },
+  {
+    "from": "B2",
+    "to": "C1",
+    "title": { "ru": "Свободно и точно", "uk": "Вільно й точно", "en": "Fluent and precise" },
+    "weeksTypical": 36,
+    "skills": [
+      { "ru": "Понимать быструю речь носителей, подкасты и фильмы без субтитров", "uk": "Розуміти швидке мовлення носіїв, подкасти й фільми без субтитрів", "en": "Following fast native speech, podcasts and films without subtitles" },
+      { "ru": "Идиомы, оттенки значения, регистр: формально и неформально", "uk": "Ідіоми, відтінки значення, регістр: формально й неформально", "en": "Idioms, shades of meaning, formal and informal register" },
+      { "ru": "Сложные конструкции: инверсия, смешанные условные, cleft sentences", "uk": "Складні конструкції: інверсія, змішані умовні, cleft sentences", "en": "Advanced structures: inversion, mixed conditionals, cleft sentences" },
+      { "ru": "Аргументированный текст на 250+ слов с чёткой структурой", "uk": "Аргументований текст на 250+ слів із чіткою структурою", "en": "A well-structured argumentative text of 250+ words" },
+      { "ru": "Выступать, вести встречу и договариваться", "uk": "Виступати, вести зустріч і домовлятися", "en": "Presenting, running a meeting and negotiating" }
+    ],
+    "milestone": { "ru": "Работаю, спорю и выступаю на английском без подготовки, и меня не переспрашивают", "uk": "Працюю, сперечаюся й виступаю англійською без підготовки, і мене не перепитують", "en": "I work, argue and present in English without preparing, and people don't ask me to repeat myself" }
+  }
+]

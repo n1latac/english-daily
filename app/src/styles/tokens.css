@@ -1,0 +1,113 @@
+/* English Daily — дизайн-токены («Маршрут v3»). Источник: design/tokens.css (держать в синхроне).
+   Только переменные и базовые правила, без компонентов. Компоненты — styles/components.css, раскладка экранов — styles/screens.css.
+   Тема: data-theme="light" | "dark" на <html>; без атрибута — по prefers-color-scheme. */
+
+:root {
+  /* ---- цвет: светлая тема «камень и индиго» ---- */
+  --c-bg: #efede6;          /* фон страницы */
+  --c-surface: #fbfaf6;     /* карточки, шторка, нижняя навигация */
+  --c-ink: #1c2240;         /* основной текст */
+  --c-ink-2: #5f647a;       /* вторичный текст, подписи */
+  --c-line: #d9d5c9;        /* разделители, контуры */
+  --c-track: #e2ded3;       /* пустая дорожка, «нет данных» */
+  --c-accent: #2f4bd8;      /* индиго: отмечено, серия, активная вкладка */
+  --c-on-accent: #ffffff;   /* текст на акценте */
+  --c-accent-soft: color-mix(in srgb, var(--c-accent) 16%, transparent); /* полоса серии */
+  --c-here: #e8502f;        /* «сегодня», фокус */
+  --c-scrim: rgba(12, 14, 30, .4);
+
+  /* цвета месяцев: календарь, карта года, легенда */
+  --c-m1: #2f4bd8; --c-m2: #4b8ed4; --c-m3: #2a9a80; --c-m4: #75a843;
+  --c-m5: #d9a21f; --c-m6: #ea7a2e; --c-m7: #e2483d; --c-m8: #c63f7a;
+  --c-m9: #8650bb; --c-m10: #9c6538; --c-m11: #2f8795; --c-m12: #5466c9;
+
+  /* ---- типографика ---- */
+  --f-serif: "Literata", Georgia, "Times New Roman", serif;     /* заголовки, названия, числа */
+  --f-ui: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* интерфейс */
+  --fs-display: clamp(32px, 9vw, 46px);  /* заголовок экрана */
+  --fs-h2: 24px;
+  --fs-title: 19px;   /* название задания */
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-caption: 12.5px;
+  --fs-overline: 10.5px; /* дни недели, uppercase + tracking */
+  --lh-tight: 1.05;
+  --lh-body: 1.45;
+  --tracking-display: -.025em;
+  --tracking-overline: .06em;
+
+  /* ---- пространство и форма ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+  --r-s: 8px; --r-m: 12px; --r-l: 18px; --r-sheet: 22px; --r-pill: 999px;
+  --tap: 44px;              /* минимальная зона нажатия */
+  --page-max: 1160px;
+  --bp-desktop: 900px;      /* справочно: в @media пишем 900px */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  /* ---- движение (подробно — MOTION.md) ---- */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);     /* появление, всё «въезжающее» */
+  --ease-in: cubic-bezier(.6, 0, .9, .4);      /* уход экрана, исчезновение */
+  --ease-line: cubic-bezier(.65, 0, .25, 1);   /* полосы, индикаторы, заливка */
+  --ease-pop: cubic-bezier(.3, 1.7, .5, 1);    /* отметка, точка, круг — с отскоком */
+  --ease-snap: cubic-bezier(.3, 1.4, .5, 1);   /* возврат после свайпа */
+  --t-tap: 120ms;    /* отклик на нажатие */
+  --t-fast: 180ms;   /* hover, цвет, уход */
+  --t-mid: 320ms;    /* раскрытие, смена дня, появление */
+  --t-line: 520ms;   /* заливка полос и серии */
+  --t-slow: 720ms;   /* праздник: искры, большие появления */
+  --stagger: 35ms;   /* шаг каскада для списков */
+
+  /* ---- слои ---- */
+  --z-nav: 20; --z-scrim: 30; --z-sheet: 31; --z-toast: 40;
+
+  --shadow-sheet: 0 -8px 32px rgba(12, 14, 30, .12);
+  color-scheme: light;
+}
+
+/* тёмная тема «тёплый графит» */
+[data-theme="dark"] {
+  --c-bg: #17181c; --c-surface: #212227; --c-ink: #ebe7df; --c-ink-2: #a39e95;
+  --c-line: #34353c; --c-track: #2f3037;
+  --c-accent: #8c9ef0; --c-on-accent: #15161a; --c-here: #ef8a6a; --c-scrim: rgba(0, 0, 0, .5);
+  --c-m1: #8c9ef0; --c-m2: #82b2dc; --c-m3: #63b8a2; --c-m4: #9dc27a;
+  --c-m5: #e0bd66; --c-m6: #e99c66; --c-m7: #e48478; --c-m8: #dc86aa;
+  --c-m9: #b598dc; --c-m10: #c49d7a; --c-m11: #72b3bc; --c-m12: #9ba6e4;
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --c-bg: #17181c; --c-surface: #212227; --c-ink: #ebe7df; --c-ink-2: #a39e95;
+    --c-line: #34353c; --c-track: #2f3037;
+    --c-accent: #8c9ef0; --c-on-accent: #15161a; --c-here: #ef8a6a; --c-scrim: rgba(0, 0, 0, .5);
+    --c-m1: #8c9ef0; --c-m2: #82b2dc; --c-m3: #63b8a2; --c-m4: #9dc27a;
+    --c-m5: #e0bd66; --c-m6: #e99c66; --c-m7: #e48478; --c-m8: #dc86aa;
+    --c-m9: #b598dc; --c-m10: #c49d7a; --c-m11: #72b3bc; --c-m12: #9ba6e4;
+    --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+
+/* ---- база ---- */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--c-bg); color: var(--c-ink);
+  font: 400 var(--fs-body)/var(--lh-body) var(--f-ui);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: var(--c-accent); }
+:focus-visible { outline: 3px solid var(--c-here); outline-offset: 2px; border-radius: var(--r-s); }
+[hidden] { display: none !important; }
+
+/* уменьшенное движение: анимации становятся мгновенными, смысл (состояния) сохраняется */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important;
+  }
+}

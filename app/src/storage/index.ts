@@ -1,0 +1,125 @@
+import type { History, Profile } from "../types";
+import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
+
+/** Persistence boundary. Async so a server-backed version (P2-2) can drop in. */
+export interface Storage {
+  loadProfile(): Promise<Profile | null>;
+  saveProfile(p: Profile): Promise<void>;
+  loadHistory(): Promise<History>;
+  saveHistory(h: History): Promise<void>;
+  clear(): Promise<void>;
+}
+
+/** The subset of the Web Storage API we need; lets tests pass a Map-backed fake. */
+export interface KeyValue {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export const KEYS = { profile: "english-daily:profile", history: "english-daily:history" } as const;
+
+type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
+
+/**
+ * migrations[n] turns a version-n profile into version n+1.
+ * Version 0 = anything saved without a version field: fill in what is missing.
+ */
+export const migrations: Record<number, Migration> = {
+  0: (raw) => ({ ...defaultProfile(), ...raw, id: typeof raw.id === "string" ? raw.id : newId(), version: 1 }),
+};
+
+export function migrateProfile(raw: unknown): Profile | null {
+  if (!raw || typeof raw !== "object") return null;
+  let p = raw as Record<string, unknown>;
+  let v = typeof p.version === "number" ? p.version : 0;
+  if (v > PROFILE_VERSION) return null; // saved by a newer app: don't guess
+  while (v < PROFILE_VERSION) {
+    const step = migrations[v];
+    if (!step) return null;
+    p = step(p);
+    v = p.version as number;
+  }
+  return p as unknown as Profile;
+}
+
+export function migrateHistory(raw: unknown): History {
+  if (!raw || typeof raw !== "object") return {};
+  const out: History = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== "object") continue;
+    const r = v as Record<string, unknown>;
+    out[k] = {
+      done: r.done && typeof r.done === "object" ? (r.done as Record<string, boolean>) : {},
+      minutes: typeof r.minutes === "number" ? r.minutes : 0,
+      ...(typeof r.note === "string" ? { note: r.note } : {}),
+      ...(typeof r.phrases === "string" ? { phrases: r.phrases } : {}),
+    };
+  }
+  return out;
+}
+
+function read(kv: KeyValue, key: string): unknown {
+  try {
+    const s = kv.getItem(key);
+    return s ? JSON.parse(s) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** window.localStorage, or an in-memory stand-in when the browser blocks it (data: URLs, some private modes). */
+export function browserKeyValue(): KeyValue {
+  try {
+    const ls = globalThis.localStorage;
+    const probe = "english-daily:probe";
+    ls.setItem(probe, "1");
+    ls.removeItem(probe);
+    return ls;
+  } catch {
+    return new MemoryKeyValue();
+  }
+}
+
+function write(kv: KeyValue, key: string, value: unknown) {
+  try {
+    kv.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    console.warn("english-daily: could not save", key, e); // quota or blocked storage: keep working in memory
+  }
+}
+
+export class LocalStorage implements Storage {
+  private kv: KeyValue;
+  constructor(kv?: KeyValue) {
+    this.kv = kv ?? browserKeyValue();
+  }
+
+  async loadProfile() {
+    const raw = read(this.kv, KEYS.profile);
+    const p = migrateProfile(raw);
+    // Persist the upgraded shape so migrations run once.
+    if (p && (raw as { version?: number }).version !== p.version) await this.saveProfile(p);
+    return p;
+  }
+  async saveProfile(p: Profile) {
+    write(this.kv, KEYS.profile, p);
+  }
+  async loadHistory() {
+    return migrateHistory(read(this.kv, KEYS.history));
+  }
+  async saveHistory(h: History) {
+    write(this.kv, KEYS.history, h);
+  }
+  async clear() {
+    this.kv.removeItem(KEYS.profile);
+    this.kv.removeItem(KEYS.history);
+  }
+}
+
+export class MemoryKeyValue implements KeyValue {
+  map = new Map<string, string>();
+  getItem(k: string) { return this.map.get(k) ?? null; }
+  setItem(k: string, v: string) { this.map.set(k, v); }
+  removeItem(k: string) { this.map.delete(k); }
+}

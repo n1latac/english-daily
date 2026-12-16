@@ -1,0 +1,51 @@
+import type { CSSProperties } from "react";
+import { useApp } from "../state/context";
+import { useStatsView } from "../state/views";
+import Bar from "../components/Bar";
+
+export default function StatsView() {
+  const { t } = useApp();
+  const { stats, weeks, kinds, hours } = useStatsView();
+  const tiles: [string | number, string][] = [
+    [stats.streak, t.t("st.streak")], [stats.bestStreak, t.t("st.best")], [stats.activeDays, t.t("st.days")],
+    [stats.fullDays, t.t("st.full")], [hours, t.t("st.hours")], [stats.phrases, t.t("st.phrases")],
+  ];
+  return (
+    <>
+      <div className="screen-head"><h1 className="h1">{t.t("tab.stats")}</h1></div>
+      <div className="tiles">
+        {tiles.map(([v, l], i) => <div className="card stat" key={l} style={{ "--i": i } as CSSProperties}><b>{v}</b><span>{l}</span></div>)}
+      </div>
+      <div className="stats-grid" style={{ marginTop: 16 }}>
+        <section className="card">
+          <h2>{t.t("byWeek")}</h2>
+          {weeks.length === 0 ? <p className="sub">{t.t("nothingYet")}</p> : (
+            <div className="meters">
+              {weeks.map((w) => (
+                <div className="meter" key={w.weekStart}>
+                  <span>{w.label}</span>
+                  <Bar value={w.completion} />
+                  <span className="num">{w.minutesLabel}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+        <section className="card">
+          <h2>{t.t("byKind")}</h2>
+          {kinds.length === 0 ? <p className="sub">{t.t("nothingYet")}</p> : (
+            <div className="meters">
+              {kinds.map((k) => (
+                <div className="meter" key={k.kind}>
+                  <span>{k.title}</span>
+                  <Bar value={k.share} />
+                  <span className="num">{k.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

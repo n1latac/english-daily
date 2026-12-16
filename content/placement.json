@@ -1,0 +1,762 @@
+{
+  "$schema": "./schema/placement.schema.json",
+  "version": 1,
+  "instructions": {
+    "choice": {
+      "ru": "Выберите правильный вариант.",
+      "uk": "Оберіть правильний варіант.",
+      "en": "Choose the correct option."
+    },
+    "error": {
+      "ru": "В предложении одна ошибка. Найдите часть, где она есть.",
+      "uk": "У реченні одна помилка. Знайдіть частину, де вона є.",
+      "en": "There is one mistake in the sentence. Find the part that contains it."
+    },
+    "reading": {
+      "ru": "Прочитайте текст и ответьте на вопрос.",
+      "uk": "Прочитайте текст і дайте відповідь на запитання.",
+      "en": "Read the text and answer the question."
+    },
+    "listening": {
+      "ru": "Послушайте запись (можно повторить) и ответьте на вопрос.",
+      "uk": "Послухайте запис (можна повторити) і дайте відповідь на запитання.",
+      "en": "Listen to the recording (you can replay it) and answer the question."
+    }
+  },
+  "questions": [
+    {
+      "id": "a1-g1", "level": "A1", "skill": "grammar", "format": "choice", "tags": ["to-be"],
+      "prompt": "My sister ___ a doctor.",
+      "options": ["am", "is", "are", "be"], "answer": 1,
+      "explanation": {
+        "ru": "My sister — это «она» (she), а с she глагол to be имеет форму is.",
+        "uk": "My sister — це «вона» (she), а з she дієслово to be має форму is.",
+        "en": "My sister = she, and with she the verb to be is is."
+      }
+    },
+    {
+      "id": "a1-g2", "level": "A1", "skill": "grammar", "format": "choice", "tags": ["present-simple", "questions"],
+      "prompt": "___ you like coffee?",
+      "options": ["Does", "Is", "Do", "Are"], "answer": 2,
+      "explanation": {
+        "ru": "Вопрос в Present Simple с you строится через Do: Do you like…?",
+        "uk": "Питання в Present Simple з you будується через Do: Do you like…?",
+        "en": "Present Simple questions with you use Do: Do you like…?"
+      }
+    },
+    {
+      "id": "a1-g3", "level": "A1", "skill": "grammar", "format": "choice", "tags": ["plurals"],
+      "prompt": "There are three ___ on the table.",
+      "options": ["apple", "apples", "an apple", "apple's"], "answer": 1,
+      "explanation": {
+        "ru": "После three нужно множественное число: apples.",
+        "uk": "Після three потрібна множина: apples.",
+        "en": "After three we need the plural: apples."
+      }
+    },
+    {
+      "id": "a1-e1", "level": "A1", "skill": "grammar", "format": "error", "tags": ["present-simple"],
+      "prompt": "He have a big dog.",
+      "options": ["He", "have", "a big", "dog"], "answer": 1,
+      "explanation": {
+        "ru": "С he/she/it в Present Simple: has, а не have. He has a big dog.",
+        "uk": "З he/she/it у Present Simple: has, а не have. He has a big dog.",
+        "en": "With he/she/it in the Present Simple we say has: He has a big dog."
+      }
+    },
+    {
+      "id": "a1-e2", "level": "A1", "skill": "grammar", "format": "error", "tags": ["modals"],
+      "prompt": "I can to swim very well.",
+      "options": ["I", "can to swim", "very", "well"], "answer": 1,
+      "explanation": {
+        "ru": "После can глагол идёт без to: I can swim.",
+        "uk": "Після can дієслово йде без to: I can swim.",
+        "en": "After can the verb has no to: I can swim."
+      }
+    },
+    {
+      "id": "a1-v1", "level": "A1", "skill": "vocab", "format": "choice", "tags": ["home"],
+      "prompt": "You use a ___ to open a door.",
+      "options": ["key", "spoon", "cup", "bed"], "answer": 0,
+      "explanation": {
+        "ru": "Key — ключ, им открывают дверь.",
+        "uk": "Key — ключ, ним відчиняють двері.",
+        "en": "A key is what opens a lock on a door."
+      }
+    },
+    {
+      "id": "a1-v2", "level": "A1", "skill": "vocab", "format": "choice", "tags": ["adjectives"],
+      "prompt": "The opposite of \"hot\" is ___.",
+      "options": ["old", "cold", "tall", "slow"], "answer": 1,
+      "explanation": {
+        "ru": "Hot — горячий, жаркий; противоположное — cold, холодный.",
+        "uk": "Hot — гарячий, спекотний; протилежне — cold, холодний.",
+        "en": "Hot and cold are opposites."
+      }
+    },
+    {
+      "id": "a1-v3", "level": "A1", "skill": "vocab", "format": "choice", "tags": ["food"],
+      "prompt": "I'm hungry. Let's ___ something.",
+      "options": ["drink", "sleep", "eat", "read"], "answer": 2,
+      "explanation": {
+        "ru": "Hungry — голодный, значит хочется поесть: eat.",
+        "uk": "Hungry — голодний, тобто хочеться поїсти: eat.",
+        "en": "When you are hungry you want to eat."
+      }
+    },
+    {
+      "id": "a1-r1", "level": "A1", "skill": "reading", "format": "reading",
+      "passage": "Hi, I'm Tom. I live in a small flat with my cat, Max. I work in a shop from Monday to Friday. On Saturday I play football with my friends.",
+      "prompt": "When does Tom play football?",
+      "options": ["On Monday", "On Friday", "On Saturday", "Every day"], "answer": 2,
+      "explanation": {
+        "ru": "В тексте: «On Saturday I play football».",
+        "uk": "У тексті: «On Saturday I play football».",
+        "en": "The text says: \"On Saturday I play football\"."
+      }
+    },
+    {
+      "id": "a1-r2", "level": "A1", "skill": "reading", "format": "reading",
+      "passage": "Opening hours: Monday to Friday 9:00–18:00. Saturday 10:00–14:00. Sunday closed.",
+      "prompt": "Can you visit on Sunday?",
+      "options": ["Yes, all day", "Yes, in the morning", "No, it is closed", "Only after 18:00"], "answer": 2,
+      "explanation": {
+        "ru": "Sunday closed — в воскресенье закрыто.",
+        "uk": "Sunday closed — у неділю зачинено.",
+        "en": "\"Sunday closed\" means it is not open on Sunday."
+      }
+    },
+    {
+      "id": "a1-r3", "level": "A1", "skill": "reading", "format": "reading",
+      "passage": "Anna, the milk is in the fridge and the bread is on the table. I'm at work until six. Love, Mum.",
+      "prompt": "Where is the bread?",
+      "options": ["In the fridge", "On the table", "At work", "In the shop"], "answer": 1,
+      "explanation": {
+        "ru": "В записке: «the bread is on the table» — хлеб на столе. В холодильнике молоко.",
+        "uk": "У записці: «the bread is on the table» — хліб на столі. У холодильнику молоко.",
+        "en": "The note says the bread is on the table; the milk is in the fridge."
+      }
+    },
+    {
+      "id": "a1-l1", "level": "A1", "skill": "listening", "format": "listening",
+      "audio": "Hello! My name is Sara. I'm from Brazil, and I'm twenty-five years old.",
+      "prompt": "How old is Sara?",
+      "options": ["15", "25", "20", "35"], "answer": 1,
+      "explanation": {
+        "ru": "Сара говорит: «I'm twenty-five years old» — ей 25.",
+        "uk": "Сара каже: «I'm twenty-five years old» — їй 25.",
+        "en": "Sara says: \"I'm twenty-five years old\"."
+      }
+    },
+    {
+      "id": "a1-l2", "level": "A1", "skill": "listening", "format": "listening",
+      "audio": "Excuse me, where is the bank? — Go straight on, and it's next to the post office.",
+      "prompt": "Where is the bank?",
+      "options": ["Next to the post office", "Opposite the station", "Behind the school", "Near the park"], "answer": 0,
+      "explanation": {
+        "ru": "«It's next to the post office» — рядом с почтой.",
+        "uk": "«It's next to the post office» — поруч із поштою.",
+        "en": "The answer is \"it's next to the post office\"."
+      }
+    },
+    {
+      "id": "a1-l3", "level": "A1", "skill": "listening", "format": "listening",
+      "audio": "It's cold and rainy today, so take your umbrella and a warm jacket.",
+      "prompt": "What is the weather like?",
+      "options": ["Hot and sunny", "Cold and rainy", "Warm and windy", "Snowy"], "answer": 1,
+      "explanation": {
+        "ru": "«It's cold and rainy today» — холодно и дождливо.",
+        "uk": "«It's cold and rainy today» — холодно й дощово.",
+        "en": "The speaker says it's cold and rainy."
+      }
+    },
+
+    {
+      "id": "a2-g1", "level": "A2", "skill": "grammar", "format": "choice", "tags": ["past-simple"],
+      "prompt": "Yesterday we ___ to the cinema.",
+      "options": ["go", "goes", "went", "have gone"], "answer": 2,
+      "explanation": {
+        "ru": "Yesterday — законченное время в прошлом, нужен Past Simple: went.",
+        "uk": "Yesterday — завершений час у минулому, потрібен Past Simple: went.",
+        "en": "Yesterday is a finished past time, so we use the Past Simple: went."
+      }
+    },
+    {
+      "id": "a2-g2", "level": "A2", "skill": "grammar", "format": "choice", "tags": ["comparatives"],
+      "prompt": "This bag is ___ than that one.",
+      "options": ["more heavy", "heavier", "heaviest", "the heavier"], "answer": 1,
+      "explanation": {
+        "ru": "Короткое прилагательное на -y: heavy → heavier, и после него than.",
+        "uk": "Короткий прикметник на -y: heavy → heavier, і після нього than.",
+        "en": "Short adjectives ending in -y take -ier: heavy → heavier than."
+      }
+    },
+    {
+      "id": "a2-g3", "level": "A2", "skill": "grammar", "format": "choice", "tags": ["past-continuous"],
+      "prompt": "I ___ TV when you called me.",
+      "options": ["watched", "am watching", "was watching", "watch"], "answer": 2,
+      "explanation": {
+        "ru": "Длительное действие в прошлом, которое прервал звонок: Past Continuous — was watching.",
+        "uk": "Тривала дія в минулому, яку перервав дзвінок: Past Continuous — was watching.",
+        "en": "A longer action interrupted by another one takes the Past Continuous: was watching."
+      }
+    },
+    {
+      "id": "a2-e1", "level": "A2", "skill": "grammar", "format": "error", "tags": ["present-simple"],
+      "prompt": "She don't like getting up early.",
+      "options": ["She", "don't like", "getting up", "early"], "answer": 1,
+      "explanation": {
+        "ru": "С she отрицание через doesn't: She doesn't like…",
+        "uk": "З she заперечення через doesn't: She doesn't like…",
+        "en": "With she the negative is doesn't: She doesn't like…"
+      }
+    },
+    {
+      "id": "a2-e2", "level": "A2", "skill": "grammar", "format": "error", "tags": ["quantifiers"],
+      "prompt": "How much people came to the party?",
+      "options": ["How much", "people", "came", "to the party"], "answer": 0,
+      "explanation": {
+        "ru": "People — исчисляемое, поэтому How many, а не How much.",
+        "uk": "People — злічуваний іменник, тому How many, а не How much.",
+        "en": "People is countable, so we ask How many, not How much."
+      }
+    },
+    {
+      "id": "a2-v1", "level": "A2", "skill": "vocab", "format": "choice", "tags": ["confusing-verbs"],
+      "prompt": "Could you ___ me your pen for a minute?",
+      "options": ["borrow", "lend", "take", "keep"], "answer": 1,
+      "explanation": {
+        "ru": "Lend — давать на время (lend me), borrow — брать на время (borrow from you).",
+        "uk": "Lend — позичати комусь (lend me), borrow — позичати в когось (borrow from you).",
+        "en": "You lend something to someone; you borrow something from someone."
+      }
+    },
+    {
+      "id": "a2-v2", "level": "A2", "skill": "vocab", "format": "choice", "tags": ["collocations"],
+      "prompt": "I'm going to ___ a photo of the sunset.",
+      "options": ["do", "make", "take", "get"], "answer": 2,
+      "explanation": {
+        "ru": "Устойчивое сочетание: take a photo.",
+        "uk": "Стале сполучення: take a photo.",
+        "en": "The fixed phrase is take a photo."
+      }
+    },
+    {
+      "id": "a2-v3", "level": "A2", "skill": "vocab", "format": "choice", "tags": ["travel"],
+      "prompt": "The train was ___, so we waited for forty minutes.",
+      "options": ["early", "delayed", "empty", "quick"], "answer": 1,
+      "explanation": {
+        "ru": "Delayed — задержан, поэтому пришлось ждать.",
+        "uk": "Delayed — затриманий, тому довелося чекати.",
+        "en": "Delayed means late, which is why they waited."
+      }
+    },
+    {
+      "id": "a2-r1", "level": "A2", "skill": "reading", "format": "reading",
+      "passage": "Dear Mr Lee, I'm sorry, but I can't come to the meeting on Thursday because I have a doctor's appointment. Could we meet on Friday morning instead? Best regards, Olga",
+      "prompt": "Why is Olga writing?",
+      "options": ["To cancel the meeting completely", "To move the meeting to another day", "To book a doctor's appointment", "To invite Mr Lee to dinner"], "answer": 1,
+      "explanation": {
+        "ru": "Ольга не может в четверг и предлагает пятницу (instead) — переносит встречу.",
+        "uk": "Ольга не може в четвер і пропонує п'ятницю (instead) — переносить зустріч.",
+        "en": "She can't come on Thursday and suggests Friday instead, so she wants to move it."
+      }
+    },
+    {
+      "id": "a2-r2", "level": "A2", "skill": "reading", "format": "reading",
+      "passage": "The museum is free for children under 12. Adults pay £8, and students with a card pay £5. Photos are allowed, but please don't use flash.",
+      "prompt": "How much does a student with a card pay?",
+      "options": ["Nothing", "£5", "£8", "£12"], "answer": 1,
+      "explanation": {
+        "ru": "«Students with a card pay £5».",
+        "uk": "«Students with a card pay £5».",
+        "en": "The text says students with a card pay £5."
+      }
+    },
+    {
+      "id": "a2-r3", "level": "A2", "skill": "reading", "format": "reading",
+      "passage": "Last summer Mark wanted to go to Italy, but the tickets were too expensive. So he stayed in his own country and went camping in the mountains. He says it was his best holiday ever.",
+      "prompt": "Why didn't Mark go to Italy?",
+      "options": ["He didn't have a passport", "The weather was bad", "The tickets cost too much", "He preferred camping"], "answer": 2,
+      "explanation": {
+        "ru": "«The tickets were too expensive» — билеты были слишком дорогими. Поход понравился уже потом.",
+        "uk": "«The tickets were too expensive» — квитки були задорогі. Похід сподобався вже потім.",
+        "en": "The tickets were too expensive; he enjoyed camping only afterwards."
+      }
+    },
+    {
+      "id": "a2-l1", "level": "A2", "skill": "listening", "format": "listening",
+      "audio": "The next train to Manchester leaves from platform four at ten fifteen. Platform four, ten fifteen.",
+      "prompt": "What time does the train leave?",
+      "options": ["10:50", "10:15", "4:10", "4:15"], "answer": 1,
+      "explanation": {
+        "ru": "«Ten fifteen» — 10:15. Четыре — это номер платформы.",
+        "uk": "«Ten fifteen» — 10:15. Чотири — це номер платформи.",
+        "en": "\"Ten fifteen\" is 10:15; four is the platform number."
+      }
+    },
+    {
+      "id": "a2-l2", "level": "A2", "skill": "listening", "format": "listening",
+      "audio": "I usually cycle to work, but today my bike has a flat tyre, so I'm taking the bus.",
+      "prompt": "How is the speaker getting to work today?",
+      "options": ["By bike", "On foot", "By bus", "By car"], "answer": 2,
+      "explanation": {
+        "ru": "Обычно на велосипеде, но сегодня спущено колесо: «I'm taking the bus».",
+        "uk": "Зазвичай на велосипеді, але сьогодні спущене колесо: «I'm taking the bus».",
+        "en": "Usually by bike, but today the tyre is flat, so the bus."
+      }
+    },
+    {
+      "id": "a2-l3", "level": "A2", "skill": "listening", "format": "listening",
+      "audio": "Hi Jake, it's Emma. I can't find my keys. I think I left them in your car last night. Can you check, please?",
+      "prompt": "What does Emma want Jake to do?",
+      "options": ["Give her a lift", "Look for her keys in his car", "Call her later", "Lock his car"], "answer": 1,
+      "explanation": {
+        "ru": "Эмма думает, что оставила ключи в его машине, и просит проверить (check).",
+        "uk": "Емма думає, що залишила ключі в його машині, і просить перевірити (check).",
+        "en": "She thinks the keys are in his car and asks him to check."
+      }
+    },
+
+    {
+      "id": "b1-g1", "level": "B1", "skill": "grammar", "format": "choice", "tags": ["present-perfect"],
+      "prompt": "I ___ in this city since 2019.",
+      "options": ["live", "am living", "have lived", "lived"], "answer": 2,
+      "explanation": {
+        "ru": "Since + момент в прошлом, действие длится до сих пор: Present Perfect — have lived.",
+        "uk": "Since + момент у минулому, дія триває досі: Present Perfect — have lived.",
+        "en": "Since + a point in the past, still true now: Present Perfect, have lived."
+      }
+    },
+    {
+      "id": "b1-g2", "level": "B1", "skill": "grammar", "format": "choice", "tags": ["conditionals"],
+      "prompt": "If it ___ tomorrow, we'll stay at home.",
+      "options": ["rains", "will rain", "rained", "would rain"], "answer": 0,
+      "explanation": {
+        "ru": "First Conditional: в части с if — Present Simple, даже о будущем: If it rains…",
+        "uk": "First Conditional: у частині з if — Present Simple, навіть про майбутнє: If it rains…",
+        "en": "First Conditional: the if-clause uses the Present Simple even about the future."
+      }
+    },
+    {
+      "id": "b1-g3", "level": "B1", "skill": "grammar", "format": "choice", "tags": ["passive"],
+      "prompt": "This bridge ___ in 1890.",
+      "options": ["built", "was built", "has built", "is building"], "answer": 1,
+      "explanation": {
+        "ru": "Мост не строил сам себя — нужен пассив в прошлом: was built.",
+        "uk": "Міст не будував сам себе — потрібен пасив у минулому: was built.",
+        "en": "The bridge didn't build anything; it needs the past passive: was built."
+      }
+    },
+    {
+      "id": "b1-e1", "level": "B1", "skill": "grammar", "format": "error", "tags": ["gerund-infinitive"],
+      "prompt": "I'm looking forward to see you next week.",
+      "options": ["I'm looking", "forward", "to see", "you next week"], "answer": 2,
+      "explanation": {
+        "ru": "В look forward to «to» — предлог, после него -ing: to seeing.",
+        "uk": "У look forward to «to» — прийменник, після нього -ing: to seeing.",
+        "en": "In look forward to, to is a preposition, so it takes -ing: to seeing."
+      }
+    },
+    {
+      "id": "b1-e2", "level": "B1", "skill": "grammar", "format": "error", "tags": ["present-perfect"],
+      "prompt": "I have been to London last year.",
+      "options": ["I", "have been", "to London", "last year"], "answer": 1,
+      "explanation": {
+        "ru": "С last year (точное время в прошлом) нужен Past Simple: I went to London last year.",
+        "uk": "З last year (точний час у минулому) потрібен Past Simple: I went to London last year.",
+        "en": "With last year (a finished time) we use the Past Simple: I went…"
+      }
+    },
+    {
+      "id": "b1-v1", "level": "B1", "skill": "vocab", "format": "choice", "tags": ["collocations"],
+      "prompt": "We need to ___ a decision before Friday.",
+      "options": ["do", "make", "have", "put"], "answer": 1,
+      "explanation": {
+        "ru": "Устойчивое сочетание: make a decision.",
+        "uk": "Стале сполучення: make a decision.",
+        "en": "The usual collocation is make a decision."
+      }
+    },
+    {
+      "id": "b1-v2", "level": "B1", "skill": "vocab", "format": "choice", "tags": ["phrasal-verbs"],
+      "prompt": "The meeting was ___ because the manager was ill.",
+      "options": ["called off", "called up", "put on", "turned up"], "answer": 0,
+      "explanation": {
+        "ru": "Call off — отменить.",
+        "uk": "Call off — скасувати.",
+        "en": "Call off means cancel."
+      }
+    },
+    {
+      "id": "b1-v3", "level": "B1", "skill": "vocab", "format": "choice", "tags": ["character"],
+      "prompt": "She's very ___: she always tells the truth.",
+      "options": ["honest", "jealous", "generous", "lazy"], "answer": 0,
+      "explanation": {
+        "ru": "Honest — честный, тот, кто говорит правду.",
+        "uk": "Honest — чесний, той, хто каже правду.",
+        "en": "An honest person tells the truth."
+      }
+    },
+    {
+      "id": "b1-r1", "level": "B1", "skill": "reading", "format": "reading",
+      "passage": "Many people think that working from home saves time, and it often does: there is no commute. However, a recent survey found that remote workers also tend to work longer hours, because the line between the office and home becomes less clear.",
+      "prompt": "What problem with working from home does the text mention?",
+      "options": ["Long commutes", "Working more hours", "Noisy neighbours", "A slow internet connection"], "answer": 1,
+      "explanation": {
+        "ru": "«Remote workers also tend to work longer hours» — работают дольше.",
+        "uk": "«Remote workers also tend to work longer hours» — працюють довше.",
+        "en": "The survey found remote workers tend to work longer hours."
+      }
+    },
+    {
+      "id": "b1-r2", "level": "B1", "skill": "reading", "format": "reading",
+      "passage": "Notice to residents: the water will be switched off on Tuesday between 9 a.m. and 1 p.m. while engineers repair a pipe. We recommend that you store some water in advance. We apologise for any inconvenience.",
+      "prompt": "What are residents advised to do?",
+      "options": ["Repair their own pipes", "Leave the building on Tuesday", "Keep some water ready before Tuesday", "Call the engineers"], "answer": 2,
+      "explanation": {
+        "ru": "«Store some water in advance» — запасти воду заранее.",
+        "uk": "«Store some water in advance» — запасти воду заздалегідь.",
+        "en": "\"Store some water in advance\" means keep some ready beforehand."
+      }
+    },
+    {
+      "id": "b1-r3", "level": "B1", "skill": "reading", "format": "reading",
+      "passage": "Lena had always been afraid of speaking in public. When her boss asked her to present the project, she nearly said no. Instead, she practised every evening for two weeks. The presentation wasn't perfect, but people asked lots of questions, and she felt proud of herself.",
+      "prompt": "Which statement is true?",
+      "options": ["Lena refused to give the presentation", "Lena prepared carefully and was pleased with the result", "The presentation was perfect", "Nobody was interested in the presentation"], "answer": 1,
+      "explanation": {
+        "ru": "Она две недели репетировала и в конце гордилась собой; идеальным выступление не было.",
+        "uk": "Вона два тижні репетирувала й наприкінці пишалася собою; ідеальним виступ не був.",
+        "en": "She practised for two weeks and felt proud, though it wasn't perfect."
+      }
+    },
+    {
+      "id": "b1-l1", "level": "B1", "skill": "listening", "format": "listening",
+      "audio": "Thanks for calling. Our office is closed at the moment. If you're calling about an order, please visit our website. For anything else, leave a message after the tone and we'll get back to you tomorrow.",
+      "prompt": "What should you do if you're calling about an order?",
+      "options": ["Leave a message", "Call back tomorrow", "Go to the website", "Stay on the line"], "answer": 2,
+      "explanation": {
+        "ru": "«If you're calling about an order, please visit our website» — зайти на сайт.",
+        "uk": "«If you're calling about an order, please visit our website» — зайти на сайт.",
+        "en": "For orders the message says to visit the website."
+      }
+    },
+    {
+      "id": "b1-l2", "level": "B1", "skill": "listening", "format": "listening",
+      "audio": "I was going to buy the blue jacket, but in the end I went for the black one. It was a bit more expensive, but it goes with everything.",
+      "prompt": "Which jacket did the speaker buy, and why?",
+      "options": ["The blue one, because it was cheaper", "The black one, because it matches more clothes", "The blue one, because it goes with everything", "The black one, because it was cheaper"], "answer": 1,
+      "explanation": {
+        "ru": "«Went for the black one» — выбрал чёрную; «it goes with everything» — подходит ко всему. Она была дороже.",
+        "uk": "«Went for the black one» — обрав чорну; «it goes with everything» — пасує до всього. Вона була дорожча.",
+        "en": "He went for the black one: more expensive, but it goes with everything."
+      }
+    },
+    {
+      "id": "b1-l3", "level": "B1", "skill": "listening", "format": "listening",
+      "audio": "Shall we meet at seven? — Seven's a bit early for me; I finish work at half past six. How about eight? — Fine, eight it is.",
+      "prompt": "What time will they meet?",
+      "options": ["6:30", "7:00", "7:30", "8:00"], "answer": 3,
+      "explanation": {
+        "ru": "Семь — рано, предлагают восемь, и второй соглашается: «eight it is».",
+        "uk": "Сьома — зарано, пропонують восьму, і другий погоджується: «eight it is».",
+        "en": "Seven is too early; they agree on eight."
+      }
+    },
+
+    {
+      "id": "b2-g1", "level": "B2", "skill": "grammar", "format": "choice", "tags": ["past-perfect"],
+      "prompt": "By the time we arrived, the film ___.",
+      "options": ["already started", "had already started", "has already started", "was already starting"], "answer": 1,
+      "explanation": {
+        "ru": "Фильм начался раньше другого действия в прошлом: Past Perfect — had started.",
+        "uk": "Фільм почався раніше за іншу дію в минулому: Past Perfect — had started.",
+        "en": "It started before another past action, so we use the Past Perfect."
+      }
+    },
+    {
+      "id": "b2-g2", "level": "B2", "skill": "grammar", "format": "choice", "tags": ["conditionals"],
+      "prompt": "If I ___ about the traffic, I would have left earlier.",
+      "options": ["knew", "had known", "would know", "have known"], "answer": 1,
+      "explanation": {
+        "ru": "Third Conditional (нереальное прошлое): If + had known, … would have left.",
+        "uk": "Third Conditional (нереальне минуле): If + had known, … would have left.",
+        "en": "Third Conditional: if + Past Perfect, would have + past participle."
+      }
+    },
+    {
+      "id": "b2-g3", "level": "B2", "skill": "grammar", "format": "choice", "tags": ["used-to"],
+      "prompt": "She's used to ___ long hours.",
+      "options": ["work", "working", "worked", "have worked"], "answer": 1,
+      "explanation": {
+        "ru": "Be used to (привык к) + -ing: used to working. Не путать с used to work (раньше работала).",
+        "uk": "Be used to (звик до) + -ing: used to working. Не плутати з used to work (раніше працювала).",
+        "en": "Be used to (be accustomed to) takes -ing; used to + verb is about past habits."
+      }
+    },
+    {
+      "id": "b2-e1", "level": "B2", "skill": "grammar", "format": "error", "tags": ["linking-words"],
+      "prompt": "Despite of the rain, the match went ahead as planned.",
+      "options": ["Despite of", "the rain,", "the match went ahead", "as planned"], "answer": 0,
+      "explanation": {
+        "ru": "Despite без of: Despite the rain… (или In spite of the rain).",
+        "uk": "Despite без of: Despite the rain… (або In spite of the rain).",
+        "en": "It's despite (no of) or in spite of."
+      }
+    },
+    {
+      "id": "b2-e2", "level": "B2", "skill": "grammar", "format": "error", "tags": ["inversion"],
+      "prompt": "Hardly I had sat down when the phone rang.",
+      "options": ["Hardly I had", "sat down", "when", "the phone rang"], "answer": 0,
+      "explanation": {
+        "ru": "После Hardly в начале предложения нужна инверсия: Hardly had I sat down…",
+        "uk": "Після Hardly на початку речення потрібна інверсія: Hardly had I sat down…",
+        "en": "Starting with Hardly requires inversion: Hardly had I sat down…"
+      }
+    },
+    {
+      "id": "b2-v1", "level": "B2", "skill": "vocab", "format": "choice", "tags": ["phrasal-verbs", "work"],
+      "prompt": "The company had to ___ fifty employees after losing its biggest client.",
+      "options": ["lay off", "lay down", "take off", "set off"], "answer": 0,
+      "explanation": {
+        "ru": "Lay off — сократить, уволить из-за нехватки работы.",
+        "uk": "Lay off — скоротити, звільнити через брак роботи.",
+        "en": "Lay off means to dismiss workers because there isn't enough work."
+      }
+    },
+    {
+      "id": "b2-v2", "level": "B2", "skill": "vocab", "format": "choice", "tags": ["adjectives"],
+      "prompt": "His explanation was so ___ that nobody understood what he meant.",
+      "options": ["vague", "vivid", "concise", "accurate"], "answer": 0,
+      "explanation": {
+        "ru": "Vague — расплывчатый, неясный; поэтому никто не понял.",
+        "uk": "Vague — розмитий, неясний; тому ніхто не зрозумів.",
+        "en": "Vague means unclear, which is why nobody understood."
+      }
+    },
+    {
+      "id": "b2-v3", "level": "B2", "skill": "vocab", "format": "choice", "tags": ["phrasal-verbs"],
+      "prompt": "We've ___ out of milk; can you get some on your way home?",
+      "options": ["gone", "run", "used", "made"], "answer": 1,
+      "explanation": {
+        "ru": "Run out of — закончиться (о запасах).",
+        "uk": "Run out of — закінчитися (про запаси).",
+        "en": "Run out of means to have none left."
+      }
+    },
+    {
+      "id": "b2-r1", "level": "B2", "skill": "reading", "format": "reading",
+      "passage": "Critics of the four-day week argue that it simply squeezes five days of work into four, leaving staff more exhausted. Yet trials in several countries suggest otherwise: most participating firms reported stable productivity, while employees described lower stress. The key, researchers note, was not working faster but cutting unnecessary meetings.",
+      "prompt": "According to the researchers, what made the shorter week work?",
+      "options": ["Employees worked faster", "Firms hired more staff", "Fewer pointless meetings", "Longer working days"], "answer": 2,
+      "explanation": {
+        "ru": "«The key… was not working faster but cutting unnecessary meetings».",
+        "uk": "«The key… was not working faster but cutting unnecessary meetings».",
+        "en": "The key was cutting unnecessary meetings, not working faster."
+      }
+    },
+    {
+      "id": "b2-r2", "level": "B2", "skill": "reading", "format": "reading",
+      "passage": "The author admits that the city's new cycle lanes caused chaos during the first month. Drivers complained, and local shops feared losing customers. Six months on, however, the number of shoppers on the high street has risen, and even some of the loudest critics now cycle to work.",
+      "prompt": "What is the author's overall view of the cycle lanes?",
+      "options": ["They were a mistake", "They worked out well despite early problems", "They mainly helped drivers", "It is too early to judge"], "answer": 1,
+      "explanation": {
+        "ru": "Сначала был хаос, но через полгода покупателей больше и даже критики ездят на велосипеде — итог положительный.",
+        "uk": "Спершу був хаос, але за пів року покупців більше й навіть критики їздять велосипедом — підсумок позитивний.",
+        "en": "Early chaos, but after six months the results are positive."
+      }
+    },
+    {
+      "id": "b2-r3", "level": "B2", "skill": "reading", "format": "reading",
+      "passage": "Although the hotel's website promised \"stunning sea views\", our room overlooked a car park. To be fair, the staff were apologetic and moved us the next day, but by then the first evening of our short break had been spoiled.",
+      "prompt": "What was the writer's main complaint?",
+      "options": ["The staff were rude", "The room did not match the description", "The hotel was too expensive", "The trip was too short"], "answer": 1,
+      "explanation": {
+        "ru": "Обещали вид на море, а окна выходили на парковку. Персонал, наоборот, извинился.",
+        "uk": "Обіцяли вид на море, а вікна виходили на парковку. Персонал, навпаки, перепросив.",
+        "en": "Sea views were promised, but the room faced a car park; the staff were apologetic."
+      }
+    },
+    {
+      "id": "b2-l1", "level": "B2", "skill": "listening", "format": "listening",
+      "audio": "I'd been meaning to learn the guitar for years, but I kept putting it off. What finally got me started wasn't a New Year's resolution; it was my daughter asking me to play at her birthday party.",
+      "prompt": "What made the speaker start learning the guitar?",
+      "options": ["A New Year's resolution", "A request from their daughter", "A free lesson", "A friend's band"], "answer": 1,
+      "explanation": {
+        "ru": "«Wasn't a New Year's resolution; it was my daughter asking me…» — дочь попросила.",
+        "uk": "«Wasn't a New Year's resolution; it was my daughter asking me…» — донька попросила.",
+        "en": "Not a resolution: the daughter asked them to play at her party."
+      }
+    },
+    {
+      "id": "b2-l2", "level": "B2", "skill": "listening", "format": "listening",
+      "audio": "Unless we get the final figures by Wednesday, there's no way the report will be ready for the board meeting. So if you're waiting on anyone, chase them today.",
+      "prompt": "What is the speaker asking the listener to do?",
+      "options": ["Write the report alone", "Cancel the board meeting", "Contact people who still owe them data today", "Wait until Wednesday"], "answer": 2,
+      "explanation": {
+        "ru": "«If you're waiting on anyone, chase them today» — сегодня же напомнить тем, от кого ждёте данные.",
+        "uk": "«If you're waiting on anyone, chase them today» — сьогодні ж нагадати тим, від кого чекаєте дані.",
+        "en": "Chase them today means contact them now to get what you need."
+      }
+    },
+    {
+      "id": "b2-l3", "level": "B2", "skill": "listening", "format": "listening",
+      "audio": "The flat itself is lovely, and the rent is reasonable for the area. My only hesitation is the commute: it's over an hour each way, and I'm not sure I could face that every day.",
+      "prompt": "What worries the speaker about the flat?",
+      "options": ["The rent", "The neighbourhood", "The journey to work", "The size of the flat"], "answer": 2,
+      "explanation": {
+        "ru": "«My only hesitation is the commute» — смущает только дорога на работу.",
+        "uk": "«My only hesitation is the commute» — непокоїть лише дорога на роботу.",
+        "en": "The only hesitation is the commute of over an hour each way."
+      }
+    },
+
+    {
+      "id": "c1-g1", "level": "C1", "skill": "grammar", "format": "choice", "tags": ["inversion"],
+      "prompt": "Not only ___ the deadline, but they also went over budget.",
+      "options": ["they missed", "did they miss", "they did miss", "missed they"], "answer": 1,
+      "explanation": {
+        "ru": "После Not only в начале — инверсия со вспомогательным глаголом: did they miss.",
+        "uk": "Після Not only на початку — інверсія з допоміжним дієсловом: did they miss.",
+        "en": "Fronted Not only takes auxiliary inversion: did they miss."
+      }
+    },
+    {
+      "id": "c1-g2", "level": "C1", "skill": "grammar", "format": "choice", "tags": ["unreal-past"],
+      "prompt": "It's high time we ___ a decision about the budget.",
+      "options": ["make", "made", "will make", "are making"], "answer": 1,
+      "explanation": {
+        "ru": "После It's high time + подлежащее — форма прошедшего времени со значением «давно пора»: we made.",
+        "uk": "Після It's high time + підмет — форма минулого часу зі значенням «давно пора»: we made.",
+        "en": "It's (high) time + subject takes a past form with present meaning: we made."
+      }
+    },
+    {
+      "id": "c1-g3", "level": "C1", "skill": "grammar", "format": "choice", "tags": ["inversion", "conditionals"],
+      "prompt": "___ the weather been better, we would have gone hiking.",
+      "options": ["If", "Had", "Should", "Were"], "answer": 1,
+      "explanation": {
+        "ru": "Third Conditional с инверсией без if: Had the weather been better = If the weather had been better.",
+        "uk": "Third Conditional з інверсією без if: Had the weather been better = If the weather had been better.",
+        "en": "Inverted Third Conditional: Had the weather been… = If the weather had been…"
+      }
+    },
+    {
+      "id": "c1-e1", "level": "C1", "skill": "grammar", "format": "error", "tags": ["agreement"],
+      "prompt": "The number of applicants have increased sharply this year.",
+      "options": ["The number", "of applicants", "have increased", "sharply this year"], "answer": 2,
+      "explanation": {
+        "ru": "Подлежащее — the number (единственное число), поэтому has increased. Сравните: a number of applicants have…",
+        "uk": "Підмет — the number (однина), тому has increased. Порівняйте: a number of applicants have…",
+        "en": "The subject is the number (singular): has increased. Compare: a number of applicants have…"
+      }
+    },
+    {
+      "id": "c1-e2", "level": "C1", "skill": "grammar", "format": "error", "tags": ["relative-clauses"],
+      "prompt": "The project, that was launched last year, has already paid for itself.",
+      "options": ["The project,", "that was launched", "last year,", "has already paid for itself"], "answer": 1,
+      "explanation": {
+        "ru": "В уточняющем придаточном с запятыми that не используется, нужно which: The project, which was launched…",
+        "uk": "У підрядному реченні з комами that не вживається, потрібно which: The project, which was launched…",
+        "en": "Non-defining relative clauses (with commas) take which, not that."
+      }
+    },
+    {
+      "id": "c1-v1", "level": "C1", "skill": "vocab", "format": "choice", "tags": ["collocations"],
+      "prompt": "The minister's speech was full of ___ promises that nobody really believed.",
+      "options": ["hollow", "hollowed", "solid", "sheer"], "answer": 0,
+      "explanation": {
+        "ru": "Hollow promises — пустые обещания.",
+        "uk": "Hollow promises — порожні обіцянки.",
+        "en": "Hollow promises are empty ones that won't be kept."
+      }
+    },
+    {
+      "id": "c1-v2", "level": "C1", "skill": "vocab", "format": "choice", "tags": ["collocations", "work"],
+      "prompt": "After months of negotiations, the two sides finally ___ an agreement.",
+      "options": ["struck", "hit", "made up", "came"], "answer": 0,
+      "explanation": {
+        "ru": "Strike an agreement / a deal — заключить соглашение (наряду с reach an agreement).",
+        "uk": "Strike an agreement / a deal — укласти угоду (поряд із reach an agreement).",
+        "en": "Strike (or reach) an agreement is the collocation."
+      }
+    },
+    {
+      "id": "c1-v3", "level": "C1", "skill": "vocab", "format": "choice", "tags": ["idioms"],
+      "prompt": "Her argument doesn't ___ water: the figures she quotes are out of date.",
+      "options": ["hold", "carry", "keep", "bear"], "answer": 0,
+      "explanation": {
+        "ru": "Hold water — выдерживать проверку, быть убедительным (обычно в отрицании).",
+        "uk": "Hold water — витримувати перевірку, бути переконливим (зазвичай у запереченні).",
+        "en": "Not hold water means an argument doesn't stand up to scrutiny."
+      }
+    },
+    {
+      "id": "c1-r1", "level": "C1", "skill": "reading", "format": "reading",
+      "passage": "Proponents of \"deep work\" contend that sustained, distraction-free concentration is becoming both rarer and more valuable. The irony, they point out, is that the very tools marketed as productivity boosters — instant messaging, constant notifications — are often what erode it. Their prescription is not to abandon such tools, but to confine them to deliberate time slots.",
+      "prompt": "What do proponents of deep work recommend?",
+      "options": ["Giving up messaging apps entirely", "Using communication tools only at set times", "Working longer hours", "Buying better productivity software"], "answer": 1,
+      "explanation": {
+        "ru": "«Not to abandon such tools, but to confine them to deliberate time slots» — не отказываться, а ограничить отведённым временем.",
+        "uk": "«Not to abandon such tools, but to confine them to deliberate time slots» — не відмовлятися, а обмежити відведеним часом.",
+        "en": "Not abandon the tools but confine them to set time slots."
+      }
+    },
+    {
+      "id": "c1-r2", "level": "C1", "skill": "reading", "format": "reading",
+      "passage": "The novel's narrator is charming, witty and, as the reader gradually comes to suspect, not entirely to be trusted. Small inconsistencies in her account accumulate until, in the final chapters, the reader is forced to reconsider everything that has gone before.",
+      "prompt": "What does the passage suggest about the narrator?",
+      "options": ["She is the author of the novel", "Her version of events is unreliable", "Readers dislike her", "She appears only in the final chapters"], "answer": 1,
+      "explanation": {
+        "ru": "«Not entirely to be trusted», «inconsistencies in her account» — её рассказу нельзя полностью верить.",
+        "uk": "«Not entirely to be trusted», «inconsistencies in her account» — її розповіді не можна повністю вірити.",
+        "en": "Not entirely to be trusted, with inconsistencies: an unreliable narrator."
+      }
+    },
+    {
+      "id": "c1-r3", "level": "C1", "skill": "reading", "format": "reading",
+      "passage": "While the study's findings are striking, the authors themselves caution against over-interpretation: the sample was small, drawn from a single university, and participants knew they were being observed. Such caveats rarely survive the journey into newspaper headlines.",
+      "prompt": "What point does the final sentence make?",
+      "options": ["Newspapers usually report studies accurately", "Researchers often hide the limits of their work", "Media reports tend to leave out a study's limitations", "The study was first published in a newspaper"], "answer": 2,
+      "explanation": {
+        "ru": "Caveats (оговорки) «rarely survive» — до заголовков газет ограничения исследования почти не доходят.",
+        "uk": "Caveats (застереження) «rarely survive» — до заголовків газет обмеження дослідження майже не доходять.",
+        "en": "Caveats rarely survive into headlines: the media drop the limitations."
+      }
+    },
+    {
+      "id": "c1-l1", "level": "C1", "skill": "listening", "format": "listening",
+      "audio": "On paper, the merger made perfect sense. In practice, the two companies had such different cultures that, within a year, most of the senior people from the smaller firm had walked out.",
+      "prompt": "Why did the merger run into trouble?",
+      "options": ["It was badly planned on paper", "The companies' working cultures clashed", "The smaller firm went bankrupt", "The market collapsed"], "answer": 1,
+      "explanation": {
+        "ru": "На бумаге всё было логично, но «such different cultures» — культуры компаний не совпали, и люди ушли.",
+        "uk": "На папері все було логічно, але «such different cultures» — культури компаній не збіглися, і люди пішли.",
+        "en": "It made sense on paper, but the cultures were so different that people left."
+      }
+    },
+    {
+      "id": "c1-l2", "level": "C1", "skill": "listening", "format": "listening",
+      "audio": "I wouldn't go so far as to say the conference was a waste of time, but I'd have got just as much out of reading the slides at home.",
+      "prompt": "What is the speaker's opinion of the conference?",
+      "options": ["It was extremely useful", "It was a complete waste of time", "Being there in person added little value", "The slides were badly written"], "answer": 2,
+      "explanation": {
+        "ru": "Не «пустая трата времени», но слайды дома дали бы столько же — личное присутствие мало что добавило.",
+        "uk": "Не «марна трата часу», але слайди вдома дали б стільки ж — особиста присутність мало що додала.",
+        "en": "Not a waste, but reading the slides at home would have been just as useful."
+      }
+    },
+    {
+      "id": "c1-l3", "level": "C1", "skill": "listening", "format": "listening",
+      "audio": "Contrary to what you might expect, the team that was given the most generous deadline turned in the weakest work. Several of them admitted they'd left everything until the last couple of days.",
+      "prompt": "What explains that team's weak work?",
+      "options": ["Their deadline was too short", "They put things off until the last minute", "They lacked the necessary skills", "They misunderstood the task"], "answer": 1,
+      "explanation": {
+        "ru": "«Left everything until the last couple of days» — откладывали всё на последние дни.",
+        "uk": "«Left everything until the last couple of days» — відкладали все на останні дні.",
+        "en": "They left everything until the last couple of days: procrastination."
+      }
+    }
+  ]
+}

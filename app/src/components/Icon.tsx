@@ -1,0 +1,21 @@
+// Inline SVG icons (no icon font, no library). Stroke uses currentColor.
+const P = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+export type IconName = "today" | "calendar" | "stats" | "plan" | "theme" | "left" | "right" | "down" | "play" | "pause" | "out";
+
+export default function Icon({ name, className }: { name: IconName; className?: string }) {
+  const c = { className, "aria-hidden": true as const };
+  switch (name) {
+    case "today": return <svg viewBox="0 0 26 26" {...c}><g {...P} strokeWidth="2"><circle cx="7" cy="7" r="3" /><circle cx="7" cy="19" r="3" fill="currentColor" /><path d="M13 7h9M13 19h7" /></g></svg>;
+    case "calendar": return <svg viewBox="0 0 26 26" {...c}><g {...P} strokeWidth="2"><path d="M4 7h18M4 13h18M4 19h11" /><circle cx="20" cy="19" r="2.5" fill="currentColor" /></g></svg>;
+    case "stats": return <svg viewBox="0 0 26 26" {...c}><g {...P} strokeWidth="2"><path d="M5 21V13M11 21V6M17 21v-9M23 21H3" /><circle cx="17" cy="8" r="2.5" fill="currentColor" /></g></svg>;
+    case "plan": return <svg viewBox="0 0 26 26" {...c}><g {...P} strokeWidth="2"><path d="M7 4v18" /><circle cx="7" cy="5" r="2.5" fill="currentColor" /><circle cx="7" cy="13" r="2.5" /><circle cx="7" cy="21" r="2.5" /><path d="M13 5h9M13 13h7M13 21h5" /></g></svg>;
+    case "theme": return <svg viewBox="0 0 24 24" {...c}><g fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></g></svg>;
+    case "left": return <svg viewBox="0 0 16 16" {...c}><path d="M10 3 5 8l5 5" {...P} strokeWidth="2.2" /></svg>;
+    case "right": return <svg viewBox="0 0 16 16" {...c}><path d="m6 3 5 5-5 5" {...P} strokeWidth="2.2" /></svg>;
+    case "down": return <svg viewBox="0 0 18 18" {...c}><path d="m4 7 5 5 5-5" {...P} strokeWidth="2" /></svg>;
+    case "play": return <svg viewBox="0 0 12 12" {...c}><path d="M3 1.5v9l7-4.5z" fill="currentColor" /></svg>;
+    case "pause": return <svg viewBox="0 0 12 12" {...c}><path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor" /></svg>;
+    case "out": return <svg viewBox="0 0 14 14" {...c}><path d="M5 2h7v7M12 2 3 11" {...P} strokeWidth="1.8" /></svg>;
+  }
+}

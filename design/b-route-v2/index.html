@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Daily · Маршрут v2</title>
+<meta name="claude:search" content="Прототип трекера английского в стиле транспортной схемы: путь до B2 — линия, задания дня — станции, по которым едет поезд, неделя — короткая ветка из семи станций. Серия дней показана перекидными цифрами. Второй экран — карта года: одна извилистая линия, где каждый день — станция, а месяцы окрашены в свои цвета.">
+<meta name="theme-color" content="#efede6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16h28' stroke='%232f4bd8' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='8' fill='white' stroke='%231c2240' stroke-width='4'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    var t = null; try { t = localStorage.getItem("ed-theme"); } catch (e) {}
+    document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- два вариативных шрифта: Literata (числа, станции) и Golos Text (интерфейс); подмножества по unicode-range, swap, не блокирует отрисовку -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Literata:opsz,wght@7..72,400..700&display=swap">
+<style>
+:root {
+  /* день: тёплый камень, чернильный индиго, ультрамарин линии и киноварь «вы здесь» */
+  --bg: #efede6; --surface: #fbfaf6; --ink: #1c2240; --ink-2: #5f647a; --line: #d9d5c9; --track: #e2ded3;
+  --route: #2f4bd8; --route-ink: #ffffff; --here: #e8502f; --sun: #e2a92b;
+  --m1: #2f4bd8; --m2: #4b8ed4; --m3: #2a9a80; --m4: #75a843; --m5: #d9a21f; --m6: #ea7a2e; --m7: #e2483d; --m8: #c63f7a; --m9: #8650bb; --m10: #9c6538; --m11: #2f8795; --m12: #5466c9;
+  --f-serif: "Literata", Georgia, "Times New Roman", serif;
+  --f-ui: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-train: cubic-bezier(.65, 0, .25, 1); --ease-pop: cubic-bezier(.3, 1.7, .5, 1);
+  --t-fast: 150ms; --t-mid: 300ms; --t-slow: 600ms;
+  --r: 18px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  /* ночь: тот же город после заката */
+  --bg: #121527; --surface: #1b1f36; --ink: #eceef8; --ink-2: #959bb6; --line: #2d3252; --track: #272c49;
+  --route: #6f86ff; --route-ink: #0d1022; --here: #ff7350; --sun: #f2c14e;
+  --m1: #6f86ff; --m2: #6fb2f2; --m3: #3cc4a3; --m4: #98cd5f; --m5: #f2c14e; --m6: #ff9a4d; --m7: #ff6a5c; --m8: #f06aa6; --m9: #b083f0; --m10: #cf9462; --m11: #4fb8c6; --m12: #8a99ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--f-ui); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--here); outline-offset: 2px; border-radius: 8px; }
+[hidden] { display: none !important; }
+.num { font-family: var(--f-serif); font-variant-numeric: lining-nums tabular-nums; }
+
+.app { max-width: 1160px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) calc(96px + var(--safe-b)) max(18px, env(safe-area-inset-left)); }
+.top { display: flex; align-items: center; gap: 10px; padding: 6px 0 8px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; }
+.logo svg { width: 34px; height: 18px; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; margin-left: auto; color: var(--ink-2); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+/* навигация: светлая полоса, активная вкладка отмечена «станцией на линии» */
+nav.tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border-top: 1px solid var(--line); padding: 0 max(12px, env(safe-area-inset-left)) var(--safe-b); }
+nav.tabs::before { content: ""; position: absolute; top: -1px; left: 0; width: 50%; height: 3px; background: var(--route); transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 460ms var(--ease-train); }
+nav.tabs button { height: 62px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); transition: color var(--t-mid); }
+nav.tabs button svg { width: 26px; height: 26px; }
+nav.tabs button[aria-current="page"] { color: var(--ink); }
+@media (min-width: 900px) {
+  .app { padding-bottom: 40px; padding-top: 18px; }
+  nav.tabs { position: relative; inset: auto; margin-left: auto; width: 300px; background: none; border: 0; padding: 0; }
+  nav.tabs::before { top: auto; bottom: 0; }
+  nav.tabs button { height: 48px; display: flex; gap: 8px; font-size: 15px; }
+  nav.tabs button svg { width: 20px; height: 20px; }
+  .top .icon-btn { margin-left: 4px; }
+}
+
+/* ---------- Сегодня ---------- */
+.today { display: grid; gap: 14px; }
+@media (min-width: 900px) { .today { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 64px; align-items: start; padding-top: 18px; } }
+.date h1 { margin: 6px 0 0; font: 600 clamp(34px, 9.5vw, 48px)/1.02 var(--f-serif); letter-spacing: -.025em; }
+.date p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.date p b { color: var(--ink); font-weight: 600; }
+
+/* неделя — короткая ветка из 7 станций */
+.week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 14px -6px 0; }
+.week .trk { position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 41px; height: 4px; border-radius: 4px; background: var(--track); }
+.week .seg { position: absolute; top: 40px; height: 6px; width: calc(100% / 7); border-radius: 6px; background: var(--route); transform-origin: left; transform: scaleX(0); transition: transform 420ms var(--ease-train); }
+.week .seg.on { transform: scaleX(1); }
+.wd { position: relative; display: grid; justify-items: center; gap: 8px; padding: 10px 0 6px; border-radius: 12px; }
+.wd i { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--track); display: grid; place-items: center; transition: border-color var(--t-mid), transform 300ms var(--ease-pop); }
+.wd i::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--route); transform: scale(0); transition: transform 360ms var(--ease-pop); }
+.wd.full i, .wd.part i { border-color: var(--route); }
+.wd.full i::after { transform: scale(1); }
+.wd.today i { border-color: var(--here); }
+.wd.today.full i { border-color: var(--route); }
+.wd.sel i { transform: scale(1.15); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+.wd b { font: 600 15px/1 var(--f-serif); }
+.wd small { line-height: 14px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.wd.future b, .wd.future small { opacity: .45; }
+
+/* серия + путь до цели */
+.streak { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; padding: 16px; background: var(--surface); border-radius: var(--r); }
+.flaps { display: flex; gap: 3px; perspective: 260px; }
+.flap { position: relative; width: 36px; height: 50px; font: 600 36px/1 var(--f-serif); color: var(--route-ink); }
+.flap .h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--route); backface-visibility: hidden; }
+.flap .h span { display: block; height: 50px; line-height: 52px; text-align: center; }
+.flap .t { top: 0; border-radius: 7px 7px 0 0; }
+.flap .b { bottom: 0; border-radius: 0 0 7px 7px; box-shadow: inset 0 1px 0 rgba(0, 0, 0, .25); }
+.flap .b span { transform: translateY(-25px); }
+.flap .ft { transform-origin: 50% 100%; z-index: 2; }
+.flap .fb { transform-origin: 50% 0; z-index: 2; }
+.streak b { display: block; font-weight: 700; font-size: 16px; line-height: 1.2; }
+#st-s { font-size: 13px; color: var(--ink-2); }
+.goal { grid-column: 1 / -1; position: relative; height: 34px; margin: 2px 8px 0; }
+.goal .g-trk, .goal .g-fill { position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 4px; background: var(--track); }
+.goal .g-fill { background: var(--route); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 1.2s var(--ease-train); }
+.goal .st { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface); border: 3px solid var(--track); }
+.goal .st.on { border-color: var(--route); }
+.goal .st.end { border-color: var(--ink); }
+.goal .st em { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.goal .here { position: absolute; top: -1px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--here); border: 3px solid var(--surface); transform: translateX(0); }
+.goal .here::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--here); animation: ping 2.4s var(--ease-out) infinite; }
+@keyframes ping { from { transform: scale(.4); opacity: .8; } to { transform: scale(1.4); opacity: 0; } }
+
+/* линия дня */
+.dayhead { display: flex; align-items: baseline; justify-content: space-between; margin: 10px 0 2px; }
+.dayhead h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink-2); }
+.dayhead span { font-size: 13px; color: var(--ink-2); }
+.dayline-wrap { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.dayline { position: relative; list-style: none; margin: 0; padding: 0; }
+.dl-trk, .dl-fill { position: absolute; left: 13px; width: 6px; border-radius: 6px; background: var(--track); }
+.dl-fill { background: var(--route); transform-origin: top; transform: scaleY(var(--p, 0)); transition: transform 560ms var(--ease-train); }
+.stop { position: relative; width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 14px; align-items: start; text-align: left; padding: 16px 0; min-height: 72px; }
+.stop + .stop, li + li > .stop { border-top: 1px solid var(--line); }
+.stop .dot { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: 4px solid var(--track); display: grid; place-items: center; transition: border-color var(--t-mid); }
+.stop .dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--route); transform: scale(0); transition: transform 420ms var(--ease-pop); }
+.stop .dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--route); opacity: 0; }
+.stop .nm { font: 500 19px/1.25 var(--f-serif); letter-spacing: -.01em; padding-top: 3px; transition: color var(--t-mid); }
+.stop .nm small { display: block; font: 400 14px/1.35 var(--f-ui); color: var(--ink-2); letter-spacing: 0; margin-top: 3px; }
+.stop .min { font: 500 17px/1 var(--f-serif); padding-top: 7px; color: var(--ink-2); white-space: nowrap; }
+.stop .min i { font: 600 11px/1 var(--f-ui); font-style: normal; margin-left: 2px; }
+.stop[aria-pressed="true"] .dot { border-color: var(--route); }
+.stop[aria-pressed="true"] .dot::before { transform: scale(1); }
+.stop[aria-pressed="true"].live .dot::after { animation: ring 600ms var(--ease-out); }
+@keyframes ring { from { opacity: .9; transform: scale(.7); } to { opacity: 0; transform: scale(1.9); } }
+.stop[aria-pressed="true"] .nm { color: var(--ink-2); }
+.stop:disabled { cursor: default; }
+.stop.end { min-height: 60px; }
+.stop.end .dot { border-color: var(--ink); }
+.stop.end .dot::before { background: var(--ink); transform: scale(1); width: 10px; height: 10px; }
+.stop.end .nm { font-size: 17px; }
+.stop.end.arrived .dot { border-color: var(--route); }
+.stop.end.arrived .dot::before { background: var(--route); transform: scale(1.2); }
+.train { position: absolute; z-index: 2; left: 8px; top: 0; width: 16px; height: 30px; border-radius: 8px; background: var(--here); box-shadow: 0 0 0 3px var(--bg); transition: transform 680ms var(--ease-train), opacity var(--t-mid); pointer-events: none; }
+.train::before { content: ""; position: absolute; left: 4px; top: 5px; width: 8px; height: 5px; border-radius: 2px; background: rgba(255, 255, 255, .85); }
+.burst { position: absolute; z-index: 3; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; }
+.done-note { margin: 4px 0 0 46px; font: 500 italic 17px/1.3 var(--f-serif); color: var(--route); animation: rise 520ms var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+/* пересадка */
+.transfer { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 16px; background: var(--surface); border-radius: var(--r); margin-top: 6px; }
+.transfer svg { width: 40px; height: 24px; margin-top: 3px; }
+.transfer b { font-size: 13px; font-weight: 700; color: var(--ink-2); display: block; }
+.transfer q { display: block; margin-top: 4px; font: 500 20px/1.3 var(--f-serif); quotes: "«" "»"; }
+.say { margin-top: 10px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border-radius: 999px; background: var(--bg); font-size: 14px; font-weight: 600; }
+.say i { width: 32px; height: 32px; border-radius: 50%; background: var(--route); color: var(--route-ink); display: grid; place-items: center; }
+.say svg { width: 12px; height: 12px; }
+@media (max-width: 899px) { .today > .col-a { display: contents; } .today .transfer { order: 5; } .today .col-b { order: 4; } }
+
+/* ---------- Карта года ---------- */
+.y-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 28px; margin: 8px 0 6px; }
+.y-head h1 { margin: 0; font: 600 clamp(34px, 9.5vw, 48px)/1.02 var(--f-serif); letter-spacing: -.025em; }
+.y-head h1 span { color: var(--ink-2); font-weight: 400; }
+.y-stats { display: flex; gap: 22px; }
+.y-stats div { display: grid; }
+.y-stats b { font: 600 26px/1.1 var(--f-serif); }
+.y-stats span { font-size: 12.5px; color: var(--ink-2); }
+.y-lede { margin: 0 0 8px; max-width: 560px; color: var(--ink-2); font-size: 14.5px; }
+.jump { color: var(--route); font-weight: 600; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.year { display: grid; gap: 20px; }
+@media (min-width: 900px) { .year { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; } }
+.map-box { background: var(--surface); border-radius: var(--r); padding: 6px 4px 10px; }
+#map { display: block; width: 100%; overflow: visible; }
+#map .s-on { stroke-width: 7; stroke-linecap: round; fill: none; }
+#map .s-off { stroke: var(--track); stroke-width: 3; fill: none; stroke-linecap: round; }
+#map .s-fut { stroke: var(--line); stroke-width: 2.5; fill: none; stroke-dasharray: 1 6; stroke-linecap: round; }
+#map .lbl { font: 500 italic 13px var(--f-serif); }
+#map .st { transform-box: fill-box; transform-origin: center; }
+#map .hit { fill: transparent; cursor: pointer; }
+#map .hit:focus-visible { outline: none; stroke: var(--here); stroke-width: 2; }
+#map.anim .sg { animation: fade 300ms ease-out both; animation-delay: calc(var(--i) * 5ms); }
+#map.anim .st { animation: pop 380ms var(--ease-pop) both; animation-delay: calc(var(--i) * 5ms + 120ms); }
+#map.anim .lbl { animation: fade 400ms ease-out both; animation-delay: calc(var(--i) * 5ms + 80ms); }
+#map .ping { transform-box: fill-box; transform-origin: center; animation: ping 2.4s var(--ease-out) infinite; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(0); } }
+.side { display: grid; gap: 16px; align-content: start; }
+.legend { display: grid; gap: 10px; padding: 16px; background: var(--surface); border-radius: var(--r); font-size: 14px; }
+.legend div { display: flex; gap: 12px; align-items: center; }
+.legend svg { width: 44px; height: 16px; flex: none; }
+.months { display: grid; gap: 2px; padding: 10px 16px; background: var(--surface); border-radius: var(--r); }
+.months div { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; font-size: 14px; padding: 6px 0; }
+.months i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+.months b { font: 500 16px/1 var(--f-serif); }
+.months span { color: var(--ink-2); font-size: 13px; }
+
+/* листок дня снизу */
+.sheet-bg { position: fixed; inset: 0; z-index: 30; background: rgba(12, 14, 30, .4); opacity: 0; transition: opacity var(--t-mid); }
+.sheet-bg.on { opacity: 1; }
+.sheet { position: fixed; z-index: 31; left: 50%; bottom: 0; width: min(460px, 100%); transform: translate(-50%, 105%); transition: transform 440ms var(--ease-out); background: var(--surface); border-radius: 22px 22px 0 0; padding: 12px 22px calc(26px + var(--safe-b)); touch-action: none; }
+.sheet.on { transform: translate(-50%, 0); }
+.sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 14px; }
+.sheet h3 { margin: 0; font: 600 28px/1.1 var(--f-serif); letter-spacing: -.02em; }
+.sheet p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+.sheet ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.sheet li { display: flex; gap: 12px; align-items: center; font: 500 17px/1.2 var(--f-serif); }
+.sheet li i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--route); flex: none; }
+.sheet li.on i { background: var(--route); }
+.sheet li.off { color: var(--ink-2); }
+.sheet li.off i { border-color: var(--track); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--route)" stroke-width="5" stroke-linecap="round"/><circle cx="17" cy="9" r="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/></svg>English Daily</div>
+    <nav class="tabs" aria-label="Разделы" id="tabs">
+      <button data-go="today" aria-current="page"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v20" stroke-linecap="round"/><circle cx="8" cy="7" r="3" fill="var(--surface)"/><circle cx="8" cy="19" r="3" fill="currentColor"/><path d="M15 7h7M15 19h5" stroke-linecap="round"/></svg>Сегодня</button>
+      <button data-go="year"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h15a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h15"/><circle cx="22" cy="20" r="2.5" fill="currentColor"/></svg>Карта года</button>
+    </nav>
+    <button class="icon-btn" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </header>
+
+  <main>
+    <section id="s-today" class="today" aria-label="Сегодня">
+      <div class="col-a">
+        <div class="date"><h1 id="d-h"></h1><p id="d-p"></p></div>
+        <div class="week" id="week" role="group" aria-label="Неделя"></div>
+        <div class="streak" role="group" id="streak">
+          <div class="flaps" id="flaps" aria-hidden="true"></div>
+          <div><b id="st-b"></b><span id="st-s"></span></div>
+          <div class="goal" id="goal" aria-hidden="true"></div>
+        </div>
+        <div class="transfer">
+          <svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="13" cy="12" r="9" fill="none" stroke="var(--m9)" stroke-width="5"/><circle cx="27" cy="12" r="9" fill="none" stroke="var(--route)" stroke-width="5"/></svg>
+          <div><b>Пересадка · тема недели «Технологии и ИИ»</b><q>What would you never let an AI decide?</q>
+            <button class="say" id="say"><i><svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7-4.5z"/></svg></i>to get the hang of something</button></div>
+        </div>
+      </div>
+      <div class="col-b">
+        <div class="dayhead"><h2 id="dl-h">Линия дня</h2><span id="dl-s"></span></div>
+        <div class="dayline-wrap" id="dlw"><ol class="dayline" id="dayline"></ol></div>
+      </div>
+    </section>
+
+    <section id="s-year" aria-label="Карта года" hidden>
+      <div class="y-head"><h1>Карта <span id="y-y"></span></h1><div class="y-stats" id="y-stats"></div></div>
+      <p class="y-lede">Одна линия от первого дня до сегодня. Пока серия не рвётся, линия сплошная. Коснись станции, чтобы открыть день. <button class="jump" id="jump">К сегодняшней станции ↓</button></p>
+      <div class="year">
+        <div class="map-box"><svg id="map" role="img" aria-label="Карта года: каждый день — станция"></svg></div>
+        <div class="side">
+          <div class="legend">
+            <div><svg viewBox="0 0 44 16"><path d="M6 8h32" stroke="var(--route)" stroke-width="6" stroke-linecap="round"/><circle cx="6" cy="8" r="6" fill="var(--route)"/><circle cx="6" cy="8" r="2.2" fill="var(--surface)"/><circle cx="38" cy="8" r="6" fill="var(--route)"/><circle cx="38" cy="8" r="2.2" fill="var(--surface)"/></svg>весь план, серия идёт</div>
+            <div><svg viewBox="0 0 44 16"><circle cx="22" cy="8" r="5" fill="var(--surface)" stroke="var(--route)" stroke-width="2.5"/></svg>частично</div>
+            <div><svg viewBox="0 0 44 16"><path d="M4 8h36" stroke="var(--track)" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="8" r="3" fill="var(--ink-2)" opacity=".45"/></svg>пропуск — линия рвётся</div>
+          </div>
+          <div class="months" id="months"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sheet-bg" id="sheet-bg" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h" tabindex="-1" hidden><div class="grab"></div><h3 id="sh-h"></h3><p id="sh-p"></p><ul id="sh-l"></ul></div>
+
+<script>
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  const MG = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  const MN = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+  const WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+  const WS = ["вс","пн","вт","ср","чт","пт","сб"];
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+  const dni = n => plural(n, "день", "дня", "дней");
+
+  // ---------- демо-данные ----------
+  const T0 = new Date(); T0.setHours(0, 0, 0, 0);
+  const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const diff = (a, b) => Math.round((a - b) / 864e5);
+  const START = add(T0, -226), STREAK = 23;
+  const rnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+  const TASKS = [
+    { id: "anki", t: "Фразы в Anki", d: "20 карточек, новые — из подкаста", m: 10 },
+    { id: "listen", t: "Подкаст", d: "6 Minute English: «AI at work»", m: 15 },
+    { id: "shadow", t: "Shadowing", d: "3 отрывка вслух за диктором", m: 5 },
+    { id: "speak", t: "Разговор с ИИ", d: "«Will AI replace junior developers?»", m: 20 },
+    { id: "it", t: "IT-английский", d: "README незнакомой библиотеки", m: 10 }
+  ];
+  const done = { anki: true, listen: true };
+  const doneCount = () => TASKS.filter(t => done[t.id]).length;
+  const full = () => doneCount() === TASKS.length;
+  function statusOf(d) {
+    const n = diff(d, T0);
+    if (n > 0) return "future";
+    if (d < START) return "before";
+    if (n === 0) return full() ? "full" : doneCount() ? "part" : "today";
+    const ago = -n;
+    if (ago <= STREAK) return rnd(ago) < .84 ? "full" : "part";
+    if (ago === STREAK + 1 || ago === STREAK + 2) return "miss";
+    const r = rnd(ago * 7 + 3); return r < .62 ? "full" : r < .8 ? "part" : "miss";
+  }
+  function doneFor(d) {
+    if (diff(d, T0) === 0) return done;
+    const s = statusOf(d), o = {};
+    TASKS.forEach((t, i) => { o[t.id] = s === "full" || (s === "part" && rnd(diff(d, T0) * 3 + i) < .55); });
+    return o;
+  }
+  const streak = () => STREAK + (full() ? 1 : 0);
+  const active = s => s === "full" || s === "part";
+  function totals() {
+    let days = 0, mins = 0;
+    for (let d = new Date(START); d <= T0; d = add(d, 1)) { const s = statusOf(d); if (s === "full") { days++; mins += 60; } else if (s === "part") { days++; mins += 30; } }
+    return { days, hours: Math.round(mins / 60) };
+  }
+
+  $("#theme").addEventListener("click", () => {
+    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = t; try { localStorage.setItem("ed-theme", t); } catch (_) {}
+    $('meta[name="theme-color"]').content = t === "dark" ? "#121527" : "#efede6";
+    if (view === "year") drawMap(false);
+  });
+
+  // ---------- шапка дня и неделя ----------
+  let cur = new Date(T0);
+  function renderDate() {
+    const n = diff(cur, T0);
+    $("#d-h").textContent = n === 0 ? "Сегодня" : n === -1 ? "Вчера" : n === 1 ? "Завтра" : cur.getDate() + " " + MG[cur.getMonth()];
+    $("#d-p").innerHTML = cap(WD[cur.getDay()]) + (Math.abs(n) <= 1 ? ", " + cur.getDate() + " " + MG[cur.getMonth()] : "") + " · <b>станция " + (diff(cur, START) + 1) + "</b> на линии к B2";
+  }
+  function renderWeek() {
+    const mon = add(cur, -((cur.getDay() + 6) % 7));
+    let h = '<span class="trk"></span>', segs = "";
+    for (let i = 0; i < 7; i++) {
+      const d = add(mon, i), s = statusOf(d), on = i < 6 && active(s) && active(statusOf(add(d, 1)));
+      if (i < 6) segs += `<span class="seg${on ? " on" : ""}" style="left:calc(100% / 14 + ${i} * 100% / 7)"></span>`;
+      const off = d < START || diff(d, T0) > 1;
+      h += `<button class="wd ${s}${diff(d, T0) === 0 ? " today" : ""}${diff(d, cur) === 0 ? " sel" : ""}" data-k="${+d}"${off ? " disabled" : ""} aria-label="${d.getDate()} ${MG[d.getMonth()]}"><small>${WS[d.getDay()]}</small><i></i><b>${d.getDate()}</b></button>`;
+    }
+    $("#week").innerHTML = h + segs;
+  }
+  $("#week").addEventListener("click", e => {
+    const b = e.target.closest(".wd"); if (!b || b.disabled) return;
+    const d = new Date(+b.dataset.k), dl = diff(d, cur); if (dl) go(dl);
+  });
+
+  // ---------- серия: перекидные цифры ----------
+  const flapEl = v => `<div class="flap" data-v="${v}"><div class="h t"><span>${v}</span></div><div class="h b"><span>${v}</span></div></div>`;
+  function setFlaps(n, animate) {
+    const s = String(n), box = $("#flaps");
+    while (box.children.length < s.length) box.insertAdjacentHTML("afterbegin", flapEl("0"));
+    [...box.children].forEach((el, i) => flip(el, s[i], animate));
+    $("#st-b").textContent = n + " " + dni(n) + " без пропусков";
+    $("#st-s").textContent = full() ? "Сегодня засчитан. Лучшая серия — 31" : "Доедь до конечной — и станет " + (n + 1);
+    $("#streak").setAttribute("aria-label", "Серия: " + n + " " + dni(n));
+  }
+  function flip(el, nv, animate) {
+    const ov = el.dataset.v; if (ov === nv) return;
+    el.dataset.v = nv;
+    const top = $(".t span", el), bot = $(".b span", el);
+    if (!animate || RM.matches) { top.textContent = bot.textContent = nv; return; }
+    top.textContent = nv;
+    el.insertAdjacentHTML("beforeend", `<div class="h t ft"><span>${ov}</span></div><div class="h b fb" style="transform:rotateX(90deg)"><span>${nv}</span></div>`);
+    const ft = $(".ft", el), fb = $(".fb", el);
+    ft.animate([{ transform: "rotateX(0)" }, { transform: "rotateX(-90deg)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = () => {
+      fb.animate([{ transform: "rotateX(90deg)" }, { transform: "rotateX(0)" }], { duration: 260, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "forwards" }).onfinish = () => { bot.textContent = nv; ft.remove(); fb.remove(); };
+    };
+  }
+  function renderGoal() {
+    const p = (diff(T0, START) + 1) / 365;
+    const stops = [["A2+", 0], ["B1", .3], ["B1+", .7], ["B2", 1]];
+    $("#goal").innerHTML = '<span class="g-trk"></span><span class="g-fill"></span>' +
+      stops.map(([l, x], i) => `<span class="st${i === 3 ? " end" : x <= p ? " on" : ""}" style="left:${x * 100}%"><em>${l}</em></span>`).join("") +
+      `<span class="here" style="left:${p * 100}%"></span>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => $("#goal .g-fill").style.setProperty("--p", p)));
+  }
+
+  // ---------- линия дня ----------
+  function dayHTML(d) {
+    const n = diff(d, T0), dn = doneFor(d), s = statusOf(d);
+    let h = '<span class="dl-trk"></span><span class="dl-fill"></span><span class="train" aria-hidden="true"></span>';
+    TASKS.forEach(t => {
+      const on = n <= 0 && !!dn[t.id];
+      h += `<li><button class="stop" data-id="${t.id}" aria-pressed="${on}"${n === 0 ? "" : " disabled"}><span class="dot"></span><span class="nm">${t.t}<small>${t.d}</small></span><span class="min">${t.m}<i>мин</i></span></button></li>`;
+    });
+    const endTxt = n > 0 ? "Откроется завтра" : s === "full" ? "День засчитан" : n === 0 ? "Отметь все станции — и день засчитан" : s === "part" ? "Доехал частично" : "Пропуск";
+    h += `<li><div class="stop end${s === "full" ? " arrived" : ""}"><span class="dot"></span><span class="nm">Конечная<small>${endTxt}</small></span><span class="min">60<i>мин</i></span></div></li>`;
+    return h;
+  }
+  function layoutLine(animate) {
+    const ol = $("#dayline"), stops = $$(".stop", ol), first = stops[0], last = stops[stops.length - 1], dn = doneFor(cur);
+    const c = el => el.offsetTop + 16 + 16;  // центр кружка станции
+    const y0 = c(first), y1 = c(last), len = y1 - y0;
+    const trk = $(".dl-trk", ol), fill = $(".dl-fill", ol), train = $(".train", ol);
+    trk.style.top = fill.style.top = y0 + "px"; trk.style.height = fill.style.height = len + "px";
+    const fut = diff(cur, T0) > 0, idx = fut ? 0 : TASKS.findIndex(t => !dn[t.id]);
+    const target = idx === -1 ? last : stops[idx];
+    if (!animate) train.style.transition = fill.style.transition = "none";
+    train.style.transform = `translateY(${c(target) - 15}px)`;
+    fill.style.setProperty("--p", fut ? 0 : (c(target) - y0) / len);
+    if (!animate) { void train.offsetWidth; train.style.transition = fill.style.transition = ""; }
+    train.style.opacity = fut || (idx === -1 && diff(cur, T0) < 0) ? 0 : 1;
+    const left = TASKS.filter(t => !dn[t.id]).reduce((a, t) => a + t.m, 0);
+    $("#dl-s").textContent = fut ? "60 мин" : left ? "ещё " + left + " мин" : "всё пройдено";
+  }
+  function renderDay() {
+    renderDate(); renderWeek();
+    $("#dayline").innerHTML = dayHTML(cur);
+    const n = $(".done-note"); if (n) n.remove();
+    layoutLine(false);
+  }
+  function burst(el) {
+    if (RM.matches) return;
+    const wrap = $("#dlw"), r = $(".dot", el).getBoundingClientRect(), R = wrap.getBoundingClientRect();
+    const cx = r.left - R.left + r.width / 2 - 4, cy = r.top - R.top + r.height / 2 - 4;
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement("span"), a = i / 14 * Math.PI * 2, dist = 34 + rnd(i + 9) * 34;
+      s.className = "burst"; s.style.left = cx + "px"; s.style.top = cy + "px"; s.style.background = `var(--m${i % 12 + 1})`;
+      wrap.appendChild(s);
+      s.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist}px) scale(.2)`, opacity: 0 }], { duration: 700 + i * 12, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = () => s.remove();
+    }
+  }
+  $("#dayline").addEventListener("click", e => {
+    if (moved) return;
+    const b = e.target.closest(".stop[data-id]"); if (!b || b.disabled) return;
+    const was = full(), id = b.dataset.id;
+    done[id] = !done[id]; b.setAttribute("aria-pressed", String(!!done[id]));
+    b.classList.remove("live"); void b.offsetWidth; b.classList.toggle("live", !!done[id]);
+    if (navigator.vibrate && done[id]) navigator.vibrate(8);
+    layoutLine(true); renderWeek();
+    if (full() !== was) {
+      const end = $(".stop.end");
+      end.classList.toggle("arrived", full());
+      $("small", end).textContent = full() ? "День засчитан" : "Отметь все станции — и день засчитан";
+      setFlaps(streak(), true);
+      const old = $(".done-note"); if (old) old.remove();
+      if (full()) setTimeout(() => { burst(end); $("#dlw").insertAdjacentHTML("beforeend", `<p class="done-note" role="status">Конечная. ${streak()} ${dni(streak())} подряд — поезд ушёл в депо.</p>`); }, RM.matches ? 0 : 640);
+    }
+  });
+
+  // листать дни: свайп по линии, стрелки клавиатуры, неделя сверху
+  let busy = false;
+  function go(delta) {
+    const nd = add(cur, delta); if (busy || nd < START || diff(nd, T0) > 1) return snap();
+    busy = true;
+    const el = $("#dayline"), from = el.style.transform || "none", dir = Math.sign(delta);
+    const fin = () => {
+      el.style.transform = ""; cur = nd; renderDay();
+      if (RM.matches) { busy = false; return; }
+      el.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = () => { busy = false; };
+      $("#d-h").animate([{ opacity: 0, transform: `translateY(${8}px)` }, { opacity: 1, transform: "none" }], { duration: 320, easing: "ease-out" });
+    };
+    if (RM.matches) return fin();
+    el.animate([{ transform: from, opacity: 1 }, { transform: `translateX(${-dir * 90}px)`, opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = e => { fin(); e.target.cancel(); };
+  }
+  function snap() { const el = $("#dayline"), f = el.style.transform; if (!f) return; el.style.transform = ""; if (!RM.matches) el.animate([{ transform: f }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.3,1.4,.5,1)" }); }
+  let sx = 0, sy = 0, ax = null, moved = false, pid = null;
+  const wrap = $("#dlw");
+  wrap.addEventListener("pointerdown", e => { if (e.button) return; sx = e.clientX; sy = e.clientY; ax = null; moved = false; pid = e.pointerId; });
+  wrap.addEventListener("pointermove", e => {
+    if (pid !== e.pointerId) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!ax) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; ax = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; if (ax === "x") { moved = true; try { wrap.setPointerCapture(pid); } catch (_) {} } }
+    if (ax === "x") $("#dayline").style.transform = `translateX(${dx * .8}px)`;
+  });
+  const up = e => { if (pid !== e.pointerId) return; pid = null; const dx = e.clientX - sx; if (ax === "x" && Math.abs(dx) > 70) go(dx < 0 ? 1 : -1); else snap(); setTimeout(() => { moved = false; }, 0); };
+  wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
+  document.addEventListener("keydown", e => { if (view !== "today") return; if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); });
+  $("#say").addEventListener("click", () => {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance("to get the hang of something"); u.lang = "en-GB"; u.rate = .92; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+
+  // ---------- карта года: одна линия-змейка ----------
+  const NS = "http://www.w3.org/2000/svg";
+  function drawMap(animate) {
+    const svg = $("#map"), W = svg.clientWidth; if (!W) return;
+    const cols = W >= 640 ? 14 : 7, rowH = 58, rad = rowH / 2, pad = rad + 14, top = 34, step = (W - pad * 2) / (cols - 1);
+    const last = add(T0, 7), N = diff(last, START) + 1, rows = Math.ceil(N / cols);
+    const pos = i => { const r = Math.floor(i / cols), c = i % cols; return [r % 2 ? W - pad - c * step : pad + c * step, top + r * rowH]; };
+    const days = Array.from({ length: N }, (_, i) => add(START, i)), st = days.map(statusOf);
+    let segs = "", dots = "", labels = "", hits = "";
+    for (let i = 0; i < N - 1; i++) {
+      const [x1, y1] = pos(i), [x2, y2] = pos(i + 1), m = days[i].getMonth() + 1;
+      const d = y1 === y2 ? `M${x1} ${y1}L${x2} ${y2}` : `M${x1} ${y1}A${rad} ${rad} 0 0 ${x1 > W / 2 ? 1 : 0} ${x2} ${y2}`;
+      const cls = active(st[i]) && active(st[i + 1]) ? "s-on" : st[i + 1] === "future" || st[i + 1] === "today" ? "s-fut" : "s-off";
+      segs += `<path class="sg ${cls}" d="${d}" style="--i:${i}${cls === "s-on" ? `;stroke:var(--m${m})` : ""}"/>`;
+    }
+    days.forEach((d, i) => {
+      const [x, y] = pos(i), s = st[i], c = `var(--m${d.getMonth() + 1})`, isT = diff(d, T0) === 0;
+      if (d.getDate() === 1 || i === 0) labels += `<text class="lbl" x="${x}" y="${y - 15}" text-anchor="middle" fill="${c}" style="--i:${i}">${MN[d.getMonth()]}</text>`;
+      if (isT) dots += `<circle class="ping" cx="${x}" cy="${y}" r="16" fill="none" stroke="var(--here)" stroke-width="2"/><circle class="st" style="--i:${i}" cx="${x}" cy="${y}" r="9" fill="var(--surface)" stroke="var(--here)" stroke-width="4"/>`;
+      else if (s === "full") dots += `<circle class="st" style="--i:${i}" cx="${x}" cy="${y}" r="6.5" fill="${c}"/><circle class="st" style="--i:${i}" cx="${x}" cy="${y}" r="2.4" fill="var(--surface)"/>`;
+      else if (s === "part") dots += `<circle class="st" style="--i:${i}" cx="${x}" cy="${y}" r="5.5" fill="var(--surface)" stroke="${c}" stroke-width="2.8"/>`;
+      else if (s === "miss") dots += `<circle class="st" style="--i:${i}" cx="${x}" cy="${y}" r="3.4" fill="var(--ink-2)" opacity=".45"/>`;
+      else dots += `<circle class="st" style="--i:${i}" cx="${x}" cy="${y}" r="3" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+      if (s !== "future") hits += `<circle class="hit" data-k="${+d}" cx="${x}" cy="${y}" r="${Math.min(step, rowH) / 2}" tabindex="0" role="button" aria-label="${d.getDate()} ${MG[d.getMonth()]}"/>`;
+    });
+    svg.setAttribute("viewBox", `0 0 ${W} ${top + (rows - 1) * rowH + 24}`);
+    svg.style.height = top + (rows - 1) * rowH + 24 + "px";
+    svg.innerHTML = segs + labels + dots + hits;
+    svg.classList.remove("anim"); if (animate && !RM.matches) { void svg.getBoundingClientRect(); svg.classList.add("anim"); }
+  }
+  new ResizeObserver(() => { if (view === "year") drawMap(false); }).observe($("#map"));
+  function renderYearSide() {
+    const t = totals();
+    $("#y-y").textContent = T0.getFullYear();
+    $("#y-stats").innerHTML = `<div><b>${t.days}</b><span>станций пройдено</span></div><div><b>${streak()}</b><span>подряд</span></div><div><b>${t.hours}</b><span>часов в пути</span></div>`;
+    let h = "";
+    for (let m = START.getMonth(); m <= T0.getMonth(); m++) {
+      let cnt = 0, len = new Date(T0.getFullYear(), m + 1, 0).getDate();
+      for (let dd = 1; dd <= len; dd++) if (active(statusOf(new Date(T0.getFullYear(), m, dd)))) cnt++;
+      h = `<div style="--c:var(--m${m + 1})"><i></i><b>${cap(MN[m])}</b><span>${cnt} ${plural(cnt, "станция", "станции", "станций")}</span></div>` + h;
+    }
+    $("#months").innerHTML = h;
+  }
+  function openDay(d) {
+    const s = statusOf(d), dn = doneFor(d), bg = $("#sheet-bg"), sh = $("#sheet");
+    $("#sh-h").textContent = d.getDate() + " " + MG[d.getMonth()];
+    $("#sh-p").textContent = cap(WD[d.getDay()]) + " · станция " + (diff(d, START) + 1) + " · " + (s === "full" ? "весь план" : s === "part" ? "частично" : s === "miss" ? "пропуск" : "сегодня, в пути");
+    $("#sh-l").innerHTML = TASKS.map(t => `<li class="${dn[t.id] ? "on" : "off"}"><i></i>${t.t} · ${t.m} мин</li>`).join("");
+    bg.hidden = sh.hidden = false; void sh.offsetWidth; bg.classList.add("on"); sh.classList.add("on"); sh.focus();
+  }
+  function closeDay() {
+    const bg = $("#sheet-bg"), sh = $("#sheet"); bg.classList.remove("on"); sh.classList.remove("on"); sh.style.transform = "";
+    setTimeout(() => { bg.hidden = sh.hidden = true; }, RM.matches ? 0 : 440);
+  }
+  $("#map").addEventListener("click", e => { const h = e.target.closest(".hit"); if (h) openDay(new Date(+h.dataset.k)); });
+  $("#map").addEventListener("keydown", e => { const h = e.target.closest(".hit"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDay(new Date(+h.dataset.k)); } });
+  $("#jump").addEventListener("click", () => { const t = $("#map .ping"); if (t) t.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "center" }); });
+  $("#sheet-bg").addEventListener("click", closeDay);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDay(); });
+  {
+    let y0 = null; const sh = $("#sheet");
+    sh.addEventListener("pointerdown", e => { y0 = e.clientY; sh.style.transition = "none"; });
+    sh.addEventListener("pointermove", e => { if (y0 === null) return; sh.style.transform = `translate(-50%,${Math.max(0, e.clientY - y0)}px)`; });
+    sh.addEventListener("pointerup", e => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; sh.style.transition = ""; if (dy > 80) closeDay(); else sh.style.transform = ""; });
+  }
+
+  // ---------- экраны ----------
+  let view = "today";
+  function show(v) {
+    if (v === view) return;
+    const from = $("#s-" + view), to = $("#s-" + v), dir = v === "year" ? 1 : -1;
+    $("#tabs").style.setProperty("--at", v === "year" ? 1 : 0);
+    $$("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.go === v ? "page" : "false"));
+    view = v;
+    const enter = () => {
+      from.hidden = true; to.hidden = false; scrollTo(0, 0);
+      if (v === "year") { renderYearSide(); drawMap(true); } else layoutLine(false);
+      if (!RM.matches) to.animate([{ transform: `translateX(${dir * 40}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 440, easing: "cubic-bezier(.2,.8,.2,1)" });
+    };
+    if (RM.matches) return enter();
+    from.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-dir * 40}px)`, opacity: 0 }], { duration: 180, easing: "cubic-bezier(.6,0,.9,.4)", fill: "forwards" }).onfinish = e => { enter(); e.target.cancel(); };
+  }
+  $$("#tabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+  addEventListener("resize", () => { if (view === "today") layoutLine(false); });
+
+  renderGoal(); setFlaps(STREAK - 1, false); renderDay();
+  setTimeout(() => setFlaps(streak(), true), 450);
+  if (document.fonts) document.fonts.ready.then(() => layoutLine(false));
+}
+</script>
+</body>
+</html>

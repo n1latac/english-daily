@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resource.schema.json",
+  "title": "Resource: a free external link attached to an activity",
+  "type": "object",
+  "properties": {
+    "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+    "url": { "type": "string", "pattern": "^https://[^\\s]+$" },
+    "levels": { "$ref": "common.schema.json#/$defs/levels" },
+    "free": { "type": "boolean" }
+  },
+  "required": ["title", "url", "levels", "free"],
+  "additionalProperties": false
+}
