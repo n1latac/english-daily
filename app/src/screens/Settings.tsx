@@ -9,6 +9,7 @@ import {
   TOOLS, TOPIC_TAGS, tagName, toolName, WeekendPicker, weeklyHours,
 } from "../setup/fields";
 import { PlacementRun, PlacementSummary } from "../setup/Placement";
+import DataTransfer from "../components/DataTransfer";
 import { nextLevel } from "../options";
 import { LEVELS } from "../types";
 
@@ -96,11 +97,7 @@ export default function Settings() {
           </Field>
         </section>
 
-        <section className="card data" style={sec(5)}>
-          <Field label={t.t("set.data")} hint={t.t("set.dataNote")}>
-            {/* P1-6: <DataTransfer /> from ../components/DataTransfer (export, import, move to another device) goes here. */}
-          </Field>
-        </section>
+        <DataTransfer style={sec(5)} />
 
         <section className="card danger" style={sec(6)}>
           <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />

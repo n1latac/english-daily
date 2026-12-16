@@ -53,6 +53,7 @@ export default function PlanView() {
           <p className="note">{t.t("profileNote")}</p>
           <a className="pill" href="#settings">{t.t("openSettings")}</a>
         </section>
+
       </div>
     </>
   );

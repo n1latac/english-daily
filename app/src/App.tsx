@@ -8,6 +8,7 @@ import StatsView from "./screens/StatsView";
 import PlanView from "./screens/PlanView";
 import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
+import { ImportLink } from "./components/DataTransfer";
 
 // Settings and the placement test are rarely opened: their own chunk.
 const Settings = lazy(() => import("./screens/Settings"));
@@ -84,6 +85,7 @@ export default function App() {
           {view === "settings" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><Settings /></Suspense>}
         </main>
         <Toast toast={state.toast} />
+        <ImportLink />
       </div>
     </AppContext.Provider>
   );
