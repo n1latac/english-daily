@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AppContext } from "./state/context";
 import { useAppState } from "./state/useAppState";
-import { useHashView, VIEWS } from "./state/useHashView";
+import { SCREENS, useHashView, VIEWS } from "./state/useHashView";
 import Today from "./screens/Today";
 import CalendarView from "./screens/CalendarView";
 import StatsView from "./screens/StatsView";
 import PlanView from "./screens/PlanView";
+import Settings from "./screens/Settings";
+import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
 
 const THEME_KEY = "ed-theme";
@@ -33,15 +35,28 @@ function ThemeButton({ label }: { label: string }) {
   );
 }
 
+function Toast({ toast }: { toast: { id: number; text: string } | null }) {
+  const [shown, setShown] = useState(toast);
+  useEffect(() => {
+    if (!toast) return;
+    setShown(toast);
+    const h = setTimeout(() => setShown(null), 2600);
+    return () => clearTimeout(h);
+  }, [toast]);
+  return <div className="toast-slot" role="status" aria-live="polite">{shown && <div key={shown.id} className="toast">{shown.text}</div>}</div>;
+}
+
 export default function App() {
-  const state = useAppState();
+  const boot = useAppState();
   const view = useHashView();
-  const idx = VIEWS.indexOf(view);
+  const idx = SCREENS.indexOf(view);
   const prevIdx = useRef(idx);
   const dir = idx === prevIdx.current ? 0 : idx > prevIdx.current ? 1 : -1;
   useEffect(() => { prevIdx.current = idx; }, [idx]);
 
-  if (!state) return <div className="loading" aria-busy="true"><i /></div>;
+  if (boot.phase === "loading") return <div className="loading" aria-busy="true"><i /></div>;
+  if (boot.phase === "onboarding") return <Onboarding content={boot.content} todayKey={boot.todayKey} onFinish={boot.finish} />;
+  const state = boot.state;
   const { t } = state;
   return (
     <AppContext.Provider value={state}>
@@ -51,19 +66,22 @@ export default function App() {
             <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
             English Daily
           </a>
-          <nav className="tabs" aria-label={t.t("view")} style={{ "--at": idx, "--n": VIEWS.length } as CSSProperties}>
+          <nav className={`tabs${view === "settings" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.min(idx, VIEWS.length - 1), "--n": VIEWS.length } as CSSProperties}>
             {VIEWS.map((v) => (
               <a key={v} href={`#${v}`} aria-current={view === v ? "page" : undefined}><Icon name={v === "calendar" ? "calendar" : v} />{t.t(`tab.${v}`)}</a>
             ))}
           </nav>
           <ThemeButton label={t.t("theme")} />
+          <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
         </header>
         <main key={view} className="screen" style={{ "--dir": dir } as CSSProperties}>
           {view === "today" && <Today />}
           {view === "calendar" && <CalendarView />}
           {view === "stats" && <StatsView />}
           {view === "plan" && <PlanView />}
+          {view === "settings" && <Settings />}
         </main>
+        <Toast toast={state.toast} />
       </div>
     </AppContext.Provider>
   );

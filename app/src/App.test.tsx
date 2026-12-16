@@ -17,8 +17,9 @@ describe("App", () => {
   });
   afterEach(cleanup);
 
-  it("creates a default profile, marks today's tasks and updates stats and calendar", async () => {
+  it("after Skip in the onboarding, marks today's tasks and updates stats and calendar", async () => {
     render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Пропустить" }));
     const boxes = await screen.findAllByRole("checkbox");
     expect(boxes.length).toBeGreaterThan(1);
     const profile = JSON.parse(localStorage.getItem(KEYS.profile)!);
@@ -34,7 +35,7 @@ describe("App", () => {
     expect(saved[today].minutes).toBeGreaterThan(0);
 
     for (const b of screen.getAllByRole("checkbox")) if (!(b as HTMLInputElement).checked) fireEvent.click(b);
-    expect(screen.getByRole("status").textContent).toMatch(/День засчитан/);
+    expect(document.querySelector(".done-note")!.textContent).toMatch(/День засчитан/);
     expect(document.querySelector(".week .wd.is-today")!.classList.contains("full")).toBe(true);
 
     await act(async () => { location.hash = "#calendar"; window.dispatchEvent(new HashChangeEvent("hashchange")); });

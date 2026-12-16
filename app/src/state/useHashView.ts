@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 
+/** Bottom tabs. */
 export const VIEWS = ["today", "calendar", "stats", "plan"] as const;
-export type View = (typeof VIEWS)[number];
+/** Screens reachable by hash: the tabs plus Settings (header button). */
+export const SCREENS = [...VIEWS, "settings"] as const;
+export type View = (typeof SCREENS)[number];
 
 const read = (): View => {
   const v = location.hash.slice(1) as View;
-  return VIEWS.includes(v) ? v : "today";
+  return SCREENS.includes(v) ? v : "today";
 };
 
 export function useHashView(): View {

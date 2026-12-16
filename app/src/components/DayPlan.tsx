@@ -1,13 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import type { Activity } from "../types";
 import type { DateKey } from "../types";
 import { useApp } from "../state/context";
 import { useDayView, type DayTask } from "../state/views";
 import Icon from "./Icon";
 import { EASE, play, vibrate } from "./motion";
 
-function Task({ it, k, editable, canTime, onToggle, onExpand }: {
+function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onPick, onRemove, children, index }: {
   it: DayTask; k: DateKey; editable: boolean; canTime: boolean;
   onToggle(on: boolean): void; onExpand(li: HTMLLIElement): void;
+  edit: boolean; picking: boolean; onPick(): void; onRemove(): void; children?: ReactNode; index: number;
 }) {
   const { t } = useApp();
   const [open, setOpen] = useState(false);
@@ -30,18 +32,30 @@ function Task({ it, k, editable, canTime, onToggle, onExpand }: {
   const extra = it.note || it.resources.length > 0 || canTime;
 
   return (
-    <li ref={li} className={`task${it.done ? " on" : ""}`}>
+    <li ref={li} className={`task${it.done ? " on" : ""}${edit ? " is-edit" : ""}`} style={{ "--i": index } as CSSProperties}>
       <label className={`chk${live ? " is-live" : ""}`} onAnimationEnd={() => setLive(0)}>
         <input type="checkbox" id={id} checked={it.done} disabled={!editable} aria-label={t.t("mark", { x: it.title })}
           onChange={(e) => { onToggle(e.target.checked); if (e.target.checked) { setLive(1); if (e.nativeEvent.isTrusted) vibrate(); } }} />
         <span className="dot" />
       </label>
-      <button type="button" className="task-body" aria-expanded={open} onClick={toggleOpen}>
-        <span className="nm">{it.title}{it.desc && <small>{it.desc}</small>}</span>
-        <span className="mins">{t.t("min", { n: it.minutes })}</span>
-        {extra ? <Icon name="down" className="chev" /> : <span />}
-      </button>
-      {open && (
+      {edit ? (
+        <div className="task-body is-edit">
+          <span className="nm">{it.title}<small>{it.custom ? t.t("de.addOwn") : it.activity ? t.any(`ak.${it.activity.kind}`) : ""}</small></span>
+          <span className="mins">{t.t("min", { n: it.minutes })}</span>
+          <span className="task-tools">
+            {!it.custom && <button type="button" className="icon-btn sm" aria-pressed={picking} aria-label={t.t("de.replace", { x: it.title })} onClick={onPick}><Icon name="swap" /></button>}
+            <button type="button" className="icon-btn sm" aria-label={t.t("de.remove", { x: it.title })} onClick={onRemove}><Icon name="close" /></button>
+          </span>
+        </div>
+      ) : (
+        <button type="button" className="task-body" aria-expanded={open} onClick={toggleOpen}>
+          <span className="nm">{it.title}{it.desc && <small>{it.desc}</small>}</span>
+          <span className="mins">{t.t("min", { n: it.minutes })}</span>
+          {extra ? <Icon name="down" className="chev" /> : <span />}
+        </button>
+      )}
+      {edit && children}
+      {open && !edit && (
         <div className="task-more">
           {it.note && <p style={{ "--k": 0 } as CSSProperties}>{it.note}</p>}
           {(it.resources.length > 0 || canTime) && (
@@ -57,6 +71,52 @@ function Task({ it, k, editable, canTime, onToggle, onExpand }: {
         </div>
       )}
     </li>
+  );
+}
+
+/** Library list for replacing or adding: same kind first, then the rest on demand. */
+function Picker({ items, kind, title, onPick }: { items: Activity[]; kind?: string; title: string; onPick(id: string): void }) {
+  const { t } = useApp();
+  const [all, setAll] = useState(false);
+  const sorted = kind ? [...items.filter((a) => a.kind === kind), ...items.filter((a) => a.kind !== kind)] : items;
+  const shown = all ? sorted : sorted.slice(0, 5);
+  return (
+    <div className="picker" role="group" aria-label={title}>
+      <span className="card-label">{title}</span>
+      <ul>
+        {shown.map((a, i) => (
+          <li key={a.id} style={{ "--k": i } as CSSProperties}>
+            <button type="button" onClick={() => onPick(a.id)}>
+              <span><b>{t.l(a.title)}</b><small>{t.any(`ak.${a.kind}`)}</small></span>
+              <span className="mins">{t.t("min", { n: a.minutes.default })}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!all && sorted.length > shown.length && <button type="button" className="link" onClick={() => setAll(true)}>{t.t("de.showAll", { n: sorted.length })}</button>}
+    </div>
+  );
+}
+
+function OwnTask({ onAdd }: { onAdd(title: string, minutes: number, url?: string): void }) {
+  const { t } = useApp();
+  const [title, setTitle] = useState("");
+  const [min, setMin] = useState("15");
+  const [url, setUrl] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const m = Number(min);
+    if (!title.trim() || !(m > 0)) return;
+    onAdd(title, m, url);
+    setTitle(""); setUrl("");
+  };
+  return (
+    <form className="own-form" onSubmit={submit}>
+      <label className="inp wide"><span>{t.t("de.ownTitle")}</span><input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} placeholder="Podcast: 6 Minute English" /></label>
+      <label className="inp"><span>{t.t("de.ownMin")}</span><input type="number" inputMode="numeric" min={1} max={240} value={min} onChange={(e) => setMin(e.target.value)} required /></label>
+      <label className="inp wide"><span>{t.t("de.ownUrl")}</span><input type="text" inputMode="url" autoComplete="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" pattern="(https?://)?[^\s]+\.[^\s]+" /></label>
+      <button type="submit" className="pill is-primary">{t.t("de.add")}</button>
+    </form>
   );
 }
 
@@ -82,29 +142,74 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
     flip.current = null;
   });
 
+  const [edit, setEdit] = useState(false);
+  const [picking, setPicking] = useState<string | null>(null);
+  const [adding, setAdding] = useState<"lib" | "own" | null>(null);
+  useEffect(() => { setEdit(false); setPicking(null); setAdding(null); }, [k]);
+
   const future = !d.editable;
+  const editBtn = d.canEdit && (
+    <button type="button" className={`pill sm${edit ? " is-primary" : ""}`} aria-pressed={edit}
+      onClick={() => { setEdit((e) => !e); setPicking(null); setAdding(null); }}>
+      <Icon name={edit ? "check" : "edit"} />{t.t(edit ? "de.done" : "de.edit")}
+    </button>
+  );
   return (
     <div className="plan">
-      {heading && (
+      {heading ? (
         <div className="plan-h">
-          <h2>{t.t("planDay")}</h2>
+          <h2>{t.t("planDay")}{d.edited && !d.excused && <em className="tag">{t.t("de.edited")}</em>}</h2>
           {d.totalMinutes > 0 && <span><b>{future ? d.totalMinutes : d.doneMinutes}</b> {future ? t.t("min", { n: "" }).trim() : t.t("minOf", { n: d.totalMinutes })}</span>}
+          {editBtn}
         </div>
-      )}
+      ) : d.canEdit && <div className="plan-h end">{d.edited && !d.excused && <em className="tag">{t.t("de.edited")}</em>}{editBtn}</div>}
       {d.tasks.length > 0 && (
         <div className="plan-bar" aria-hidden="true">
           {d.tasks.map((it) => <span key={it.activityId} className={it.done ? "on" : ""} style={{ flexGrow: it.minutes } as CSSProperties} />)}
         </div>
       )}
-      {d.tasks.length === 0 && <p className="empty-state">{t.t("restText")}</p>}
+      {d.excused ? (
+        <div className="empty-state off">
+          <p>{t.any(`de.${d.excused}Text`)}</p>
+          <button type="button" className="pill" onClick={() => d.excuse(null)}>{t.t("de.bringBack")}</button>
+        </div>
+      ) : d.tasks.length === 0 && <p className="empty-state">{t.t("restText")}</p>}
       {future && d.tasks.length > 0 && <p className="sub">{t.t("futureDay")}</p>}
       {d.tasks.length > 0 && (
         <ol className="tasks" ref={list}>
-          {d.tasks.map((it) => (
-            <Task key={it.activityId} it={it} k={k} editable={d.editable} canTime={d.isToday}
-              onToggle={(on) => d.toggle(it.activityId, on)} onExpand={onExpand} />
+          {d.tasks.map((it, i) => (
+            <Task key={it.activityId} it={it} k={k} editable={d.editable} canTime={d.isToday} index={i}
+              onToggle={(on) => d.toggle(it.activityId, on)} onExpand={onExpand}
+              edit={edit} picking={picking === it.activityId}
+              onPick={() => { setAdding(null); setPicking((p) => (p === it.activityId ? null : it.activityId)); }}
+              onRemove={() => { setPicking(null); d.remove(it.activityId); }}>
+              {picking === it.activityId && (
+                <Picker items={d.library} kind={it.activity?.kind} title={t.t("de.pick")}
+                  onPick={(id) => { d.replace(it.activityId, id); setPicking(null); }} />
+              )}
+            </Task>
           ))}
         </ol>
+      )}
+      {edit && (
+        <div className="edit-bar">
+          <div className="row">
+            <button type="button" className="pill" aria-pressed={adding === "lib"} onClick={() => { setPicking(null); setAdding((a) => (a === "lib" ? null : "lib")); }}><Icon name="plus" />{t.t("de.addLib")}</button>
+            <button type="button" className="pill" aria-pressed={adding === "own"} onClick={() => { setPicking(null); setAdding((a) => (a === "own" ? null : "own")); }}><Icon name="plus" />{t.t("de.addOwn")}</button>
+          </div>
+          {adding === "lib" && <Picker items={d.library} title={t.t("de.pickAdd")} onPick={(id) => { d.add(id); setAdding(null); }} />}
+          {adding === "own" && <OwnTask onAdd={(a, b, c) => { d.addCustom(a, b, c); setAdding(null); }} />}
+          {!d.excused && d.kind !== "rest" && (
+            <div className="off-row">
+              <span>{t.t("de.offHint")}</span>
+              <div className="row">
+                <button type="button" className="pill" onClick={() => { d.excuse("sick"); setEdit(false); }}>{t.t("de.sick")}</button>
+                <button type="button" className="pill" onClick={() => { d.excuse("vacation"); setEdit(false); }}>{t.t("de.vacation")}</button>
+              </div>
+            </div>
+          )}
+          {d.edited && !d.excused && <button type="button" className="link" onClick={() => { d.resetEdits(); setEdit(false); }}>{t.t("de.resetDay")}</button>}
+        </div>
       )}
       {d.isToday && d.status === "full" && d.tasks.length > 0 && (
         <p className="done-note" role="status">{t.t("dayDone", { n: stats.streak, days: t.days(stats.streak) })}</p>
