@@ -129,6 +129,7 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
     version: PROFILE_VERSION, id, uiLang: d.uiLang, level: d.level, targetLevel: d.targetLevel,
     goals: d.goals, interests: d.interests, minutesPerDay: d.minutesPerDay, schedule: d.schedule,
     weekendStyle: d.weekendStyle, startDate: d.startDate, tools: d.tools,
+    ...(d.levelMode === "test" && d.levelSet ? { placedAt: todayKey } : {}),
   });
   const skip = () => onFinish({ ...defaultProfile(todayKey, d.uiLang), id });
   const finish = () => { location.hash = "#today"; onFinish(profile()); };

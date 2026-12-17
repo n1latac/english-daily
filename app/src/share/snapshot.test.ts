@@ -117,7 +117,7 @@ describe("notes never leave", () => {
   }
   const state = {
     todayKey: "2026-12-16", profile, history,
-    stats: { planDay: 16, streak: 16, bestStreak: 16, activeDays: 16, fullDays: 16, totalMinutes: 480, phrases: 32, weeks: [] },
+    stats: { planDay: 16, streak: 16, bestStreak: 16, activeDays: 16, fullDays: 16, totalMinutes: 480, phrases: 32, weeks: [], freezes: 2, frozen: [], comebacks: 0 },
     status: () => "full" as const,
   };
 

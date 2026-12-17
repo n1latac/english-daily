@@ -1,0 +1,141 @@
+/* Мотивация (P2-5): цель недели, мягкое возвращение, станции-достижения, недельный отчёт.
+   Только transform/opacity в анимациях (design/MOTION.md); цвет — короткие transition на точках. */
+
+/* ---------- Станция: кольцо с точкой ---------- */
+.station { --s: 22px; position: relative; flex: none; width: var(--s); height: var(--s); border-radius: 50%; display: grid; place-items: center;
+  background: var(--c-surface); box-shadow: inset 0 0 0 3px var(--c-line); transition: box-shadow var(--t-mid); }
+.station i { width: 40%; height: 40%; border-radius: 50%; background: var(--c-accent); transform: scale(0); transition: transform 420ms var(--ease-pop); }
+.station::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 3px solid var(--c-accent); opacity: 0; pointer-events: none; }
+.station.on { box-shadow: inset 0 0 0 3px var(--c-accent); }
+.station.on i { transform: scale(1); }
+.station.lg { --s: 64px; box-shadow: inset 0 0 0 5px var(--c-accent); }
+/* зажечь станцию: кольцо появляется → точка загорается → ореол уходит наружу */
+.station.lit { animation: pop 380ms var(--ease-pop) both; }
+.station.lit i { animation: st-light 520ms var(--ease-pop) 260ms both; }
+.station.lit::after { animation: ring 720ms var(--ease-out) 480ms both; }
+@keyframes st-light { 0% { transform: scale(0); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* ---------- Цель недели ---------- */
+.goal { display: grid; gap: 10px; }
+.goal-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.goal-num { display: inline-flex; align-items: baseline; gap: 4px; font-size: var(--fs-small); color: var(--c-ink-2); min-height: 32px; border-radius: var(--r-s); transition: transform var(--t-tap) var(--ease-out); }
+.goal-num b { font: 600 22px/1 var(--f-serif); color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.goal-num svg { width: 14px; height: 14px; align-self: center; margin-left: 2px; }
+.goal-num:active { transform: scale(.96); }
+.goal-line { position: relative; height: 22px; margin-right: 11px; }
+.goal-line .track, .goal-line .fill { position: absolute; left: 0; right: 0; top: 7px; height: 8px; border-radius: 8px; }
+.goal-line .track { background: var(--c-track); }
+.goal-line .fill { background: var(--c-accent); transform: scaleX(var(--p)); transform-origin: left; transition: transform var(--t-line) var(--ease-line); animation: bar-in var(--t-line) var(--ease-line) both; }
+/* «ты здесь»: обёртка во всю ширину едет на (p − 1) × 100 %, точка стоит на её правом краю */
+.goal-line .here { position: absolute; inset: 0; transform: translateX(calc((var(--p) - 1) * 100%)); transition: transform var(--t-line) var(--ease-line); animation: here-in var(--t-line) var(--ease-line) both; pointer-events: none; }
+.goal-line .here i { position: absolute; right: -8px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--c-surface); box-shadow: inset 0 0 0 4px var(--c-accent); }
+@keyframes here-in { from { transform: translateX(-100%); } }
+.goal-line .station { position: absolute; right: -11px; top: 0; }
+.goal.is-reached .here { opacity: 0; transition: opacity var(--t-fast); }
+.goal-note { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+.goal.is-reached .goal-note { color: var(--c-accent); font-weight: 600; }
+.goal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.freeze { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-size: var(--fs-caption); font-weight: 600; color: var(--c-ink-2); border-radius: var(--r-s); transition: transform var(--t-tap) var(--ease-out); }
+.freeze:active { transform: scale(.96); }
+.flakes { display: inline-flex; gap: 2px; }
+.flakes svg { width: 16px; height: 16px; color: var(--c-line); transition: color var(--t-mid), transform var(--t-mid) var(--ease-pop); }
+.flakes svg.on { color: var(--c-m2); transform: rotate(30deg); }
+.link-btn { min-height: 36px; font-size: var(--fs-small); font-weight: 600; color: var(--c-accent); border-radius: var(--r-s); transition: transform var(--t-tap) var(--ease-out); }
+.link-btn:active { transform: scale(.96); }
+.goal-hint { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); animation: rise var(--t-mid) var(--ease-out) both; }
+@media (max-width: 899px) { .today .goal { order: 5; } }
+
+.goal-edit { display: grid; gap: 20px; padding-top: 6px; }
+.stepper { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.stepper .icon-btn { width: 52px; height: 52px; box-shadow: inset 0 0 0 1.5px var(--c-line); background: var(--c-surface); font-size: 24px; color: var(--c-ink); }
+.stepper .icon-btn svg { width: 18px; height: 18px; }
+.stepper .icon-btn:disabled { opacity: .35; }
+.stepper output { display: grid; justify-items: center; min-width: 110px; }
+.stepper output b { font: 600 48px/1 var(--f-serif); font-variant-numeric: tabular-nums; animation: rise 260ms var(--ease-out); }
+.stepper output small { color: var(--c-ink-2); font-size: var(--fs-small); }
+.goal-edit .acts { justify-content: center; }
+
+/* ---------- Мягкое возвращение ---------- */
+.soft-note { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; margin-bottom: 14px; padding: 14px 16px; border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--c-m3) 13%, var(--c-surface)); animation: rise 520ms var(--ease-out) both; }
+.soft-note b { font: 600 19px/1.2 var(--f-serif); }
+.soft-note p { margin: 4px 0 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+/* три точки маршрута: пауза → снова в пути */
+.soft-mark { display: grid; grid-template-columns: repeat(3, 8px); gap: 4px; padding-top: 7px; }
+.soft-mark i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-m3); opacity: .35; animation: soft-dot 520ms var(--ease-pop) both; }
+.soft-mark i:nth-child(2) { animation-delay: 120ms; opacity: .6; }
+.soft-mark i:nth-child(3) { animation-delay: 240ms; opacity: 1; }
+@keyframes soft-dot { from { transform: scale(0); } }
+
+/* ---------- Станции (Статистика) ---------- */
+.awards { margin-top: 16px; }
+.aw-list { position: relative; list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 2px; }
+.aw-list li { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; align-items: start; padding: 10px 0;
+  animation: rise 420ms var(--ease-out) both; animation-delay: calc(min(var(--i), 16) * var(--stagger)); }
+/* линия маршрута между станциями */
+.aw-list li::before { content: ""; position: absolute; left: 10px; top: 32px; bottom: -12px; width: 2px; background: var(--c-track); }
+.aw-list li.on::before { background: var(--c-accent); opacity: .45; }
+.aw-list li:last-child::before { display: none; }
+.aw-list .station { margin-top: 1px; }
+.aw-txt { display: grid; gap: 2px; }
+.aw-txt b { font: 500 17px/1.25 var(--f-serif); }
+.aw-list li:not(.on) .aw-txt b { color: var(--c-ink-2); }
+.aw-txt small { font-size: var(--fs-caption); color: var(--c-ink-2); }
+.aw-txt em { font-style: normal; font-size: var(--fs-caption); font-weight: 600; color: var(--c-accent); }
+.aw-list li:not(.on) em { color: var(--c-ink-2); }
+.aw-prog { display: grid; grid-template-columns: minmax(0, 140px) auto; gap: 10px; align-items: center; margin-top: 4px; }
+.aw-prog .bar { height: 5px; }
+.aw-prog .bar > span { display: block; height: 100%; background: var(--c-ink-2); opacity: .55; transform: scaleX(var(--p)); transform-origin: left; animation: bar-in var(--t-line) var(--ease-line) both; }
+@media (min-width: 900px) { .aw-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } .aw-list li::before { display: none; } }
+
+/* ---------- Новая станция (шторка) ---------- */
+.award-new { display: grid; justify-items: center; text-align: center; gap: 6px; padding-top: 8px; }
+.award-hero { position: relative; width: 100%; height: 96px; display: grid; place-items: center; }
+.award-hero .route { position: absolute; top: 50%; height: 6px; margin-top: -3px; width: calc(50% - 40px); border-radius: 6px; background: var(--c-accent); opacity: .3; }
+.award-hero .route.l { left: 0; transform-origin: right; animation: route-in 520ms var(--ease-line) 120ms both; }
+.award-hero .route.r { right: 0; transform-origin: left; background: var(--c-track); opacity: 1; animation: route-in 520ms var(--ease-line) 760ms both; }
+@keyframes route-in { from { transform: scaleX(0); } }
+.award-hero .station.lit { animation-delay: 420ms; }
+.award-hero .station.lit i { animation-delay: 680ms; }
+.award-hero .station.lit::after { animation-delay: 900ms; }
+.award-new h4 { margin: 8px 0 0; font: 600 26px/1.15 var(--f-serif); letter-spacing: -.015em; animation: rise 420ms var(--ease-out) 820ms both; }
+.award-new > p { margin: 0 0 8px; color: var(--c-ink-2); font-size: var(--fs-small); animation: rise 420ms var(--ease-out) 900ms both; }
+.award-new > .pill { margin-top: 8px; min-width: 160px; justify-content: center; animation: rise 420ms var(--ease-out) 980ms both; }
+.award-more { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; width: 100%; text-align: left; }
+.award-more li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--r-m); background: var(--c-surface);
+  animation: rise 420ms var(--ease-out) both; animation-delay: calc(1000ms + var(--i) * 90ms); }
+.award-more li .station.lit { animation-delay: calc(1060ms + var(--i) * 90ms); }
+.award-more li .station.lit i { animation-delay: calc(1200ms + var(--i) * 90ms); }
+.award-more li .station.lit::after { animation: none; }
+.award-more b { display: block; font: 500 16px/1.2 var(--f-serif); }
+.award-more small { color: var(--c-ink-2); font-size: var(--fs-caption); }
+
+/* ---------- Недельный отчёт ---------- */
+.report { display: grid; gap: 18px; }
+.rep-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rep-nums div { display: grid; padding: 12px; border-radius: var(--r-m); background: var(--c-surface); animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms + 160ms); }
+.rep-nums b { font: 600 30px/1.05 var(--f-serif); font-variant-numeric: tabular-nums; }
+.rep-nums b small { font-size: 18px; color: var(--c-ink-2); }
+.rep-nums span { font-size: var(--fs-caption); color: var(--c-ink-2); }
+.rep-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; height: 96px; align-items: end; }
+.rep-days div { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 6px; height: 100%; }
+.rep-days span { align-self: end; width: 100%; max-width: 26px; height: 100%; border-radius: 6px; background: var(--c-track);
+  transform: scaleY(.06); transform-origin: bottom; }
+.rep-days span.on { background: var(--c-accent); transform: scaleY(var(--h)); animation: grow-y 560ms var(--ease-line) both; animation-delay: calc(var(--i) * 45ms + 320ms); }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.rep-days small { font-size: var(--fs-overline); font-weight: 600; letter-spacing: var(--tracking-overline); text-transform: uppercase; color: var(--c-ink-2); }
+.rep-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rep-lines li { position: relative; padding-left: 20px; font-size: var(--fs-small); animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms + 520ms); }
+.rep-lines li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c-accent); }
+.rep-lines li.hit { color: var(--c-accent); font-weight: 600; }
+.rep-lines li.hit::before { background: var(--c-accent); }
+.rep-tip { padding: 14px 16px; border-radius: var(--r-l); background: color-mix(in srgb, var(--c-m5) 16%, var(--c-surface)); animation: rise 420ms var(--ease-out) 760ms both; }
+.rep-tip p { margin: 4px 0 0; font: 500 18px/1.35 var(--f-serif); }
+.rep-go { justify-self: center; min-width: 160px; justify-content: center; animation: rise 420ms var(--ease-out) 840ms both; }
+
+/* ---------- Заморозка в неделе и календаре ---------- */
+.wd.frozen i { background: transparent; color: var(--c-ink-2); box-shadow: none; outline: 2px dashed var(--c-accent); outline-offset: -2px; }
+.cell.frozen { color: var(--c-ink-2); }
+.cell.frozen i { box-shadow: none; outline: 2px dashed var(--c-mc); outline-offset: -2px; }
+.mm-g i.frozen { outline: 1.5px dashed var(--c-mc); outline-offset: -1.5px; }
+.award-all { display: inline-flex; align-items: center; text-decoration: none; animation: rise 420ms var(--ease-out) 1300ms both; }

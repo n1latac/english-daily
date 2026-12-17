@@ -28,7 +28,7 @@ export default function Settings() {
       <div className="settings is-test">
         {res
           ? <PlacementSummary t={t} r={res}
-              onAccept={(level, targetLevel) => { save({ level, targetLevel }, t.t("set.levelSaved", { level })); setRes(null); setTesting(0); }}
+              onAccept={(level, targetLevel) => { save({ level, targetLevel, placedAt: todayKey }, t.t("set.levelSaved", { level })); setRes(null); setTesting(0); }}
               onRetake={() => { setRes(null); setTesting((n) => n + 1); }} />
           : <PlacementRun key={testing} t={t} lang={profile.uiLang} seed={`${profile.id}:${todayKey}:${testing}`} onDone={onResult} onQuit={() => setTesting(0)} />}
       </div>

@@ -53,6 +53,7 @@ export default function CalendarView() {
             <div><svg viewBox="0 0 44 16" aria-hidden="true"><circle cx="22" cy="8" r="6" fill="var(--c-surface)" stroke="var(--c-accent)" strokeWidth="2.5" /></svg>{t.t("lg.part")}</div>
             <div><svg viewBox="0 0 44 16" aria-hidden="true"><circle cx="22" cy="8" r="5" fill="var(--c-track)" /></svg>{t.t("lg.miss")}</div>
             <div><svg viewBox="0 0 44 16" aria-hidden="true"><circle cx="22" cy="8" r="6.5" fill="none" stroke="var(--c-line)" strokeWidth="2" strokeDasharray="3 2.4" /></svg>{t.t("lg.off")}</div>
+            <div><svg viewBox="0 0 44 16" aria-hidden="true"><circle cx="22" cy="8" r="6.5" fill="none" stroke="var(--c-accent)" strokeWidth="2" strokeDasharray="3 2.4" /><circle cx="22" cy="8" r="2" fill="var(--c-accent)" /></svg>{t.t("lg.frozen")}</div>
           </div>
           <div className="card months">
             {[...y.months].reverse().map((mm) => (

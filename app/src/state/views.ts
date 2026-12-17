@@ -123,11 +123,11 @@ function hostOf(url: string) {
 }
 
 /** Visual status of a day in the week strip, month and year: what the circle/dot shows. */
-export type DayCls = "full" | "part" | "miss" | "rest" | "off" | "none" | "future" | "before";
+export type DayCls = "full" | "part" | "miss" | "frozen" | "rest" | "off" | "none" | "future" | "before";
 export const isActive = (c: string) => c === "full" || c === "part";
 
 function useDayCls() {
-  const { todayKey, status, profile, plan } = useApp();
+  const { todayKey, status, profile, plan, stats } = useApp();
   return (k: DateKey): DayCls => {
     const st = status(k);
     if (st === "full" || st === "part") return k > todayKey ? "future" : st;
@@ -135,13 +135,15 @@ function useDayCls() {
     if (k > todayKey) return "future";
     if (k < profile.startDate) return "before";
     if (st === "rest") return "rest";
-    return k === todayKey ? "none" : "miss";
+    if (k === todayKey) return "none";
+    // a missed day a freeze covered: the streak went on through it (P2-5)
+    return stats.frozen.includes(k) ? "frozen" : "miss";
   };
 }
 
 /** ", whole plan" / ", part of the plan" / ", day off" after a day's name, for screen readers. */
 function statusWords(t: ReturnType<typeof useApp>["t"], c: DayCls | "empty"): string {
-  return c === "full" ? `, ${t.t("lg.full")}` : c === "part" ? `, ${t.t("lg.part")}` : c === "off" ? `, ${t.t("lg.off")}` : "";
+  return c === "full" ? `, ${t.t("lg.full")}` : c === "part" ? `, ${t.t("lg.part")}` : c === "off" ? `, ${t.t("lg.off")}` : c === "frozen" ? `, ${t.t("mo.frozenDay")}` : "";
 }
 
 export interface StripDay { k: DateKey; dow: string; day: number; cls: DayCls; isToday: boolean; disabled: boolean; label: string }

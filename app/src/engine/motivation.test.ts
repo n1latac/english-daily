@@ -171,7 +171,7 @@ describe("weekly report", () => {
     h[day(8)] = { ...h[day(8)], phrases: "break the ice\ncatch up" };
     const r = weekReport(h, p, content, day(7));
     expect(r.minutes).toBe(300);
-    expect(r.prevMinutes).toBe(180);
+    expect(r.prevMinutes).toBe(150); // Wed was a soft return (30)
     expect(r.activeDays).toBe(5);
     expect(r.plannedDays).toBe(5);
     expect(r.phrases).toBe(2);

@@ -3,6 +3,7 @@ import { useApp } from "../state/context";
 import { useStatsView } from "../state/views";
 import Bar from "../components/Bar";
 import ShareButton from "../share/ShareButton";
+import Awards from "../motivation/Awards";
 
 export default function StatsView() {
   const { t } = useApp();
@@ -47,6 +48,7 @@ export default function StatsView() {
           )}
         </section>
       </div>
+      <Awards />
     </>
   );
 }

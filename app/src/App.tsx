@@ -8,6 +8,7 @@ import StatsView from "./screens/StatsView";
 import PlanView from "./screens/PlanView";
 import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
+import Motivation from "./motivation/Motivation";
 import { ImportLink } from "./components/DataTransfer";
 import { useFirstShow } from "./components/motion";
 import { useSnapshotRoute, pageMod } from "./share/route";
@@ -110,6 +111,7 @@ export default function App() {
           {view === "plan" && <PlanView />}
           {view === "settings" && (settingsMod ? <settingsMod.default /> : <div className="loading" aria-busy="true"><i /></div>)}
         </main>
+        <Motivation />
         <Toast toast={state.toast} />
         <ImportLink />
       </div>
