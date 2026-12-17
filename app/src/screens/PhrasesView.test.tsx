@@ -11,7 +11,7 @@ const go = (hash: string) => act(async () => { location.hash = hash; window.disp
 describe("Phrases screen", () => {
   const today = keyOf(new Date());
   beforeEach(() => {
-    localStorage.clear(); location.hash = "";
+    localStorage.clear(); location.hash = "#start";
     Object.defineProperty(navigator, "language", { value: "ru-RU", configurable: true });
     const p = defaultProfile(today, "ru");
     // today's plan has «Повторить фразы», so finishing the review ticks it

@@ -13,7 +13,7 @@ test.describe("first visit, before the service worker", () => {
   test("Pages 404 page sends a deep link back to the app with its hash", async ({ page }) => {
   // GitHub Pages answers an unknown path such as /english-daily/calendar with 404.html
   // (later visits never see it: the service worker answers navigations itself)
-  await page.goto("./");
+  await page.goto("./#start");
   await page.getByTestId("ob-skip").click();
   await page.goto("./404.html#calendar");
   await expect(page).toHaveURL(new URL("./#calendar", test.info().project.use.baseURL).href);
@@ -25,7 +25,7 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("the interface works without animations", async ({ page }) => {
-    await page.goto("./");
+    await page.goto("./#start");
     await page.getByTestId("ob-next").click();
     await page.getByTestId("goal-fun").click();
     await page.getByTestId("ob-next").click();

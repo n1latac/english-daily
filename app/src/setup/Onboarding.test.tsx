@@ -11,7 +11,7 @@ const saved = () => JSON.parse(localStorage.getItem(KEYS.profile)!);
 
 describe("onboarding", () => {
   beforeEach(() => {
-    localStorage.clear(); location.hash = "";
+    localStorage.clear(); location.hash = "#start";
     Object.defineProperty(navigator, "language", { value: "ru-RU", configurable: true });
   });
   afterEach(cleanup);

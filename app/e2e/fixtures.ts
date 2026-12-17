@@ -67,7 +67,7 @@ export async function taskIds(plan: Locator): Promise<string[]> {
 
 /** First run with «Пропустить»: the recommended profile (30 min, every day, light weekends). */
 export async function skipOnboarding(page: Page, day = TODAY) {
-  await page.goto("./");
+  await page.goto("./#start");
   await page.getByTestId("ob-skip").click();
   await expect(page.getByTestId("screen-today")).toBeVisible();
   await expect(dayPlan(page, day).getByTestId("task").first()).toBeVisible();

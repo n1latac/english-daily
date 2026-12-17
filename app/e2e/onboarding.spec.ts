@@ -1,7 +1,7 @@
 import { dayPlan, expect, plannedMinutes, stored, test, TODAY } from "./fixtures";
 
 test("full onboarding: every step, the plan follows the choices", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./#start");
   const ob = page.getByTestId("onboarding");
   const next = page.getByTestId("ob-next");
 
@@ -75,7 +75,7 @@ test("full onboarding: every step, the plan follows the choices", async ({ page 
 });
 
 test("«Пропустить» gives the recommended plan", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./#start");
   await page.getByTestId("ob-skip").click();
   await expect(page.getByTestId("screen-today")).toBeVisible();
   const plan = dayPlan(page);
@@ -86,7 +86,7 @@ test("«Пропустить» gives the recommended plan", async ({ page }) => 
 });
 
 test("placement test: answer to the end, the result becomes the level", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./#start");
   await page.getByTestId("ob-next").click();
   await page.getByTestId("goal-speaking").click();
   await page.getByTestId("ob-next").click();

@@ -217,3 +217,8 @@
 @keyframes toast { 0% { opacity: 0; transform: translateY(16px); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(8px); } }
 @media (min-width: 900px) { .toast-slot { bottom: 32px; } }
 .settings .chip.own input { background: var(--c-surface); }
+
+/* ссылки внизу настроек: лендинг (#about) и конфиденциальность (#privacy) */
+.set-links { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0 4px; }
+.set-links a { min-height: var(--tap); display: inline-flex; align-items: center; color: var(--c-ink-2); font-size: var(--fs-small); text-underline-offset: 3px; }
+@media (min-width: 900px) { .set-links { grid-column: 1 / -1; } }

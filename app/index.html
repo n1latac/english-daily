@@ -1,16 +1,27 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="%LANG%">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>English Daily — английский каждый день</title>
-<meta name="description" content="Личный план английского: задания на каждый день под твой уровень, цель и время. Бесплатно, без регистрации, данные остаются в браузере.">
+<title>%SEO_TITLE%</title>
+<meta name="description" content="%SEO_DESC%">
+<link rel="canonical" href="%CANONICAL%">
+<link rel="alternate" hreflang="ru" href="%SITE_URL%/">
+<link rel="alternate" hreflang="uk" href="%SITE_URL%/uk/">
+<link rel="alternate" hreflang="en" href="%SITE_URL%/en/">
+<link rel="alternate" hreflang="x-default" href="%SITE_URL%/">
 <meta name="theme-color" content="#efede6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17181c" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <script>
   // Theme before first paint: saved choice, else the system setting (tokens.css handles the no-attribute case).
   (function () { try { var t = localStorage.getItem("ed-theme"); if (t === "light" || t === "dark") { document.documentElement.dataset.theme = t; document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = t === "dark" ? "#17181c" : "#efede6"; }); } } catch (e) {} })();
+  // The landing is prerendered into #root for new visitors (and search engines). Hide that copy before the first
+  // paint when the app will show something else: a profile exists, a «Поделиться» link, #start, #privacy, or
+  // another language than the one prerendered here (the service worker answers /en/ with this page too).
+  (function () { try { var d = document.documentElement, h = location.hash, ls = window.localStorage, m = /\/(en|uk)\/(index\.html)?$/.exec(location.pathname);
+    var lang = (m && m[1]) || ls.getItem("english-daily:lang") || "ru";
+    if (ls.getItem("english-daily:profile") || h === "#start" || h === "#privacy" || h.indexOf("#/p/") === 0 || lang !== d.lang) d.classList.add("no-pre"); } catch (e) {} })();
 </script>
 
 <!-- Self-hosted fonts: latin + cyrillic subset, variable weight (see app/brand/README.md). Preloaded because the first screen uses both. -->
@@ -18,6 +29,7 @@
 <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: "Golos Text"; src: url("/fonts/golos-text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+  .no-pre #root > * { display: none; }
   @font-face { font-family: "Literata"; src: url("/fonts/literata.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 </style>
 
@@ -32,18 +44,19 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="English Daily">
-<meta property="og:title" content="English Daily — английский каждый день">
-<meta property="og:description" content="План под твой уровень, цель и время: задания на каждый день, календарь и серия.">
-<meta property="og:url" content="%SITE_URL%/">
+<meta property="og:title" content="%SEO_TITLE%">
+<meta property="og:description" content="%SEO_DESC%">
+<meta property="og:url" content="%CANONICAL%">
 <meta property="og:image" content="%SITE_URL%/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="English Daily: линия-маршрут от A1 до C1 и счётчик дней подряд">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:image:alt" content="%OG_ALT%">
+<meta property="og:locale" content="%OG_LOCALE%">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">%JSONLD%</script>
 </head>
 <body>
-<div id="root"></div>
+<div id="root">%PRERENDER%</div>
 <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

@@ -20,3 +20,14 @@ export function useHashView(): View {
   }, []);
   return view;
 }
+
+/** The whole hash as it is ("#privacy", "#start", ""), for the pages outside the tabs. */
+export function useRawHash(): string {
+  const [hash, setHash] = useState(() => (typeof location === "undefined" ? "" : location.hash));
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  return hash;
+}

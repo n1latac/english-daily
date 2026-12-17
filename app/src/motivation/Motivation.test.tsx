@@ -10,7 +10,7 @@ const lastMon = addDays(mondayOf(today), -7);
 
 describe("motivation layer", () => {
   beforeEach(() => {
-    localStorage.clear(); location.hash = "";
+    localStorage.clear(); location.hash = "#start";
     localStorage.setItem(KEYS.profile, JSON.stringify({
       version: 1, id: "m", uiLang: "en", level: "A2", targetLevel: "B1", goals: ["speaking"], interests: [],
       minutesPerDay: 30, schedule: [1, 2, 3, 4, 5], weekendStyle: "same", startDate: addDays(lastMon, -7), tools: [],

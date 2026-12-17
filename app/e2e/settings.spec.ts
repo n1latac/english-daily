@@ -55,6 +55,7 @@ test("export to a file, then import it into a fresh browser", async ({ page }) =
 
   // a fresh browser: nothing stored, a new profile from «Пропустить»
   await page.evaluate(() => localStorage.clear());
+  await page.goto("about:blank"); // ./#start from #settings would only change the hash, not reload
   await skipOnboarding(page);
   await expect(page.getByTestId("streak")).toHaveAttribute("data-count", "0");
 

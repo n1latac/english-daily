@@ -114,11 +114,16 @@ export default function Settings() {
           <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />
           {sure ? (
             <div className="row confirm">
-              <button type="button" className="pill is-danger" onClick={() => { clearReminders(); reset(); }}>{t.t("set.resetSure")}</button>
+              <button type="button" className="pill is-danger" onClick={() => { clearReminders(); reset(); location.hash = "#start"; }}>{t.t("set.resetSure")}</button>
               <button type="button" className="pill ghost" onClick={() => setSure(false)}>{t.t("set.cancel")}</button>
             </div>
           ) : <button type="button" className="pill" onClick={() => setSure(true)}>{t.t("set.reset")}</button>}
         </section>
+
+        <nav className="set-links" style={sec(10)} aria-label={t.t("ln.about")}>
+          <a href="#about" data-testid="about-link">{t.t("ln.about")}</a>
+          <a href="#privacy" data-testid="privacy-link">{t.t("ln.privacy")}</a>
+        </nav>
       </div>
     </>
   );

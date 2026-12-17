@@ -1,3 +1,4 @@
+import { pathLang, storedLang } from "./landing/lang";
 import type { DateKey, Profile, UiLang } from "./types";
 import { RECOMMENDED } from "./options";
 import { keyOf } from "./engine/date";
@@ -11,6 +12,9 @@ export function newId(): string {
 }
 
 export function guessLang(): UiLang {
+  // chosen on the landing (or its /en/, /uk/ address) before the onboarding
+  const chosen = pathLang() ?? storedLang();
+  if (chosen) return chosen;
   const l = (globalThis.navigator?.language ?? "ru").slice(0, 2);
   return l === "uk" ? "uk" : l === "en" ? "en" : "ru";
 }

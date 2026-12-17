@@ -63,12 +63,92 @@ function htmlExtras(): Plugin {
 }
 
 /**
+ * Landing prerender and SEO. The app routes by #hash, so crawlers and link previews would see an
+ * empty <div id="root">. At build time the landing (src/landing/Landing.tsx) is rendered to HTML
+ * with React on the server and put into #root, once per language: / (ru), /en/, /uk/ — each with
+ * its own <html lang>, title, description, canonical, og:* and JSON-LD; hreflang links tie them
+ * together. Plus sitemap.xml and robots.txt. In dev the placeholders get the Russian texts, no prerender.
+ * The inline script in index.html hides the prerendered copy when the app will show something else.
+ */
+type Lang = "ru" | "uk" | "en";
+const LANGS: Lang[] = ["ru", "uk", "en"];
+const OG_LOCALE: Record<Lang, string> = { ru: "ru_RU", uk: "uk_UA", en: "en_GB" };
+const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const pageUrl = (l: Lang) => `${siteUrl || base.replace(/\/$/, "")}/${l === "ru" ? "" : `${l}/`}`;
+
+interface Seo { title: string; description: string; ogAlt: string }
+function fill(html: string, lang: Lang, seo: Seo, body: string): string {
+  const ld = {
+    "@context": "https://schema.org", "@type": "WebApplication", name: "English Daily", url: pageUrl(lang),
+    description: seo.description, inLanguage: lang, applicationCategory: "EducationalApplication",
+    operatingSystem: "Any (web browser)", browserRequirements: "Requires JavaScript", isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+  return html
+    .replaceAll("%LANG%", lang).replaceAll("%SEO_TITLE%", esc(seo.title)).replaceAll("%SEO_DESC%", esc(seo.description))
+    .replaceAll("%OG_ALT%", esc(seo.ogAlt)).replaceAll("%OG_LOCALE%", OG_LOCALE[lang]).replaceAll("%CANONICAL%", pageUrl(lang))
+    .replace("%JSONLD%", () => JSON.stringify(ld).replace(/</g, "\\u003c"))
+    .replace("%PRERENDER%", () => body);
+}
+
+function prerender(): Plugin {
+  let root = ".";
+  return {
+    name: "english-daily:prerender",
+    configResolved(c) { root = c.root; },
+    enforce: "post", // after vite:build-html, so index.html in the bundle already has its script and css tags
+    transformIndexHtml: {
+      order: "post",
+      // dev server: no prerender, Russian meta
+      handler(html, ctx) {
+        if (ctx.bundle) return html;
+        return fill(html, "ru", { title: "English Daily", description: "", ogAlt: "" }, "");
+      },
+    },
+    async generateBundle(_, bundle) {
+      const index = bundle["index.html"];
+      if (!index || index.type !== "asset") return;
+      // landing.css is not in the main stylesheet (src/main.tsx): inlined here, after it, for the first paint
+      const { transform } = await import("lightningcss");
+      const css = transform({ filename: "landing.css", code: readFileSync(resolve(root, "src/styles/landing.css")), minify: true }).code.toString();
+      const template = String(index.source).replace("</head>", () => `<style>${css}</style>\n</head>`);
+      const { createServer } = await import("vite");
+      const server = await createServer({
+        configFile: false, root, base, logLevel: "error", appType: "custom",
+        server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true, include: [] },
+      });
+      try {
+        const mod = await server.ssrLoadModule("/src/landing/prerender.tsx");
+        for (const lang of LANGS) {
+          const html = fill(template, lang, mod.seo(lang), mod.renderLanding(lang));
+          if (lang === "ru") index.source = html;
+          else this.emitFile({ type: "asset", fileName: `${lang}/index.html`, source: html });
+        }
+      } finally {
+        await server.close();
+      }
+      const robots = `User-agent: *\nAllow: /\n${siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml\n` : ""}`;
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: robots });
+      if (siteUrl) {
+        const alt = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l)}"/>`).join("\n");
+        const urls = LANGS.map((l) => `  <url>\n    <loc>${pageUrl(l)}</loc>\n${alt}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl("ru")}"/>\n  </url>`);
+        this.emitFile({
+          type: "asset", fileName: "sitemap.xml",
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`,
+        });
+      }
+    },
+  };
+}
+
+/**
  * Service worker (P2-1), without a library: src/pwa/sw.ts is bundled on its own into
  * dist/sw.js after the app is written, with the list of every output file to precache
  * and a version = hash of their contents (a new deploy → a new worker → «обновить»).
  * Not in dev: the dev server has no worker, so nothing is cached while you edit.
  */
-const NO_PRECACHE = new Set(["sw.js", "404.html", "og.png", "robots.txt"]);
+// the /en/ and /uk/ landings are for search engines and first visits: offline, the worker answers them with index.html
+const NO_PRECACHE = new Set(["sw.js", "404.html", "og.png", "robots.txt", "sitemap.xml", "en/index.html", "uk/index.html"]);
 
 function pwa(): Plugin {
   let outDir = "dist", root = ".";
@@ -116,7 +196,7 @@ function pwa(): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [react(), htmlExtras(), pwa()],
+  plugins: [react(), htmlExtras(), prerender(), pwa()],
   build: {
     target: "es2022",
     cssCodeSplit: true,

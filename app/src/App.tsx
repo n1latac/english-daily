@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import ThemeButton from "./components/ThemeButton";
+import Landing from "./landing/Landing";
+import Privacy from "./landing/Privacy";
+import { useRawHash } from "./state/useHashView";
+import { KEYS } from "./storage";
+import { landingLang } from "./landing/lang";
 import { AppContext } from "./state/context";
 import { useAppState } from "./state/useAppState";
 import { SCREENS, useHashView, VIEWS } from "./state/useHashView";
@@ -24,31 +30,6 @@ let settingsChunk: Promise<SettingsModule> | undefined;
 const loadSettings = () => (settingsChunk ??= import("./screens/Settings").then((m) => (settingsMod = m)));
 if (typeof location !== "undefined" && location.hash === "#settings") loadSettings();
 
-const THEME_KEY = "ed-theme";
-const THEME_COLOR = { light: "#efede6", dark: "#17181c" } as const;
-
-function currentTheme(): "light" | "dark" {
-  const t = document.documentElement.dataset.theme;
-  if (t === "light" || t === "dark") return t;
-  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function ThemeButton({ label }: { label: string }) {
-  const [spin, setSpin] = useState(0);
-  return (
-    <button type="button" className={`icon-btn${spin ? " is-spin" : ""}`} aria-label={label} data-testid="theme-toggle" onAnimationEnd={() => setSpin(0)}
-      onClick={() => {
-        const next = currentTheme() === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode */ }
-        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
-        setSpin(1);
-      }}>
-      <Icon name="theme" />
-    </button>
-  );
-}
-
 function Toast({ toast }: { toast: { id: number; text: string } | null }) {
   const [shown, setShown] = useState(toast);
   useEffect(() => {
@@ -60,9 +41,14 @@ function Toast({ toast }: { toast: { id: number; text: string } | null }) {
   return <div className="toast-slot" role="status" aria-live="polite">{shown && <div key={shown.id} className="toast">{shown.text}</div>}</div>;
 }
 
+function storedProfile(): boolean {
+  try { return !!localStorage.getItem(KEYS.profile); } catch { return false; }
+}
+
 export default function App() {
   const boot = useAppState();
   const view = useHashView();
+  const hash = useRawHash();
   const idx = SCREENS.indexOf(view);
   /** The tab a screen belongs to: Stats sits inside «План». */
   const tab = view === "stats" ? "plan" : view;
@@ -70,7 +56,10 @@ export default function App() {
   const dir = idx === prevIdx.current ? 0 : idx > prevIdx.current ? 1 : -1;
   useEffect(() => { prevIdx.current = idx; }, [idx]);
   // the screen shown right after load paints at once; entrances with a fade come with navigation
-  const first = useFirstShow(boot.phase === "loading" ? null : `${boot.phase}:${view}`);
+  const first = useFirstShow(boot.phase === "loading" ? null : `${boot.phase}:${view}:${hash}`);
+  // index.html hid its prerendered landing (html.no-pre) when the app shows something else; once React
+  // has replaced it, the class must not hide the app's own landing
+  useLayoutEffect(() => { document.documentElement.classList.remove("no-pre"); }, []);
   const [, settingsLoaded] = useState(0);
   useEffect(() => { if (view === "settings" && !settingsMod) loadSettings().then(() => settingsLoaded((n) => n + 1)); }, [view]);
   // when the onboarding ends its button is gone: put keyboard and screen reader focus on the new screen
@@ -87,6 +76,15 @@ export default function App() {
     return snapshot.ready && pageMod
       ? <pageMod.default payload={snapshot.payload} hasProfile={boot.phase === "ready"} viewerLang={boot.phase === "ready" ? boot.state.profile.uiLang : null} Theme={ThemeButton} />
       : <div className="loading" aria-busy="true"><i /></div>;
+  }
+  // Before the profile is read (it is async), localStorage already says whether there is one:
+  // a new visitor gets the landing on the very first render, over its prerendered copy.
+  const hasProfile = boot.phase === "ready" || (boot.phase === "loading" && storedProfile());
+  if (hash === "#privacy") {
+    return <Privacy lang={boot.phase === "ready" ? boot.state.profile.uiLang : landingLang()} hasProfile={hasProfile} Theme={ThemeButton} />;
+  }
+  if (hasProfile ? hash === "#about" : hash !== "#start") {
+    return <Landing lang={boot.phase === "ready" ? boot.state.profile.uiLang : landingLang()} hasProfile={hasProfile} Theme={ThemeButton} />;
   }
   if (boot.phase === "loading") return <div className="loading" aria-busy="true"><i /></div>;
   if (boot.phase === "onboarding") return <Onboarding first={first} content={boot.content} todayKey={boot.todayKey} onFinish={boot.finish} />;
