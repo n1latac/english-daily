@@ -33,7 +33,7 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
   const extra = it.note || it.resources.length > 0 || canTime;
 
   return (
-    <li ref={li} className={`task${it.done ? " on" : ""}${edit ? " is-edit" : ""}`} style={{ "--i": index } as CSSProperties}>
+    <li ref={li} className={`task${it.done ? " on" : ""}${edit ? " is-edit" : ""}`} style={{ "--i": index } as CSSProperties} data-testid="task" data-id={it.activityId} data-minutes={it.minutes}>
       <label className={`chk${live ? " is-live" : ""}`} onAnimationEnd={() => setLive(0)}>
         <input type="checkbox" id={id} checked={it.done} disabled={!editable} aria-label={t.t("mark", { x: it.title })}
           onChange={(e) => {
@@ -48,7 +48,7 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
           <span className="nm">{it.title}<small>{it.custom ? t.t("de.addOwn") : it.activity ? t.any(`ak.${it.activity.kind}`) : ""}</small></span>
           <span className="mins">{t.t("min", { n: it.minutes })}</span>
           <span className="task-tools">
-            {!it.custom && <button type="button" className="icon-btn sm" aria-pressed={picking} aria-label={t.t("de.replace", { x: it.title })} onClick={onPick}><Icon name="swap" /></button>}
+            {!it.custom && <button type="button" className="icon-btn sm" data-testid="task-replace" aria-pressed={picking} aria-label={t.t("de.replace", { x: it.title })} onClick={onPick}><Icon name="swap" /></button>}
             <button type="button" className="icon-btn sm" aria-label={t.t("de.remove", { x: it.title })} onClick={onRemove}><Icon name="close" /></button>
           </span>
         </div>
@@ -96,7 +96,7 @@ function Picker({ items, kind, title, onPick }: { items: Activity[]; kind?: stri
       <ul>
         {shown.map((a, i) => (
           <li key={a.id} style={{ "--k": i } as CSSProperties}>
-            <button type="button" onClick={() => onPick(a.id)}>
+            <button type="button" data-testid="picker-item" data-id={a.id} onClick={() => onPick(a.id)}>
               <span><b>{t.l(a.title)}</b><small>{t.any(`ak.${a.kind}`)}</small></span>
               <span className="mins">{t.t("min", { n: a.minutes.default })}</span>
             </button>
@@ -167,13 +167,13 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
 
   const future = !d.editable;
   const editBtn = d.canEdit && (
-    <button type="button" className={`pill sm${edit ? " is-primary" : ""}`} aria-pressed={edit}
+    <button type="button" className={`pill sm${edit ? " is-primary" : ""}`} data-testid="day-edit" aria-pressed={edit}
       onClick={() => { setEdit((e) => !e); setPicking(null); setAdding(null); }}>
       <Icon name={edit ? "check" : "edit"} />{t.t(edit ? "de.done" : "de.edit")}
     </button>
   );
   return (
-    <div className="plan">
+    <div className="plan" data-testid="day-plan" data-date={k} data-status={d.status}>
       {heading ? (
         <div className="plan-h">
           <h2>{t.t("planDay")}{d.edited && !d.excused && <em className="tag">{t.t("de.edited")}</em>}</h2>
@@ -187,7 +187,7 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
         </div>
       )}
       {d.excused ? (
-        <div className="empty-state off">
+        <div className="empty-state off" data-testid="day-excused" data-reason={d.excused}>
           <p>{t.any(`de.${d.excused}Text`)}</p>
           <button type="button" className="pill" onClick={() => d.excuse(null)}>{t.t("de.bringBack")}</button>
         </div>
@@ -221,7 +221,7 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
             <div className="off-row">
               <span>{t.t("de.offHint")}</span>
               <div className="row">
-                <button type="button" className="pill" onClick={() => { d.excuse("sick"); setEdit(false); }}>{t.t("de.sick")}</button>
+                <button type="button" className="pill" data-testid="day-sick" onClick={() => { d.excuse("sick"); setEdit(false); }}>{t.t("de.sick")}</button>
                 <button type="button" className="pill" onClick={() => { d.excuse("vacation"); setEdit(false); }}>{t.t("de.vacation")}</button>
               </div>
             </div>
@@ -230,13 +230,13 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
         </div>
       )}
       {d.isToday && d.status === "full" && d.tasks.length > 0 && (
-        <p className="done-note">{t.t("dayDone", { n: stats.streak, days: t.days(stats.streak) })}</p>
+        <p className="done-note" data-testid="day-done">{t.t("dayDone", { n: stats.streak, days: t.days(stats.streak) })}</p>
       )}
       {d.editable && (
         <div className="fields">
           <div className="field">
             <label htmlFor={`ph-${k}`}>{t.t("phrasesLabel")}</label>
-            <textarea id={`ph-${k}`} placeholder={"I'm running late\nto get the hang of something"} value={d.phrasesText} onChange={(e) => d.setPhrases(e.target.value)} />
+            <textarea id={`ph-${k}`} data-testid="day-phrases" placeholder={"I'm running late\nto get the hang of something"} value={d.phrasesText} onChange={(e) => d.setPhrases(e.target.value)} />
           </div>
           <div className="field">
             <label htmlFor={`nt-${k}`}>{t.t("noteLabel")}</label>

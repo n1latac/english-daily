@@ -82,7 +82,7 @@ export function WeekPreview({ t, p, content }: { t: T; p: Profile; content: Cont
       )}
       <ol className="pv">
         {days.map((d, i) => (
-          <li key={d.date} className={`pv-day ${d.kind}`} style={v({ "--i": i })}>
+          <li key={d.date} className={`pv-day ${d.kind}`} data-testid="preview-day" data-date={d.date} data-minutes={planMinutes(d)} style={v({ "--i": i })}>
             <i aria-hidden="true" />
             <div>
               <b>{t.weekdayLong(d.date)}, {t.dayMonth(d.date)}</b>
@@ -162,7 +162,7 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
       } else {
         body = <>
           <Head t={t} step={step} title={t.t("ob.level.h")} sub={t.t("ob.level.sub")} />
-          <Options items={["test", "self"] as const} value={d.levelMode} label={t.t("p.level")}
+          <Options items={["test", "self"] as const} value={d.levelMode} label={t.t("p.level")} testid="level-mode"
             onChange={(m) => { set({ levelMode: m }); if (m === "test") { setRes(null); setTesting(true); } }}
             title={(m) => t.any(`ob.level.${m}`)} hint={(m) => t.any(`ob.level.${m}Hint`)}
             extra={(m) => m === "test" && d.levelMode === "test" && d.levelSet ? <span className="opt-tag">{d.level}</span> : null} />
@@ -203,11 +203,11 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
     case "interests":
       body = <>
         <Head t={t} step={step} title={t.t("ob.interests.h")} sub={t.t("ob.interests.sub")} />
-        <Chips items={TOPIC_TAGS} value={d.interests} onChange={(x) => set({ interests: x, interestsTouched: true })} label={t.t("set.interests")} name={tagName(t)} />
+        <Chips items={TOPIC_TAGS} value={d.interests} onChange={(x) => set({ interests: x, interestsTouched: true })} label={t.t("set.interests")} name={tagName(t)} testid="interest" />
         <div className="ob-more">
           <h2>{t.t("ob.tools")}</h2>
           <p className="hint">{t.t("ob.toolsHint")}</p>
-          <Chips items={TOOLS} value={d.tools} onChange={(x) => set({ tools: x })} label={t.t("set.tools")} name={toolName(t)} />
+          <Chips items={TOOLS} value={d.tools} onChange={(x) => set({ tools: x })} label={t.t("set.tools")} name={toolName(t)} testid="tool" />
         </div>
       </>;
       break;
@@ -217,7 +217,7 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
       const custom = !opts.some(([, k]) => k === d.startDate);
       body = <>
         <Head t={t} step={step} title={t.t("ob.start.h")} sub={t.t("ob.start.sub")} />
-        <Options items={opts.map(([n]) => n)} value={opts.find(([, k]) => k === d.startDate)?.[0] ?? null} label={t.t("set.start")}
+        <Options items={opts.map(([n]) => n)} value={opts.find(([, k]) => k === d.startDate)?.[0] ?? null} label={t.t("set.start")} testid="start"
           onChange={(n) => set({ startDate: opts.find(([x]) => x === n)![1] })}
           title={(n) => t.any(`ob.start.${n}`)} hint={(n) => t.dayTitle(opts.find(([x]) => x === n)![1])} />
         <label className={`date-field${custom ? " is-on" : ""}`}>
@@ -241,7 +241,7 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
 
   const testView = cur === "level" && testing;
   return (
-    <div className="ob" lang={d.uiLang}>
+    <div className="ob" lang={d.uiLang} data-testid="onboarding" data-step={cur}>
       {/* the step line sits in the header landmark too, so all content is inside landmarks */}
       <header>
         <div className="ob-top">
@@ -249,7 +249,7 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
             <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
             English Daily
           </span>
-          {cur !== "preview" && <button type="button" className="link" onClick={skip}>{t.t("ob.skip")}</button>}
+          {cur !== "preview" && <button type="button" className="link" data-testid="ob-skip" onClick={skip}>{t.t("ob.skip")}</button>}
         </div>
         <Route t={t} at={step} />
       </header>
@@ -260,8 +260,8 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
         <footer className="ob-foot">
           {step > 0 ? <button type="button" className="icon-btn back" onClick={() => go(step - 1)} aria-label={t.t("ob.back")}><Icon name="left" /></button> : <span />}
           {cur === "preview"
-            ? <button type="button" className="pill is-primary go" disabled={!canNext} onClick={finish}>{t.t("ob.go")}<Icon name="right" /></button>
-            : <button type="button" className="pill is-primary go" disabled={!canNext} onClick={() => go(step + 1)}>{t.t("ob.next")}<Icon name="right" /></button>}
+            ? <button type="button" className="pill is-primary go" disabled={!canNext} data-testid="ob-finish" onClick={finish}>{t.t("ob.go")}<Icon name="right" /></button>
+            : <button type="button" className="pill is-primary go" disabled={!canNext} data-testid="ob-next" onClick={() => go(step + 1)}>{t.t("ob.next")}<Icon name="right" /></button>}
         </footer>
       )}
     </div>

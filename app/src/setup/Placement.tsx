@@ -69,7 +69,7 @@ export function PlacementRun({ t, lang, seed, onDone, onQuit }: {
   const say = () => { setSpeaking(true); speak(q, () => setSpeaking(false)); };
 
   return (
-    <div className="pt">
+    <div className="pt" data-testid="placement">
       <h1 className="sr">{t.t("pt.title")}</h1>
       <div className="pt-head">
         <span className="overline">{t.t("pt.q", { n: pr.asked + 1, max: pr.max })}</span>
@@ -88,7 +88,7 @@ export function PlacementRun({ t, lang, seed, onDone, onQuit }: {
         {q.format === "error" ? (
           <p className="pt-parts" role="group" aria-label={q.prompt}>
             {q.options.map((o, i) => (
-              <button key={i} type="button" className="pt-part" style={{ "--i": i } as CSSProperties} onClick={() => pick(i)}>{o}</button>
+              <button key={i} type="button" className="pt-part" data-testid="pt-answer" style={{ "--i": i } as CSSProperties} onClick={() => pick(i)}>{o}</button>
             ))}
           </p>
         ) : (
@@ -96,14 +96,14 @@ export function PlacementRun({ t, lang, seed, onDone, onQuit }: {
             <p className="pt-prompt"><Gapped text={q.prompt} /></p>
             <div className="opts answers">
               {q.options.map((o, i) => (
-                <button key={i} type="button" className="opt" style={{ "--i": i } as CSSProperties} onClick={() => pick(i)}>
+                <button key={i} type="button" className="opt" data-testid="pt-answer" style={{ "--i": i } as CSSProperties} onClick={() => pick(i)}>
                   <span className="opt-dot" aria-hidden="true" /><span className="opt-txt"><b>{o}</b></span>
                 </button>
               ))}
             </div>
           </>
         )}
-        <button type="button" className="pill ghost" lang={lang} onClick={() => pick(null)}>{t.t("pt.dontKnow")}</button>
+        <button type="button" className="pill ghost" lang={lang} data-testid="pt-dont-know" onClick={() => pick(null)}>{t.t("pt.dontKnow")}</button>
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ export function PlacementSummary({ t, r, onAccept, onRetake }: {
   const choose = (l: Level) => { setLevel(l); setTarget(nextLevel(l)); };
   const skill = (s: string) => t.any(`skill.${s}`);
   return (
-    <div className="pt-res">
+    <div className="pt-res" data-testid="pt-result" data-level={level}>
       <div className="res-head">
         <span className="res-lvl" aria-hidden="true">{level}</span>
         <div>
@@ -153,7 +153,7 @@ export function PlacementSummary({ t, r, onAccept, onRetake }: {
         <TargetPicker t={t} level={level} value={target} onChange={setTarget} />
       </div>
       <div className="row">
-        <button type="button" className="pill is-primary" onClick={() => onAccept(level, target)}>{t.t("pt.accept")}</button>
+        <button type="button" className="pill is-primary" data-testid="pt-accept" onClick={() => onAccept(level, target)}>{t.t("pt.accept")}</button>
         <button type="button" className="pill ghost" onClick={onRetake}>{t.t("pt.retake")}</button>
       </div>
     </div>

@@ -196,7 +196,7 @@ export default function ProgressPage({ payload, viewerLang, hasProfile, Theme }:
         <span className="pp-gap" />
         <Theme label={t.t("theme")} />
       </header>
-      <main className="screen is-first pp-main" tabIndex={-1}>
+      <main className="screen is-first pp-main" tabIndex={-1} data-testid="progress-page">
         {snap === undefined ? <div className="loading" aria-busy="true"><i /></div>
           : snap === null ? (
             <section className="pp-bad card">

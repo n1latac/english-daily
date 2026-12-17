@@ -146,7 +146,7 @@ export default function ShareSheet({ open, onClose }: { open: boolean; onClose()
               <button type="button" className="pill is-primary" disabled={!img} onClick={shareImage}>{canShare ? t.t("sh.imgShare") : t.t("sh.imgSave")}</button>
               {canShare && <button type="button" className="pill" disabled={!packed} onClick={() => packed && navigator.share({ url: packed.url }).catch(() => {})}>{t.t("dt.share")}</button>}
               <button type="button" className="pill" disabled={!packed} onClick={copy}>{t.t("dt.copyLink")}</button>
-              {packed && <a className="pill ghost" href={packed.url} target="_blank" rel="noopener">{t.t("sh.open")}</a>}
+              {packed && <a className="pill ghost" data-testid="share-link" href={packed.url} target="_blank" rel="noopener">{t.t("sh.open")}</a>}
             </div>
             <p className="dt-hint" role="status">{copied ? t.t("dt.copied") : packed ? `${t.t("sh.link")}: ${t.t("sh.len", { n: packed.url.length })}` : t.t("sh.wait")}</p>
           </>

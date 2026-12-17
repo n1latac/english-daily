@@ -39,7 +39,7 @@ export function MonthGrid({ m, onPick, prevLabel, nextLabel }: { m: Month; onPic
       <div key={m.key} className="cal mgrid is-in" style={v({ "--dir": m.dir })}>
         {runs.map((r) => <span key={`r${r.i}`} className="mrun" style={v({ gridRow: r.r, gridColumn: `${r.c} / span ${r.n}`, "--n": r.n, "--i": r.i })} />)}
         {m.cells.map((c, i) => c.k === null ? null : (
-          <button key={c.k} type="button" className={`cell ${c.cls}${c.isToday ? " today" : ""}`} aria-label={c.label}
+          <button key={c.k} type="button" className={`cell ${c.cls}${c.isToday ? " today" : ""}`} aria-label={c.label} data-date={c.k} data-status={c.cls}
             disabled={c.cls === "before"}
             style={v({ gridRow: Math.floor(i / 7) + 1, gridColumn: (i % 7) + 1, "--i": i })}
             onClick={() => { if (!swiped.current) onPick(c.k!); }}>

@@ -125,7 +125,7 @@ function AwardSheet({ ids, onClose }: { ids: AchievementId[]; onClose(): void })
           ))}
         </ul>}
         {hidden > 0 && <a className="link-btn award-all" href="#stats" onClick={onClose}>{t.t("mo.moreAwards", { n: hidden })}</a>}
-        <button type="button" className="pill is-primary" onClick={onClose}>{t.t("mo.nice")}</button>
+        <button type="button" className="pill is-primary" data-testid="award-ok" onClick={onClose}>{t.t("mo.nice")}</button>
       </div>}
     </Sheet>
   );

@@ -42,7 +42,7 @@ function Flap({ v }: { v: string }) {
 export default function Streak({ n, caption, label }: { n: number; caption: string; label: string }) {
   const digits = String(n).split("");
   return (
-    <div className="streak" role="img" aria-label={label}>
+    <div className="streak" data-testid="streak" data-count={n} role="img" aria-label={label}>
       <div className="flaps" aria-hidden="true">{digits.map((d, i) => <Flap key={digits.length - i} v={d} />)}</div>
       <small aria-hidden="true">{caption}</small>
     </div>

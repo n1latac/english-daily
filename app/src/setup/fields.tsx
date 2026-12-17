@@ -14,15 +14,15 @@ export function toggle<X>(list: X[], x: X): X[] {
 }
 
 /** Multi-select chips. `min` keeps at least that many selected. */
-export function Chips<X extends string>({ items, value, onChange, label, name, min = 0 }: {
-  items: readonly X[]; value: X[]; onChange(v: X[]): void; label: string; name(x: X): string; min?: number;
+export function Chips<X extends string>({ items, value, onChange, label, name, min = 0, testid }: {
+  items: readonly X[]; value: X[]; onChange(v: X[]): void; label: string; name(x: X): string; min?: number; testid?: string;
 }) {
   return (
     <div className="chips" role="group" aria-label={label}>
       {items.map((x, i) => {
         const on = value.includes(x);
         return (
-          <button key={x} type="button" className="chip" aria-pressed={on} style={v({ "--i": i })}
+          <button key={x} type="button" className="chip" aria-pressed={on} style={v({ "--i": i })} data-testid={testid && `${testid}-${x}`}
             onClick={() => { if (on && value.length <= min) return; onChange(toggle(value, x)); }}>
             <i aria-hidden="true" />{name(x)}
           </button>
@@ -33,14 +33,14 @@ export function Chips<X extends string>({ items, value, onChange, label, name, m
 }
 
 /** Single choice as large rows: a dot on the line, a title and a hint. */
-export function Options<X extends string>({ items, value, onChange, label, title, hint, extra }: {
+export function Options<X extends string>({ items, value, onChange, label, title, hint, extra, testid }: {
   items: readonly X[]; value: X | null; onChange(v: X): void; label: string;
-  title(x: X): ReactNode; hint?(x: X): ReactNode; extra?(x: X): ReactNode;
+  title(x: X): ReactNode; hint?(x: X): ReactNode; extra?(x: X): ReactNode; testid?: string;
 }) {
   return (
     <div className="opts" role="group" aria-label={label}>
       {items.map((x, i) => (
-        <button key={x} type="button" className="opt" aria-pressed={value === x} style={v({ "--i": i })} onClick={() => onChange(x)}>
+        <button key={x} type="button" className="opt" aria-pressed={value === x} style={v({ "--i": i })} data-testid={testid && `${testid}-${x}`} onClick={() => onChange(x)}>
           <span className="opt-dot" aria-hidden="true" />
           <span className="opt-txt"><b>{title(x)}</b>{hint && <small>{hint(x)}</small>}</span>
           {extra?.(x)}
@@ -51,7 +51,7 @@ export function Options<X extends string>({ items, value, onChange, label, title
 }
 
 export function LangPicker({ value, onChange, label }: { value: UiLang; onChange(l: UiLang): void; label: string }) {
-  return <Options items={UI_LANGS} value={value} onChange={onChange} label={label} title={(l) => LANG_NAMES[l]} extra={(l) => <span className="opt-tag">{l.toUpperCase()}</span>} />;
+  return <Options items={UI_LANGS} value={value} onChange={onChange} label={label} testid="lang" title={(l) => LANG_NAMES[l]} extra={(l) => <span className="opt-tag">{l.toUpperCase()}</span>} />;
 }
 
 export function GoalsPicker({ t, value, onChange }: { t: T; value: GoalId[]; onChange(g: GoalId[]): void }) {
@@ -60,7 +60,7 @@ export function GoalsPicker({ t, value, onChange }: { t: T; value: GoalId[]; onC
       {GOALS.map((g, i) => {
         const on = value.includes(g);
         return (
-          <button key={g} type="button" className="chip tile" aria-pressed={on} style={v({ "--i": i })}
+          <button key={g} type="button" className="chip tile" aria-pressed={on} style={v({ "--i": i })} data-testid={`goal-${g}`}
             onClick={() => { if (on && value.length <= 1) return; onChange(toggle(value, g)); }}>
             <i aria-hidden="true" /><span><b>{t.any(`goal.${g}`)}</b><small>{t.any(`goal.${g}.hint`)}</small></span>
           </button>
@@ -83,7 +83,7 @@ export function LevelPicker({ t, value, onChange, label, compact }: { t: T; valu
       </>
     );
   }
-  return <Options items={LEVELS} value={value} onChange={onChange} label={label} title={(l) => l} hint={(l) => t.any(`lvl.${l}`)} />;
+  return <Options items={LEVELS} value={value} onChange={onChange} label={label} testid="level" title={(l) => l} hint={(l) => t.any(`lvl.${l}`)} />;
 }
 
 export function TargetPicker({ t, level, value, onChange }: { t: T; level: Level; value: Level; onChange(l: Level): void }) {
@@ -92,7 +92,7 @@ export function TargetPicker({ t, level, value, onChange }: { t: T; level: Level
   return (
     <div className="chips levels" role="group" aria-label={t.t("ob.target")}>
       {items.map((l, i) => (
-        <button key={l} type="button" className="chip lv" aria-pressed={value === l} style={v({ "--i": i })} onClick={() => onChange(l)}>
+        <button key={l} type="button" className="chip lv" data-testid={`target-${l}`} aria-pressed={value === l} style={v({ "--i": i })} onClick={() => onChange(l)}>
           <i aria-hidden="true" />{l}
         </button>
       ))}
@@ -106,7 +106,7 @@ export function MinutesPicker({ t, value, onChange }: { t: T; value: number; onC
   return (
     <div className="chips minutes" role="group" aria-label={t.t("p.minutes")}>
       {MINUTES.map((m, i) => (
-        <button key={m} type="button" className="chip lv" aria-pressed={value === m} style={v({ "--i": i })} onClick={() => onChange(m)}>
+        <button key={m} type="button" className="chip lv" aria-pressed={value === m} style={v({ "--i": i })} data-testid={`minutes-${m}`} onClick={() => onChange(m)}>
           <i aria-hidden="true" />{t.t("min", { n: m })}
         </button>
       ))}
@@ -140,7 +140,7 @@ export function DaysPicker({ t, value, onChange }: { t: T; value: number[]; onCh
       {WEEK_ORDER.map((d, i) => {
         const on = value.includes(d);
         return (
-          <button key={d} type="button" className="day" aria-pressed={on}
+          <button key={d} type="button" className="day" aria-pressed={on} data-testid={`dow-${d}`}
             onClick={() => { if (on && value.length <= 1) return; onChange(toggle(value, d).sort()); }}>
             <i>{names[i]}</i><span className="sr">, {long[i]}</span>
           </button>
@@ -154,7 +154,7 @@ export function WeekendPicker({ t, value, onChange }: { t: T; value: WeekendStyl
   return (
     <div className="chips" role="group" aria-label={t.t("ob.weekend")}>
       {WEEKEND_STYLES.map((w, i) => (
-        <button key={w} type="button" className="chip" aria-pressed={value === w} style={v({ "--i": i })} onClick={() => onChange(w)}>
+        <button key={w} type="button" className="chip" aria-pressed={value === w} style={v({ "--i": i })} data-testid={`weekend-${w}`} onClick={() => onChange(w)}>
           <i aria-hidden="true" />{t.ws(w)}
         </button>
       ))}

@@ -36,7 +36,7 @@ function currentTheme(): "light" | "dark" {
 function ThemeButton({ label }: { label: string }) {
   const [spin, setSpin] = useState(0);
   return (
-    <button type="button" className={`icon-btn${spin ? " is-spin" : ""}`} aria-label={label} onAnimationEnd={() => setSpin(0)}
+    <button type="button" className={`icon-btn${spin ? " is-spin" : ""}`} aria-label={label} data-testid="theme-toggle" onAnimationEnd={() => setSpin(0)}
       onClick={() => {
         const next = currentTheme() === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = next;
@@ -102,13 +102,13 @@ export default function App() {
           </a>
           <nav className={`tabs${view === "settings" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.max(0, VIEWS.indexOf(tab as (typeof VIEWS)[number])), "--n": VIEWS.length } as CSSProperties}>
             {VIEWS.map((v) => (
-              <a key={v} href={`#${v}`} aria-current={view === v ? "page" : tab === v ? "true" : undefined}><Icon name={v} />{t.t(`tab.${v}`)}</a>
+              <a key={v} href={`#${v}`} data-testid={`nav-${v}`} aria-current={view === v ? "page" : tab === v ? "true" : undefined}><Icon name={v} />{t.t(`tab.${v}`)}</a>
             ))}
           </nav>
           <ThemeButton label={t.t("theme")} />
-          <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" onPointerEnter={loadSettings} onFocus={loadSettings} aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
+          <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" data-testid="nav-settings" onPointerEnter={loadSettings} onFocus={loadSettings} aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
         </header>
-        <main key={view} ref={main} tabIndex={-1} className={`screen${first ? " is-first" : ""}`} style={{ "--dir": dir } as CSSProperties}>
+        <main key={view} ref={main} tabIndex={-1} data-testid={`screen-${view}`} className={`screen${first ? " is-first" : ""}`} style={{ "--dir": dir } as CSSProperties}>
           {view === "today" && <Today />}
           {view === "calendar" && <CalendarView />}
           {view === "stats" && <StatsView />}

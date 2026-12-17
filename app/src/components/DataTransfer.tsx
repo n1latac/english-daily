@@ -73,14 +73,14 @@ function ImportSheet({ result, onClose }: { result: ImportResult | null; onClose
       </div>
       <span className="card-label" id="dt-mode">{t.t("dt.mode")}</span>
       <div className="seg-ctl dt-seg" role="group" aria-labelledby="dt-mode" style={{ "--at": modes.indexOf(mode), "--n": 2 } as CSSProperties}>
-        {modes.map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>{t.t(`dt.${m}`)}</button>)}
+        {modes.map((m) => <button key={m} type="button" data-testid={`import-mode-${m}`} aria-pressed={mode === m} onClick={() => setMode(m)}>{t.t(`dt.${m}`)}</button>)}
       </div>
       <p key={mode} className="dt-hint is-swap">
         {mode === "merge" ? t.t("dt.mergeHint")
           : localDays ? t.t("dt.replaceHint", { n: localDays, days: t.days(localDays) }) : t.t("dt.replaceHintEmpty")}
       </p>
       <div className="dt-actions">
-        <button type="button" className="pill is-primary" disabled={busy}
+        <button type="button" className="pill is-primary" data-testid="import-confirm" disabled={busy}
           onClick={() => { setBusy(true); void commit(applyImport({ profile, history, phrases: deck }, r.data, mode)); }}>
           {t.t("dt.import")}
         </button>
@@ -164,12 +164,12 @@ export default function DataTransfer({ style }: { style?: CSSProperties } = {}) 
       <h2>{t.t("dt.title")}</h2>
       <p className="note">{t.t("dt.lead")}</p>
       <div className="dt-actions">
-        <button type="button" className="pill is-primary" onClick={() => download(profile, history, deck)}>{t.t("dt.download")}</button>
+        <button type="button" className="pill is-primary" data-testid="export" onClick={() => download(profile, history, deck)}>{t.t("dt.download")}</button>
         <button type="button" className="pill" onClick={pick}>{t.t("dt.upload")}</button>
         <button type="button" className="pill" onClick={() => setQrOpen(true)}>{t.t("dt.device")}</button>
         <button type="button" className="pill" onClick={legacy}>{t.t("dt.legacy")}</button>
       </div>
-      <input ref={file} type="file" accept=".json,application/json" hidden
+      <input ref={file} type="file" accept=".json,application/json" hidden data-testid="import-file"
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) f.text().then((s) => setResult(parseImport(s)), () => setResult({ ok: false, error: "read" }));

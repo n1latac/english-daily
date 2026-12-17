@@ -109,11 +109,11 @@ function Review() {
         onFlip={flip} onSwipe={(g) => grade(g)} onLeave={setLeaving} speaker={speaker} />
       <div className="review-actions">
         {!flipped ? (
-          <button type="button" className="pill is-primary big" onClick={flip}>{t.t(say ? "ph.said" : "ph.show")}</button>
+          <button type="button" className="pill is-primary big" data-testid="card-show" onClick={flip}>{t.t(say ? "ph.said" : "ph.show")}</button>
         ) : (
           <div className="grades" role="group" aria-label={t.t("ph.review")}>
             {labels.map((l) => (
-              <button key={l.grade} type="button" className={`grade g${l.grade}`} onClick={() => { vibrate(); grade(l.grade); }} disabled={leaving}>
+              <button key={l.grade} type="button" className={`grade g${l.grade}`} data-testid={`grade-${l.grade}`} onClick={() => { vibrate(); grade(l.grade); }} disabled={leaving}>
                 <b>{l.label}</b><small>{l.ivl}</small>
               </button>
             ))}
@@ -197,7 +197,7 @@ function FlipCard({ card, flipped, say, frontText, depth, onFlip, onSwipe, onLea
     <div className="fc-wrap" style={{ "--depth": depth } as CSSProperties}>
       {depth > 1 && <i className="fc-under u2" aria-hidden="true" />}
       {depth > 0 && <i className="fc-under u1" aria-hidden="true" />}
-      <div ref={el} className={`fc${flipped ? " is-flipped" : ""}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div ref={el} className={`fc${flipped ? " is-flipped" : ""}`} data-testid="phrase-card" data-id={card.id} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <div className="fc-in" role="button" tabIndex={-1} aria-label={flipped ? undefined : t.t("ph.tapFlip")} onClick={() => { if (!flipped) onFlip(); }}>
           <div className="fc-face front" aria-hidden={flipped}>
             <span className="fc-tag">{say ? t.t("ph.sayHint") : card.state === "new" ? t.t("ph.new") : t.t("ph.review")}</span>
@@ -229,7 +229,7 @@ function AllDone({ reviewed, onMore }: { reviewed: number; onMore(): void }) {
   const d = next ? (next.day === addDays(todayKey, 1) ? t.t("ph.tomorrow") : t.short(next.day)) : "";
   return (
     <div className="review">
-      <div className="all-done" role="status">
+      <div className="all-done" role="status" data-testid="phrases-done">
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle className="ring" cx="32" cy="32" r="26" /><path className="tick" d="m21 33 8 8 15-17" /></svg>
         <h2>{t.t("ph.doneTitle")}</h2>
         <p className="sub">{next ? t.t("ph.doneText", { n: total, count: next.count, d }) : t.t("ph.doneNone", { n: total })}</p>
