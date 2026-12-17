@@ -141,8 +141,12 @@ export interface Achievement {
 
 const EXPLORER_KINDS = 6;
 
-/** All achievements, earned or not, straight from the history. */
-export function achievements(history: History, profile: Profile, content: Content, st: Stats, today: DateKey): Achievement[] {
+/**
+ * All achievements, earned or not, straight from the history.
+ * `cards`: phrase cards in the deck (P2-3); phrases count by whichever is larger, lines or cards.
+ */
+export function achievements(history: History, profile: Profile, content: Content, st: Stats, today: DateKey, cards = 0): Achievement[] {
+  const phrases = Math.max(st.phrases, cards);
   const kinds = new Set<ActivityKind>();
   let ownDone = false;
   for (const [k, rec] of Object.entries(history)) {
@@ -174,8 +178,8 @@ export function achievements(history: History, profile: Profile, content: Conten
     n("hours-50", st.totalMinutes, 3000),
     n("days-30", st.activeDays, 30),
     n("days-100", st.activeDays, 100),
-    n("phrases-10", st.phrases, 10),
-    n("phrases-100", st.phrases, 100),
+    n("phrases-10", phrases, 10),
+    n("phrases-100", phrases, 100),
     flag("placement", !!profile.placedAt),
     flag("comeback", st.comebacks > 0),
     flag("freeze", st.frozen.length > 0),

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useApp } from "../state/context";
 import { LocalStorage } from "../storage";
+import type { Deck } from "../srs";
 import {
   applyImport, backupFileName, backupText, decodeShare, encodeShare, importLegacyTracker, parseImport,
   sharePayload, shareUrl, summarize, type ImportMode, type ImportResult,
@@ -17,16 +18,17 @@ const LEGACY_KEY = "english-daily-mine";
 const QR_MAX_VERSION = 30;
 
 /** Writes the result and reloads, so every screen starts from the new data. */
-async function commit(next: { profile: Profile; history: History }) {
+async function commit(next: { profile: Profile; history: History; phrases: Deck }) {
   const s = new LocalStorage();
   await s.saveProfile(next.profile);
   await s.saveHistory(next.history);
+  await s.savePhrases(next.phrases);
   history.replaceState(null, "", `${location.pathname}${location.search}#today`);
   location.reload();
 }
 
-function download(profile: Profile, history: History) {
-  const url = URL.createObjectURL(new Blob([backupText(profile, history)], { type: "application/json" }));
+function download(profile: Profile, history: History, phrases: Deck) {
+  const url = URL.createObjectURL(new Blob([backupText(profile, history, undefined, phrases)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = backupFileName();
@@ -38,7 +40,7 @@ function download(profile: Profile, history: History) {
 
 /** «Импортировать данные?»: preview, replace/merge, confirm. Also shows why a file was refused. */
 function ImportSheet({ result, onClose }: { result: ImportResult | null; onClose(): void }) {
-  const { t, profile, history } = useApp();
+  const { t, profile, history, deck } = useApp();
   const localDays = summarize(history).days;
   const [mode, setMode] = useState<ImportMode>(localDays ? "merge" : "replace");
   const [busy, setBusy] = useState(false);
@@ -79,7 +81,7 @@ function ImportSheet({ result, onClose }: { result: ImportResult | null; onClose
       </p>
       <div className="dt-actions">
         <button type="button" className="pill is-primary" disabled={busy}
-          onClick={() => { setBusy(true); void commit(applyImport({ profile, history }, r.data, mode)); }}>
+          onClick={() => { setBusy(true); void commit(applyImport({ profile, history, phrases: deck }, r.data, mode)); }}>
           {t.t("dt.import")}
         </button>
         <button type="button" className="pill" onClick={onClose}>{t.t("dt.cancel")}</button>
@@ -91,7 +93,7 @@ function ImportSheet({ result, onClose }: { result: ImportResult | null; onClose
 type QrState = { url: string; matrix: boolean[][] | null } | null;
 
 function QrSheet({ open, onClose }: { open: boolean; onClose(): void }) {
-  const { t, profile, history } = useApp();
+  const { t, profile, history, deck } = useApp();
   const [qr, setQr] = useState<QrState>(null);
   const [copied, setCopied] = useState(false);
 
@@ -99,13 +101,13 @@ function QrSheet({ open, onClose }: { open: boolean; onClose(): void }) {
     if (!open) return;
     let alive = true;
     setCopied(false);
-    void encodeShare(profile, history).then((payload) => {
+    void encodeShare(profile, history, deck).then((payload) => {
       if (!alive) return;
       const url = shareUrl(location.href, payload);
       setQr({ url, matrix: encodeQr(url, "L", QR_MAX_VERSION) });
     });
     return () => { alive = false; };
-  }, [open, profile, history]);
+  }, [open, profile, history, deck]);
 
   const copy = async () => {
     if (!qr) return;
@@ -128,7 +130,7 @@ function QrSheet({ open, onClose }: { open: boolean; onClose(): void }) {
       {qr && (
         <>
           <div className="dt-actions">
-            {qr.matrix === null && <button type="button" className="pill is-primary" onClick={() => download(profile, history)}>{t.t("dt.download")}</button>}
+            {qr.matrix === null && <button type="button" className="pill is-primary" onClick={() => download(profile, history, deck)}>{t.t("dt.download")}</button>}
             {share && <button type="button" className="pill" onClick={() => navigator.share({ url: qr.url }).catch(() => {})}>{t.t("dt.share")}</button>}
             <button type="button" className="pill" onClick={copy}>{t.t("dt.copyLink")}</button>
           </div>
@@ -141,7 +143,7 @@ function QrSheet({ open, onClose }: { open: boolean; onClose(): void }) {
 
 /** «Данные»: download, restore, old tracker, other device. */
 export default function DataTransfer({ style }: { style?: CSSProperties } = {}) {
-  const { t, profile, history } = useApp();
+  const { t, profile, history, deck } = useApp();
   const file = useRef<HTMLInputElement>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
@@ -162,7 +164,7 @@ export default function DataTransfer({ style }: { style?: CSSProperties } = {}) 
       <h2>{t.t("dt.title")}</h2>
       <p className="note">{t.t("dt.lead")}</p>
       <div className="dt-actions">
-        <button type="button" className="pill is-primary" onClick={() => download(profile, history)}>{t.t("dt.download")}</button>
+        <button type="button" className="pill is-primary" onClick={() => download(profile, history, deck)}>{t.t("dt.download")}</button>
         <button type="button" className="pill" onClick={pick}>{t.t("dt.upload")}</button>
         <button type="button" className="pill" onClick={() => setQrOpen(true)}>{t.t("dt.device")}</button>
         <button type="button" className="pill" onClick={legacy}>{t.t("dt.legacy")}</button>

@@ -7,6 +7,9 @@ import {
 import { loadContent } from "../content";
 import { LocalStorage, type Storage } from "../storage";
 import { makeT } from "../i18n";
+import {
+  addCard, answer, editCard, emptyDeck, reconcileDay, removeCard, restoreCard, setPrefs, syncHistory, type Deck,
+} from "../srs";
 import type { AppState } from "./context";
 
 /** Re-renders at local midnight so "today" moves on in a tab left open. */
@@ -30,6 +33,7 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
   const [content, setContent] = useState<Content | null>(null);
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [history, setHistory] = useState<History>({});
+  const [deck, setDeck] = useState<Deck>(emptyDeck);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const todayKey = useTodayKey();
 
@@ -37,10 +41,14 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
     let alive = true;
     // content is a separate chunk: the onboarding starts without waiting for it
     loadContent().then((c) => { if (alive) setContent(c); }, (e) => console.error("english-daily: content", e));
-    Promise.all([storage.loadProfile(), storage.loadHistory()]).then(([p, h]) => {
+    Promise.all([storage.loadProfile(), storage.loadHistory(), storage.loadPhrases()]).then(([p, h, d]) => {
       if (!alive) return;
+      // phrases written before the cards existed (or on another device) become cards
+      const synced = syncHistory(d, h, new Date().toISOString());
+      if (synced !== d) void storage.savePhrases(synced);
       setProfile(p);
       setHistory(h);
+      setDeck(synced);
     });
     return () => { alive = false; };
   }, [storage]);
@@ -58,6 +66,14 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
     setHistory((prev) => {
       const next = fn(prev);
       if (next !== prev) void storage.saveHistory(next);
+      return next;
+    });
+  }, [storage]);
+
+  const updateDeck = useCallback((fn: (d: Deck) => Deck) => {
+    setDeck((prev) => {
+      const next = fn(prev);
+      if (next !== prev) void storage.savePhrases(next);
       return next;
     });
   }, [storage]);
@@ -109,8 +125,19 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
           next.minutes = doneMinutes(plan(k), next);
           return { ...h, [k]: next };
         }),
-      setText: (k, field, value) =>
-        updateHistory((h) => ({ ...h, [k]: { ...(h[k] ?? { done: {}, minutes: 0 }), [field]: value } })),
+      setText: (k, field, value) => {
+        updateHistory((h) => ({ ...h, [k]: { ...(h[k] ?? { done: {}, minutes: 0 }), [field]: value } }));
+        if (field === "phrases") updateDeck((d) => reconcileDay(d, k, value, new Date().toISOString()));
+      },
+      deck,
+      cards: {
+        answer: (id, grade) => updateDeck((d) => answer(d, id, grade, todayKey, new Date().toISOString())),
+        add: (front, back, tags) => updateDeck((d) => addCard(d, front, back, todayKey, new Date().toISOString(), tags)),
+        edit: (id, patch) => updateDeck((d) => editCard(d, id, patch, new Date().toISOString())),
+        remove: (id) => updateDeck((d) => removeCard(d, id)),
+        restore: (card) => updateDeck((d) => restoreCard(d, card)),
+        prefs: (patch) => updateDeck((d) => setPrefs(d, patch)),
+      },
       updateProfile: (patch) => saveProfile((p) => applySettings(p, patch, todayKey)),
       editDay: (k, fn) => changeDay(k, (p) => engineEditDay(p, k, content, fn, history)),
       resetDay: (k) => changeDay(k, (p) => engineResetDay(p, k)),
@@ -124,11 +151,12 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
       reset: () => {
         void storage.clear();
         setHistory({});
+        setDeck(emptyDeck());
         setProfile(null);
         location.hash = "";
       },
     };
-  }, [content, profile, history, todayKey, toast, updateHistory, saveProfile, storage]);
+  }, [content, profile, history, deck, todayKey, toast, updateHistory, updateDeck, saveProfile, storage]);
 
   if (profile === undefined) return { phase: "loading" };
   if (profile === null) return { phase: "onboarding", content, todayKey, finish };

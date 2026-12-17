@@ -15,8 +15,9 @@ export const loadAwardDates = (): AwardDates => readKey<AwardDates>(KEYS.awards)
 
 /** All achievements for the screen: earned first in the order they came, then the closest locked ones. */
 export function useAwards(dates: AwardDates = loadAwardDates()) {
-  const { history, profile, content, stats, todayKey, t } = useApp();
-  const list = useMemo(() => achievements(history, profile, content, stats, todayKey), [history, profile, content, stats, todayKey]);
+  const { history, profile, content, stats, todayKey, t, deck } = useApp();
+  const cards = deck.cards.length;
+  const list = useMemo(() => achievements(history, profile, content, stats, todayKey, cards), [history, profile, content, stats, todayKey, cards]);
   const rows: AwardRow[] = list.map((a) => {
     const date = a.earned ? dates[a.id] ?? todayKey : undefined;
     const [now, target] = a.progress;

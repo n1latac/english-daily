@@ -7,6 +7,7 @@ import {
 } from "./transfer";
 import { defaultProfile } from "../profile";
 import type { History } from "../types";
+import { addCard, answer, emptyDeck, reconcileDay, setPrefs } from "../srs";
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 const profile = { ...defaultProfile(new Date(2026, 11, 2)), id: "p1", uiLang: "ru" as const };
@@ -105,7 +106,7 @@ describe("mergeHistory", () => {
   it("applyImport: replace takes the file, merge keeps this profile", () => {
     const other = { ...profile, id: "p2", level: "B1" as const };
     const incoming = { profile: other, history: { "2026-12-05": { done: {}, minutes: 3 } }, source: "backup" as const };
-    expect(applyImport({ profile, history }, incoming, "replace")).toEqual({ profile: other, history: incoming.history });
+    expect(applyImport({ profile, history }, incoming, "replace")).toMatchObject({ profile: other, history: incoming.history });
     const m = applyImport({ profile, history }, incoming, "merge");
     expect(m.profile).toBe(profile);
     expect(Object.keys(m.history)).toHaveLength(3);
@@ -176,5 +177,37 @@ describe("share link", () => {
     expect(await decodeShare("AAAA")).toEqual({ ok: false, error: "unknownFormat" });
     expect(sharePayload("#today")).toBeNull();
     expect(sharePayload("#import=")).toBeNull();
+  });
+});
+
+describe("phrase cards in backups (P2-3)", () => {
+  const NOW = "2026-12-16T10:00:00.000Z";
+  const deck = reconcileDay(emptyDeck(), "2026-12-02", "a — а\nb", NOW);
+
+  it("round-trips the deck through a file and a share link", async () => {
+    const d = answer(deck, deck.cards[0].id, 3, "2026-12-16", NOW);
+    const r = parseImport(backupText(profile, history, new Date(NOW), d));
+    expect(r.ok && r.data.phrases).toEqual(d);
+    const s = await decodeShare(await encodeShare(profile, history, d));
+    expect(s.ok && s.data.phrases?.cards).toEqual(d.cards);
+  });
+
+  it("a v1 file has no deck; one from a newer app is refused", () => {
+    const v1 = parseImport(JSON.stringify({ format: FORMAT, version: 1, profile, history }));
+    expect(v1.ok && v1.data.phrases).toBeUndefined();
+    expect(parseImport(JSON.stringify({ format: FORMAT, version: 2, profile, history, phrases: { version: 9 } }))).toEqual({ ok: false, error: "newerVersion" });
+  });
+
+  it("replace takes the file's cards; merge combines them and keeps this device's settings", () => {
+    const mine = setPrefs(addCard(emptyDeck(), "mine", "", "2026-12-16", NOW), { newPerDay: 5 });
+    const incoming = { profile, history, phrases: deck, source: "backup" as const };
+    expect(applyImport({ profile, history, phrases: mine }, incoming, "replace").phrases).toBe(deck);
+    const m = applyImport({ profile, history, phrases: mine }, incoming, "merge").phrases;
+    expect(m.cards.map((c) => c.front).sort()).toEqual(["a", "b", "mine"]);
+    expect(m.prefs.newPerDay).toBe(5);
+    // a file without cards: they are rebuilt from the days' phrases on load, settings stay
+    const old = applyImport({ profile, history, phrases: mine }, { profile, history, source: "backup" }, "replace").phrases;
+    expect(old.cards).toEqual([]);
+    expect(old.prefs.newPerDay).toBe(5);
   });
 });

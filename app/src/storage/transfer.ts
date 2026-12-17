@@ -4,10 +4,11 @@ import type { DateKey, DayRecord, GoalId, History, Level, Profile, UiLang, Weeke
 import { LEVELS } from "../types";
 import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
 import { migrateHistory, migrateProfile } from "./index";
+import { emptyDeck, mergeDecks, migrateDeck, type Deck } from "../srs";
 
 export const FORMAT = "english-daily";
 /** Version of the backup file. Bump it and add a step to `fileMigrations` when the shape changes. */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
 export interface Backup {
   format: typeof FORMAT;
@@ -15,11 +16,15 @@ export interface Backup {
   exportedAt: string; // ISO time
   profile: Profile;
   history: History;
+  /** Phrase cards (since version 2). */
+  phrases?: Deck;
 }
 
 export interface Imported {
   profile: Profile;
   history: History;
+  /** Absent in older files: the app then makes cards from the days' phrases again. */
+  phrases?: Deck;
   /** "backup": our own file; "legacy": the old personal tracker. */
   source: "backup" | "legacy";
 }
@@ -33,8 +38,8 @@ const isKey = (x: unknown): x is DateKey => typeof x === "string" && /^\d{4}-\d{
 
 // ---------- export ----------
 
-export function exportData(profile: Profile, history: History, now: Date = new Date()): Backup {
-  return { format: FORMAT, version: FORMAT_VERSION, exportedAt: now.toISOString(), profile, history };
+export function exportData(profile: Profile, history: History, now: Date = new Date(), phrases?: Deck): Backup {
+  return { format: FORMAT, version: FORMAT_VERSION, exportedAt: now.toISOString(), profile, history, ...(phrases ? { phrases } : {}) };
 }
 
 /** File name like english-daily-2026-12-16.json. */
@@ -43,8 +48,8 @@ export function backupFileName(now: Date = new Date()): string {
   return `english-daily-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.json`;
 }
 
-export function backupText(profile: Profile, history: History, now?: Date): string {
-  return JSON.stringify(exportData(profile, history, now), null, 2);
+export function backupText(profile: Profile, history: History, now?: Date, phrases?: Deck): string {
+  return JSON.stringify(exportData(profile, history, now, phrases), null, 2);
 }
 
 // ---------- import ----------
@@ -55,6 +60,8 @@ export function backupText(profile: Profile, history: History, now?: Date): stri
  */
 const fileMigrations: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
   0: (raw) => ({ ...raw, format: FORMAT, version: 1 }),
+  // 2 added `phrases` (P2-3); a v1 file simply has none
+  1: (raw) => ({ ...raw, version: 2 }),
 };
 
 /** Reads a backup file, an old-tracker file or a share-link payload. Never throws. */
@@ -92,7 +99,11 @@ export function parseImportValue(raw: unknown): ImportResult {
     return { ok: false, error: "newerVersion" };
   const profile = sanitizeProfile(file.profile);
   if (!profile) return { ok: false, error: "badProfile" };
-  return { ok: true, data: { profile, history: migrateHistory(file.history), source: "backup" } };
+  const history = migrateHistory(file.history);
+  if (file.phrases === undefined) return { ok: true, data: { profile, history, source: "backup" } };
+  const phrases = migrateDeck(file.phrases, profile.startDate);
+  if (!phrases) return { ok: false, error: "newerVersion" };
+  return { ok: true, data: { profile, history, phrases, source: "backup" } };
 }
 
 const GOALS: GoalId[] = ["speaking", "work-it", "work-general", "travel", "exam", "relocation", "study", "fun"];
@@ -182,10 +193,12 @@ export function mergeHistory(local: History, incoming: History): History {
 }
 
 /** What the app should store after an import. "merge" keeps this device's profile and combines the days. */
-export function applyImport(local: { profile: Profile; history: History }, data: Imported, mode: ImportMode) {
+export function applyImport(local: { profile: Profile; history: History; phrases?: Deck }, data: Imported, mode: ImportMode) {
+  const mine = local.phrases ?? emptyDeck();
   return mode === "replace"
-    ? { profile: data.profile, history: data.history }
-    : { profile: local.profile, history: mergeHistory(local.history, data.history) };
+    // a file without cards keeps this device's study settings; cards come back from the phrases on load
+    ? { profile: data.profile, history: data.history, phrases: data.phrases ?? { ...emptyDeck(), prefs: mine.prefs } }
+    : { profile: local.profile, history: mergeHistory(local.history, data.history), phrases: data.phrases ? mergeDecks(mine, data.phrases) : mine };
 }
 
 /** For the preview: how many days have anything in them, and the first and last of them. */
@@ -273,14 +286,14 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
 }
 
 /** Smallest faithful copy for a link: no pretty-printing, no unticked marks. */
-function compact(profile: Profile, history: History): Backup {
+function compact(profile: Profile, history: History, phrases?: Deck): Backup {
   const h: History = {};
   for (const [k, r] of Object.entries(history)) {
     const done: Record<string, boolean> = {};
     for (const [id, on] of Object.entries(r.done)) if (on) done[id] = true;
     h[k] = { ...r, done };
   }
-  return exportData(profile, h);
+  return exportData(profile, h, undefined, phrases && { ...phrases, log: {} });
 }
 
 /** Any JSON value → deflate + base64url, safe for a `#fragment`. Shared with the progress snapshot (share/snapshot.ts). */
@@ -296,8 +309,8 @@ export async function unpackText(payload: string): Promise<string> {
 }
 
 /** Payload for `#import=…`: deflate + base64url. */
-export async function encodeShare(profile: Profile, history: History): Promise<string> {
-  return packJson(compact(profile, history));
+export async function encodeShare(profile: Profile, history: History, phrases?: Deck): Promise<string> {
+  return packJson(compact(profile, history, phrases));
 }
 
 export async function decodeShare(payload: string): Promise<ImportResult> {

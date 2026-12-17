@@ -2,6 +2,18 @@ import { createContext, useContext } from "react";
 import type { Content, DateKey, DayPlan, ExcuseReason, History, Profile } from "../types";
 import type { DayStatus, Stats } from "../engine";
 import type { T } from "../i18n";
+import type { Card, Deck, DeckPrefs, Grade } from "../srs";
+
+/** Phrase cards (P2-3): the deck and its actions. */
+export interface CardActions {
+  answer(id: string, grade: Grade): void;
+  add(front: string, back: string, tags?: string[]): void;
+  edit(id: string, patch: Partial<Pick<Card, "front" | "back" | "tags">>): void;
+  remove(id: string): void;
+  /** Undo of remove. */
+  restore(card: Card): void;
+  prefs(patch: Partial<DeckPrefs>): void;
+}
 
 export interface AppState {
   profile: Profile;
@@ -13,7 +25,10 @@ export interface AppState {
   plan(k: DateKey): DayPlan;
   status(k: DateKey): DayStatus;
   toggle(k: DateKey, activityId: string, on: boolean): void;
+  /** «New phrases» also become cards (srs/reconcileDay). */
   setText(k: DateKey, field: "phrases" | "note", value: string): void;
+  deck: Deck;
+  cards: CardActions;
   /** Settings change: the plan follows it from today, past days keep theirs. */
   updateProfile(patch: Partial<Profile>): void;
   /** Manual edit of one day (stored in profile.overrides). */
