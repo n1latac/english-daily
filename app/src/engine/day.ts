@@ -5,6 +5,7 @@ import { budgetFor, kindOfWeekday } from "./schedule";
 import { stageFor } from "./stage";
 import { topicFor } from "./topic";
 import { profileOn } from "./settings";
+import { missedBefore } from "./streak";
 
 const STEP = 5;
 
@@ -83,12 +84,20 @@ export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed
     .map(({ a, minutes }) => ({ activityId: a.id, minutes }));
 }
 
+/** After this many missed study days in a row the next day is a soft return. */
+export const SOFT_AFTER = 2;
+
+/** Minutes of a soft-return day: about half the usual budget, never under 10. */
+export const softBudget = (budget: number) => Math.max(10, Math.round(budget / 2 / STEP) * STEP);
+
 /**
- * The plan of one day. Same profile + date + content → same plan.
+ * The plan of one day. Same profile + date + content (+ history) → same plan.
  * Days before a settings change use the settings of that time (profile.past).
- * `history` is accepted for the contract (adaptive plans, P3-2) and not used yet.
+ * With `history`, a study day after 2+ missed study days is a soft return (P2-5):
+ * about half the minutes, picked like a light day, and `soft: true` so the screen
+ * can welcome the learner back.
  */
-export function buildDay(current: Profile, date: Date | DateKey, content: Content, _history?: History): DayPlan {
+export function buildDay(current: Profile, date: Date | DateKey, content: Content, history?: History): DayPlan {
   const k = toKey(date);
   const override = current.overrides?.[k];
   if (override) return { ...override, date: k };
@@ -98,7 +107,12 @@ export function buildDay(current: Profile, date: Date | DateKey, content: Conten
   const kind = dayKind(profile, k);
   if (kind === "rest") return { date: k, kind, topicId: topic?.id ?? "", items: [] };
   const level = stageFor(profile, k, content).level;
-  const items = fillBudget(eligible(profile, content, level), budgetFor(profile, kind), kind, `${profile.id}:${k}`);
+  const acts = eligible(profile, content, level);
+  if (history && missedBefore(current, k, history, SOFT_AFTER) >= SOFT_AFTER) {
+    const items = fillBudget(acts, softBudget(budgetFor(profile, kind)), "light", `${profile.id}:${k}:soft`);
+    return { date: k, kind, topicId: topic?.id ?? "", items, soft: true };
+  }
+  const items = fillBudget(acts, budgetFor(profile, kind), kind, `${profile.id}:${k}`);
   return { date: k, kind, topicId: topic?.id ?? "", items };
 }
 

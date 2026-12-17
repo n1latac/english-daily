@@ -148,14 +148,20 @@ describe("day edits (overrides)", () => {
     const p = base();
     const h: History = {};
     for (const x of [MON, addDays(MON, 1), addDays(MON, 3)]) h[x] = doneAll(p, x);
-    expect(stats(h, p, content, addDays(MON, 3)).streak).toBe(1);
+    // the missed Wednesday eats the week's freeze…
+    const s0 = stats(h, p, content, addDays(MON, 3));
+    expect(s0.streak).toBe(3);
+    expect(s0.frozen).toEqual([d]);
 
     const q = editDay(p, d, content, (x) => excuse(x, "sick"));
     const off = buildDay(q, d, content);
     expect(off).toMatchObject({ kind: "rest", excused: "sick", items: [] });
     expect(dayStatus(off, undefined)).toBe("rest");
+    // …a sick day doesn't need one
     const s = stats(h, q, content, addDays(MON, 3));
     expect(s.streak).toBe(3);
+    expect(s.frozen).toEqual([]);
+    expect(s.freezes).toBe(1);
     expect(s.weeks[0].plannedDays).toBe(3);
 
     const back = editDay(q, d, content, (x) => excuse(x, null));

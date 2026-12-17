@@ -1,5 +1,5 @@
 export * from "./date";
-export { buildDay, dayKind, eligible, fillBudget, planMinutes } from "./day";
+export { buildDay, dayKind, eligible, fillBudget, planMinutes, softBudget, SOFT_AFTER } from "./day";
 export { budgetFor, kindOfWeekday } from "./schedule";
 export { stageFor, stageTimeline, weeklyMinutes, BASELINE_WEEKLY_MINUTES } from "./stage";
 export type { StageInfo, StageSpan } from "./stage";
@@ -8,3 +8,6 @@ export { stats, dayStatus, doneMinutes } from "./stats";
 export type { DayStatus, Stats, WeekStat } from "./stats";
 export { applySettings, planFields, profileOn } from "./settings";
 export { addActivity, addItem, autoDay, customItem, editDay, excuse, libraryFor, removeItem, replaceItem, resetDay } from "./edits";
+export { counts, hasDone, isFreeWeekend, kindOn, missedBefore, MAX_FREEZES } from "./streak";
+export { ACHIEVEMENTS, achievements, reportDue, weekGoal, weekProgress, weekReport } from "./motivation";
+export type { Achievement, AchievementId, TipId, WeekProgress, WeekReport } from "./motivation";

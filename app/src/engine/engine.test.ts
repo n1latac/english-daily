@@ -205,11 +205,14 @@ describe("stats", () => {
     expect(s.weeks[0].completion).toBe(1);
   });
 
-  it("breaks the streak after a missed study day", () => {
-    const h: History = { [MON]: doneAll(MON), [addDays(MON, 2)]: doneAll(addDays(MON, 2)) };
-    const s = stats(h, p, content, addDays(MON, 2));
+  it("breaks the streak after a missed study day once the freezes are gone", () => {
+    // Mon done, Tue missed (freeze), Wed done, Thu missed (no freeze left), Fri done
+    const h: History = { [MON]: doneAll(MON), [addDays(MON, 2)]: doneAll(addDays(MON, 2)), [addDays(MON, 4)]: doneAll(addDays(MON, 4)) };
+    const s = stats(h, p, content, addDays(MON, 4));
+    expect(s.frozen).toEqual([addDays(MON, 1)]);
     expect(s.streak).toBe(1);
-    expect(s.bestStreak).toBe(1);
+    expect(s.bestStreak).toBe(2);
+    expect(s.freezes).toBe(0);
   });
 
   it("tells full, partial, none and rest days apart", () => {
