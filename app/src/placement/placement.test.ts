@@ -117,9 +117,7 @@ describe("adaptive test", () => {
   it.each(LEVELS)("a clean %s learner gets %s", (level) => {
     for (const seed of [1, 2, 3]) {
       const { res } = run(atLevel(level), seed);
-      // A learner who is right on every question of their level and wrong on every one above sits exactly on a band
-      // edge, so the neighbour above is fine; two bands off is not.
-      expect([idx(level), idx(level) + 1]).toContain(idx(res.level));
+      expect(res.level).toBe(level);
       expect(res.weakSpots).toEqual([]);
     }
   });
@@ -136,7 +134,7 @@ describe("adaptive test", () => {
 
   it("B1 with strong vocabulary shows it as a strong spot", () => {
     const { res } = run(atLevel("B1", { vocab: "C1" }));
-    expect(["B1", "B2"]).toContain(res.level);
+    expect(res.level).toBe("B1");
     expect(res.strongSpots).toContain("vocab");
   });
 

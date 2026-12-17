@@ -34,6 +34,9 @@ const SKILL_PRIOR_SD = 0.8;
 const SPOT_GAP = 0.6;
 const SPOT_MIN_ASKED = 3;
 const CUTS = [-1.5, -0.5, 0.5, 1.5];
+/** A level above is awarded only when at least this much of the posterior lies above its lower edge. A learner who
+ *  answers every question of level L and none above it settles right on the edge to L+1 (about 50/50); this tie goes down. */
+const PROMOTE = 0.62;
 const GRID: number[] = Array.from({ length: 161 }, (_, i) => -4 + i * 0.05);
 
 // ---------- public API ----------
@@ -216,7 +219,10 @@ function posteriorOf(
     mass[bandOf(t)] += w[i] / total;
   });
   let band = 0;
-  for (let k = 1; k < mass.length; k++) if (mass[k] > mass[band]) band = k;
+  for (let k = mass.length - 1, above = 0; k > 0; k--) {
+    above += mass[k];
+    if (above >= PROMOTE) { band = k; break; }
+  }
   return { mean, band, confidence: mass[band] };
 }
 
