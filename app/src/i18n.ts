@@ -584,7 +584,7 @@ const S = {
   "ph.dueIn": { ru: "через {n}", uk: "через {n}", en: "in {n}" },
   "ph.listen": { ru: "Послушать: {x}", uk: "Послухати: {x}", en: "Listen: {x}" },
   "ph.doneTitle": { ru: "На сегодня всё", uk: "На сьогодні все", en: "All done for today" },
-  "ph.doneText": { ru: "Повторено карточек: {n}. Следующие {count} — {d}.", uk: "Повторено карток: {n}. Наступні {count} — {d}.", en: "Cards reviewed: {n}. Next {count}: {d}." },
+  "ph.doneText": { ru: "Повторено карточек: {n}. Следующее повторение — {d}, карточек: {count}.", uk: "Повторено карток: {n}. Наступне повторення — {d}, карток: {count}.", en: "Cards reviewed: {n}. Next review {d}: {count} cards." },
   "ph.doneNone": { ru: "Повторено карточек: {n}. Запиши новые фразы дня — они сразу станут карточками.", uk: "Повторено карток: {n}. Запиши нові фрази дня — вони одразу стануть картками.", en: "Cards reviewed: {n}. Write today's new phrases and they become cards right away." },
   "ph.more": { ru: "Повторить ещё: {n}", uk: "Повторити ще: {n}", en: "Review {n} more" },
   "ph.tomorrow": { ru: "завтра", uk: "завтра", en: "tomorrow" },

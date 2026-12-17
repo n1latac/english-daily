@@ -78,7 +78,10 @@ function Review() {
   keyRef.current = { flip, grade, flipped, leaving };
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if ((e.target as Element).closest?.("input,textarea,select,button") && e.key !== "Escape") return;
+      const el = e.target as Element;
+      if (el.closest?.("input,textarea,select,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+      // space/enter on a focused button or link press it, as usual
+      if ((e.key === " " || e.key === "Enter") && el.closest?.("button,a,summary")) return;
       const k = keyRef.current;
       if (k.leaving) return;
       if (!k.flipped && (e.key === " " || e.key === "Enter")) { e.preventDefault(); k.flip(); return; }
@@ -116,7 +119,7 @@ function Review() {
             ))}
           </div>
         )}
-        <p className="hint">{t.t(flipped ? "ph.swipeHint" : say ? "ph.sayHint" : "ph.tapFlip")}</p>
+        <p className="hint">{t.t(flipped ? "ph.swipeHint" : "ph.tapFlip")}</p>
       </div>
       <ReviewSettings />
     </div>
@@ -334,16 +337,16 @@ function PhraseList() {
 
   return (
     <div className="ph-list-wrap">
-      <div className="ph-tools">
-        <label className="search">
-          <Icon name="search" />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.t("ph.search")} aria-label={t.t("ph.search")} />
-        </label>
-        <button type="button" className="pill" disabled={!deck.cards.length} onClick={() => download(csvFileName(), toAnkiCsv(deck.cards))} title={t.t("ph.exportHint")}>
+      <label className="search">
+        <Icon name="search" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.t("ph.search")} aria-label={t.t("ph.search")} />
+      </label>
+      <div className="ph-meta">
+        <span className="sub">{needle ? t.t("ph.found", { n: list.length }) : t.t("ph.count", { n: deck.cards.length })}</span>
+        <button type="button" className="pill sm" disabled={!deck.cards.length} onClick={() => download(csvFileName(), toAnkiCsv(deck.cards))} aria-describedby="ph-export-hint">
           <Icon name="download" />{t.t("ph.export")}
         </button>
       </div>
-      <p className="sub ph-count">{needle ? t.t("ph.found", { n: list.length }) : t.t("ph.count", { n: deck.cards.length })} · {t.t("ph.exportHint")}</p>
       {gone && (
         <div className="undo-bar" role="status">
           <span>{t.t("ph.deleted", { x: gone.front })}</span>
@@ -366,6 +369,7 @@ function PhraseList() {
           </li>
         ))}
       </ul>
+      {deck.cards.length > 0 && <p className="sub ph-hint" id="ph-export-hint">{t.t("ph.exportHint")}</p>}
       <AddForm />
     </div>
   );
