@@ -167,7 +167,8 @@ function pwa(): Plugin {
       };
       walk(outDir);
       // licences, maps and the store screenshots are never needed offline
-      const list = files.filter((f) => !NO_PRECACHE.has(f) && !/\.(map|txt)$/.test(f) && !f.startsWith("screenshots/")).sort();
+      // google*.html: Search Console ownership file, only for Google's check
+      const list = files.filter((f) => !NO_PRECACHE.has(f) && !/\.(map|txt)$/.test(f) && !/^google[0-9a-f]+\.html$/.test(f) && !f.startsWith("screenshots/")).sort();
       const hash = createHash("sha256");
       for (const f of list) hash.update(f).update(readFileSync(join(outDir, f)));
       const version = hash.digest("hex").slice(0, 12);
