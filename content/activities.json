@@ -735,5 +735,1720 @@
       { "title": "Cambridge Dictionary", "url": "https://dictionary.cambridge.org/", "levels": ["B2", "C1"], "free": true },
       { "title": "YouGlish", "url": "https://youglish.com/", "levels": ["B2", "C1"], "free": true }
     ]
+  },
+  {
+    "id": "grammar-present-tenses",
+    "kind": "grammar",
+    "title": {
+      "ru": "Настоящее время: простое и длительное",
+      "uk": "Теперішній час: простий і тривалий",
+      "en": "Present Simple or Continuous"
+    },
+    "desc": {
+      "ru": "Разбери разницу: «I work» (привычка) и «I'm working» (прямо сейчас). Сделай 8 упражнений, потом скажи вслух 5 пар предложений: что ты делаешь обычно и что делаешь именно сейчас.",
+      "uk": "Розбери різницю: «I work» (звичка) і «I'm working» (просто зараз). Зроби 8 вправ, потім скажи вголос 5 пар речень: що ти робиш зазвичай і що робиш саме зараз.",
+      "en": "Work out the difference between \"I work\" (a habit) and \"I'm working\" (right now). Do 8 exercises, then say 5 pairs of sentences aloud: what you usually do and what you are doing at this moment."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: exercises",
+        "url": "https://www.perfect-english-grammar.com/grammar-exercises.html",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "ESL Lounge: grammar for students",
+        "url": "https://www.esl-lounge.com/student/grammar.php",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Agenda Web: verb exercises",
+        "url": "https://agendaweb.org/verbs-exercises.html",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-to-be-have",
+    "kind": "grammar",
+    "title": {
+      "ru": "To be, have got и there is/are",
+      "uk": "To be, have got і there is/are",
+      "en": "To be, have got and there is/are"
+    },
+    "desc": {
+      "ru": "Выучи по одному предложению каждого типа: «I am…», «She has got…», «There are… in my room». Сделай упражнения на утверждение, вопрос и отрицание, затем опиши вслух свою комнату в 6 предложениях.",
+      "uk": "Вивчи по одному реченню кожного типу: «I am…», «She has got…», «There are… in my room». Зроби вправи на ствердження, питання й заперечення, потім опиши вголос свою кімнату в 6 реченнях.",
+      "en": "Learn one sentence of each kind: \"I am…\", \"She has got…\", \"There are… in my room\". Do exercises on statements, questions and negatives, then describe your room aloud in 6 sentences."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 10,
+      "max": 20
+    },
+    "levels": [
+      "A1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "Cambridge Dictionary: be",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/be",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      },
+      {
+        "title": "ESL Lounge: grammar for students",
+        "url": "https://www.esl-lounge.com/student/grammar.php",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Agenda Web: grammar exercises",
+        "url": "https://agendaweb.org/grammar-exercises.html",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-articles",
+    "kind": "grammar",
+    "title": {
+      "ru": "Артикли: a, an, the и без артикля",
+      "uk": "Артиклі: a, an, the і без артикля",
+      "en": "Articles: a, an, the and none"
+    },
+    "desc": {
+      "ru": "Прочитай правило про один из случаев: первое упоминание (a), уже известное (the), общие понятия (без артикля). Сделай упражнение и перепиши 5 своих предложений, поставив артикли осознанно.",
+      "uk": "Прочитай правило про один із випадків: перша згадка (a), уже відоме (the), загальні поняття (без артикля). Зроби вправу й перепиши 5 своїх речень, ставлячи артиклі свідомо.",
+      "en": "Read the rule for one case: first mention (a), already known (the), general ideas (no article). Do an exercise and rewrite 5 of your own sentences, choosing each article on purpose."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "A1",
+      "A2",
+      "B1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Cambridge Dictionary: a, an and the",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the",
+        "levels": [
+          "A1",
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: articles",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/articles",
+        "levels": [
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Agenda Web: grammar exercises",
+        "url": "https://agendaweb.org/grammar-exercises.html",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-past-tenses",
+    "kind": "grammar",
+    "title": {
+      "ru": "Прошедшее: Past Simple, Continuous и used to",
+      "uk": "Минуле: Past Simple, Continuous і used to",
+      "en": "Past Simple, Past Continuous and used to"
+    },
+    "desc": {
+      "ru": "Выбери один случай: законченное действие (I called), фон (I was walking), привычка в прошлом (I used to). Сделай 8 упражнений и расскажи вслух вчерашний вечер в 6 предложениях, где есть и Simple, и Continuous.",
+      "uk": "Обери один випадок: завершена дія (I called), тло (I was walking), звичка в минулому (I used to). Зроби 8 вправ і розкажи вголос учорашній вечір у 6 реченнях, де є і Simple, і Continuous.",
+      "en": "Pick one case: a finished action (I called), the background (I was walking), a past habit (I used to). Do 8 exercises and tell yesterday evening aloud in 6 sentences using both Simple and Continuous."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "A2",
+      "B1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "Cambridge Dictionary: past simple",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/past-simple",
+        "levels": [
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Perfect English Grammar: exercises",
+        "url": "https://www.perfect-english-grammar.com/grammar-exercises.html",
+        "levels": [
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "BBC Learning English: Lower intermediate course",
+        "url": "https://www.bbc.co.uk/learningenglish/english/course/lower-intermediate",
+        "levels": [
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-comparing",
+    "kind": "grammar",
+    "title": {
+      "ru": "Сравнения: -er, more, as…as",
+      "uk": "Порівняння: -er, more, as…as",
+      "en": "Comparing: -er, more, as…as"
+    },
+    "desc": {
+      "ru": "Выучи три модели: «taller than», «more expensive than», «as fast as» и формы best/worst. Сделай упражнения, затем сравни вслух три города или двух своих знакомых в 6 предложениях.",
+      "uk": "Вивчи три моделі: «taller than», «more expensive than», «as fast as» та форми best/worst. Зроби вправи, потім порівняй уголос три міста чи двох своїх знайомих у 6 реченнях.",
+      "en": "Learn three patterns: \"taller than\", \"more expensive than\", \"as fast as\", plus best/worst. Do the exercises, then compare three cities or two people you know aloud in 6 sentences."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 10,
+      "max": 20
+    },
+    "levels": [
+      "A2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: comparatives",
+        "url": "https://www.perfect-english-grammar.com/comparatives.html",
+        "levels": [
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: comparison",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/comparison",
+        "levels": [
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-modals",
+    "kind": "grammar",
+    "title": {
+      "ru": "Модальные глаголы: can, must, should, have to",
+      "uk": "Модальні дієслова: can, must, should, have to",
+      "en": "Modal verbs: can, must, should, have to"
+    },
+    "desc": {
+      "ru": "Раздели правила на три группы: возможность и умение, обязанность и запрет, совет. Сделай упражнение и придумай 6 советов другу в разных ситуациях, используя should, must и have to по смыслу.",
+      "uk": "Поділи правила на три групи: можливість і вміння, обов'язок і заборона, порада. Зроби вправу й вигадай 6 порад другові в різних ситуаціях, добираючи should, must і have to за змістом.",
+      "en": "Sort the rules into three groups: ability and possibility, obligation and prohibition, advice. Do an exercise and give a friend 6 pieces of advice in different situations, choosing should, must or have to by meaning."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: modal verbs",
+        "url": "https://www.perfect-english-grammar.com/modal-verbs.html",
+        "levels": [
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: modal verbs",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/modal-verbs",
+        "levels": [
+          "A2",
+          "B1",
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-present-perfect",
+    "kind": "grammar",
+    "title": {
+      "ru": "Present Perfect: опыт и результат",
+      "uk": "Present Perfect: досвід і результат",
+      "en": "Present Perfect: experience and result"
+    },
+    "desc": {
+      "ru": "Разбери три применения: «I've been to…» (опыт), «I've lost my keys» (результат сейчас), «I've lived here for 5 years» (срок). Сделай упражнение и скажи вслух 6 предложений о своей жизни, не называя даты.",
+      "uk": "Розбери три застосування: «I've been to…» (досвід), «I've lost my keys» (результат зараз), «I've lived here for 5 years» (термін). Зроби вправу й скажи вголос 6 речень про своє життя, не називаючи дат.",
+      "en": "Break down three uses: \"I've been to…\" (experience), \"I've lost my keys\" (result now), \"I've lived here for 5 years\" (duration). Do an exercise and say 6 sentences about your life aloud, without giving dates."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 25
+    },
+    "levels": [
+      "A2",
+      "B1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: present perfect use",
+        "url": "https://www.perfect-english-grammar.com/present-perfect-use.html",
+        "levels": [
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Perfect English Grammar: present perfect exercise",
+        "url": "https://www.perfect-english-grammar.com/present-perfect-exercise-1.html",
+        "levels": [
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: present perfect simple",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple",
+        "levels": [
+          "A2",
+          "B1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-conditionals",
+    "kind": "grammar",
+    "title": {
+      "ru": "Условные: zero, first и second",
+      "uk": "Умовні: zero, first і second",
+      "en": "Conditionals: zero, first and second"
+    },
+    "desc": {
+      "ru": "Сравни «If it rains, I stay in» (обычно), «If it rains, I'll stay in» (план) и «If I won, I'd travel» (мечта). Сделай упражнения и напиши 6 своих предложений: по два на каждый тип.",
+      "uk": "Порівняй «If it rains, I stay in» (зазвичай), «If it rains, I'll stay in» (план) і «If I won, I'd travel» (мрія). Зроби вправи й напиши 6 своїх речень: по два на кожен тип.",
+      "en": "Compare \"If it rains, I stay in\" (usually), \"If it rains, I'll stay in\" (a plan) and \"If I won, I'd travel\" (a dream). Do the exercises and write 6 sentences of your own: two for each type."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 25
+    },
+    "levels": [
+      "B1",
+      "B2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: first conditional",
+        "url": "https://www.perfect-english-grammar.com/first-conditional.html",
+        "levels": [
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Perfect English Grammar: second conditional",
+        "url": "https://www.perfect-english-grammar.com/second-conditional.html",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: conditionals",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/conditionals",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-passive",
+    "kind": "grammar",
+    "title": {
+      "ru": "Пассив: когда важно действие, а не тот, кто его сделал",
+      "uk": "Пасив: коли важлива дія, а не той, хто її виконав",
+      "en": "The passive: when the action matters more than who did it"
+    },
+    "desc": {
+      "ru": "Найди в новостной заметке или инструкции 5 предложений в пассиве и перепиши их в активе. Затем опиши в пассиве, как делается что-то знакомое (кофе, пицца, релиз приложения), в 5–6 предложениях.",
+      "uk": "Знайди в новинній замітці чи інструкції 5 речень у пасиві й перепиши їх в активі. Потім опиши в пасиві, як робиться щось знайоме (кава, піца, реліз застосунку), у 5–6 реченнях.",
+      "en": "Find 5 passive sentences in a news story or a manual and rewrite them in the active. Then describe in the passive how something familiar is made (coffee, pizza, an app release) in 5–6 sentences."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 25
+    },
+    "levels": [
+      "B1",
+      "B2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Cambridge Dictionary: the passive",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/the-passive",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Perfect English Grammar: exercises",
+        "url": "https://www.perfect-english-grammar.com/grammar-exercises.html",
+        "levels": [
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "VOA Learning English",
+        "url": "https://learningenglish.voanews.com/",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-reported-speech",
+    "kind": "grammar",
+    "title": {
+      "ru": "Косвенная речь",
+      "uk": "Непряма мова",
+      "en": "Reported speech"
+    },
+    "desc": {
+      "ru": "Вспомни разговор за день и перескажи 6 фраз собеседников: «She said she was tired», «He asked if I could help». Следи за сдвигом времён и порядком слов в вопросах, затем проверь себя по упражнению.",
+      "uk": "Згадай розмову за день і перекажи 6 реплік співрозмовників: «She said she was tired», «He asked if I could help». Стеж за зсувом часів і порядком слів у питаннях, потім перевір себе за вправою.",
+      "en": "Recall a conversation from today and report 6 things people said: \"She said she was tired\", \"He asked if I could help\". Watch the tense shift and the word order in questions, then check yourself with an exercise."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "B1",
+      "B2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: reported speech",
+        "url": "https://www.perfect-english-grammar.com/reported-speech.html",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: reported speech",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/reported-speech",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-phrasal-verbs",
+    "kind": "grammar",
+    "title": {
+      "ru": "Фразовые глаголы: значение и порядок слов",
+      "uk": "Фразові дієслова: значення й порядок слів",
+      "en": "Phrasal verbs: meaning and word order"
+    },
+    "desc": {
+      "ru": "Выбери 6 фразовых глаголов по одной теме (работа, поездки, быт). Для каждого запиши пример и отметь, можно ли разделить глагол и частицу («turn it down», но «look after her»). Потом скажи вслух по короткой истории с каждым.",
+      "uk": "Обери 6 фразових дієслів за однією темою (робота, подорожі, побут). Для кожного запиши приклад і познач, чи можна розділити дієслово й частку («turn it down», але «look after her»). Потім скажи вголос коротку історію з кожним.",
+      "en": "Pick 6 phrasal verbs from one theme (work, travel, home life). For each, write an example and note whether the verb and particle can be split (\"turn it down\" but \"look after her\"). Then say a short story with each one aloud."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: phrasal verbs",
+        "url": "https://www.perfect-english-grammar.com/phrasal-verbs.html",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: phrasal verbs",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/phrasal-verbs",
+        "levels": [
+          "B1",
+          "B2",
+          "C1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-relative-clauses",
+    "kind": "grammar",
+    "title": {
+      "ru": "Относительные придаточные: who, which, that, whose",
+      "uk": "Означальні підрядні: who, which, that, whose",
+      "en": "Relative clauses: who, which, that, whose"
+    },
+    "desc": {
+      "ru": "Склей две короткие фразы в одну: «I have a colleague. He speaks four languages» → «I have a colleague who speaks four languages». Сделай 8 таких пар, затем реши, где можно убрать who или that.",
+      "uk": "Склей два короткі речення в одне: «I have a colleague. He speaks four languages» → «I have a colleague who speaks four languages». Зроби 8 таких пар, потім вирішуй, де можна прибрати who чи that.",
+      "en": "Join two short sentences into one: \"I have a colleague. He speaks four languages\" → \"I have a colleague who speaks four languages\". Make 8 such pairs, then decide where who or that can be dropped."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: relative clauses",
+        "url": "https://www.perfect-english-grammar.com/relative-clauses.html",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: relative clauses",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/relative-clauses",
+        "levels": [
+          "B1",
+          "B2",
+          "C1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "grammar-wish-regrets",
+    "kind": "grammar",
+    "title": {
+      "ru": "Сожаления: third conditional, wish и if only",
+      "uk": "Жаль про минуле: third conditional, wish і if only",
+      "en": "Regrets: third conditional, wish and if only"
+    },
+    "desc": {
+      "ru": "Напиши 3 сожаления о прошлом («If I had started earlier, I would have…») и 3 о настоящем («I wish I lived closer»). Сравни время в каждой части и скажи все 6 фраз вслух без запинок.",
+      "uk": "Напиши 3 жалі про минуле («If I had started earlier, I would have…») і 3 про теперішнє («I wish I lived closer»). Порівняй час у кожній частині й скажи всі 6 фраз уголос без запинок.",
+      "en": "Write 3 regrets about the past (\"If I had started earlier, I would have…\") and 3 about the present (\"I wish I lived closer\"). Compare the tense in each part and say all 6 sentences aloud without stumbling."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Perfect English Grammar: third conditional",
+        "url": "https://www.perfect-english-grammar.com/third-conditional.html",
+        "levels": [
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Cambridge Dictionary: wish",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/wish",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "BBC Learning English: Upper intermediate course",
+        "url": "https://www.bbc.co.uk/learningenglish/english/course/upper-intermediate",
+        "levels": [
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "shadow-short-dialogues",
+    "kind": "shadow",
+    "title": {
+      "ru": "Повторяй за диалогом: два голоса",
+      "uk": "Повторюй за діалогом: два голоси",
+      "en": "Shadow a two-voice dialogue"
+    },
+    "desc": {
+      "ru": "Возьми диалог из 6–8 реплик. Сначала повторяй за одним голосом, потом за другим, копируя паузы и интонацию. В конце проговори весь диалог сам за обоих и запиши на диктофон.",
+      "uk": "Візьми діалог із 6–8 реплік. Спершу повторюй за одним голосом, потім за іншим, копіюючи паузи й інтонацію. Наприкінці проговори весь діалог сам за обох і запиши на диктофон.",
+      "en": "Take a dialogue of 6–8 lines. First echo one voice, then the other, copying the pauses and intonation. Finally, say the whole dialogue yourself, both parts, and record it."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2",
+      "B1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "BBC Learning English: Real Easy English",
+        "url": "https://www.bbc.co.uk/learningenglish/english/features/real-easy-english",
+        "levels": [
+          "A1",
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "ELLLO",
+        "url": "https://www.elllo.org/",
+        "levels": [
+          "A1",
+          "A2",
+          "B1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Randall's ESL Cyber Listening Lab",
+        "url": "https://www.esl-lab.com/",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "shadow-sentence-stress",
+    "kind": "shadow",
+    "title": {
+      "ru": "Ударение и ритм фразы",
+      "uk": "Наголос і ритм фрази",
+      "en": "Sentence stress and rhythm"
+    },
+    "desc": {
+      "ru": "Возьми 5 коротких фраз и отметь в каждой ударные слова (обычно смысловые: существительные, глаголы, числа). Прохлопай ритм, потом произнеси так, чтобы ударные слова звучали отчётливо, а остальные быстро и тихо.",
+      "uk": "Візьми 5 коротких фраз і познач у кожній наголошені слова (зазвичай змістові: іменники, дієслова, числа). Відплескай ритм, потім вимов так, щоб наголошені слова звучали виразно, а решта — швидко й тихо.",
+      "en": "Take 5 short sentences and mark the stressed words in each (usually the content words: nouns, verbs, numbers). Clap the rhythm, then say them so the stressed words are clear and the rest are quick and quiet."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 1.5,
+    "resources": [
+      {
+        "title": "BBC Learning English: Pronunciation",
+        "url": "https://www.bbc.co.uk/learningenglish/english/features/pronunciation",
+        "levels": [
+          "A1",
+          "A2",
+          "B1",
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Rachel's English (YouTube)",
+        "url": "https://www.youtube.com/@rachelsenglish",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "shadow-news-reader",
+    "kind": "shadow",
+    "title": {
+      "ru": "Читай вслед за диктором новостей",
+      "uk": "Читай услід за диктором новин",
+      "en": "Shadow a news reader"
+    },
+    "desc": {
+      "ru": "Выбери 1 минуту новостного аудио с текстом. Читай текст вслух одновременно с диктором, стараясь не отставать на словах и держать его темп. Повтори 3 раза, затем запиши себя и сравни.",
+      "uk": "Обери 1 хвилину новинного аудіо з текстом. Читай текст уголос одночасно з диктором, намагаючись не відставати на словах і тримати його темп. Повтори 3 рази, потім запиши себе й порівняй.",
+      "en": "Choose one minute of news audio with a transcript. Read the text aloud at the same time as the reader, keeping up word by word and holding their pace. Repeat 3 times, then record yourself and compare."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 10,
+      "max": 20
+    },
+    "levels": [
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "VOA Learning English",
+        "url": "https://learningenglish.voanews.com/",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      },
+      {
+        "title": "BBC Global News Podcast",
+        "url": "https://www.bbc.co.uk/sounds/brand/p02nq0gn",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "News in Levels",
+        "url": "https://www.newsinlevels.com/",
+        "levels": [
+          "B1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "shadow-talk-paragraph",
+    "kind": "shadow",
+    "title": {
+      "ru": "Один абзац из выступления",
+      "uk": "Один абзац із виступу",
+      "en": "One paragraph of a talk"
+    },
+    "desc": {
+      "ru": "Выбери абзац на 40–60 секунд в выступлении TED с субтитрами. Сначала прослушай с текстом, потом повторяй фраза за фразой, копируя паузы, акценты и эмоцию. Последний прогон — без текста.",
+      "uk": "Обери абзац на 40–60 секунд у виступі TED із субтитрами. Спершу прослухай із текстом, потім повторюй фраза за фразою, копіюючи паузи, акценти й емоцію. Останній прогін — без тексту.",
+      "en": "Choose a 40–60 second paragraph of a TED talk with subtitles. Listen with the text first, then repeat phrase by phrase, copying the pauses, emphasis and emotion. Do the last run without the text."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "TED Talks",
+        "url": "https://www.ted.com/talks",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "YouGlish",
+        "url": "https://youglish.com/",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "shadow-film-scene",
+    "kind": "shadow",
+    "title": {
+      "ru": "Сцена из фильма или сериала",
+      "uk": "Сцена з фільму чи серіалу",
+      "en": "A scene from a film or series"
+    },
+    "desc": {
+      "ru": "Возьми сцену на 1–2 минуты и включи английские субтитры. Повтори реплики одного героя, копируя интонацию и скорость, потом сыграй сцену вслух без звука, только с субтитрами.",
+      "uk": "Візьми сцену на 1–2 хвилини й увімкни англійські субтитри. Повтори репліки одного героя, копіюючи інтонацію та швидкість, потім зіграй сцену вголос без звуку, лише з субтитрами.",
+      "en": "Take a 1–2 minute scene and switch on English subtitles. Repeat one character's lines, copying intonation and speed, then act the scene out loud with the sound off, using only the subtitles."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 20
+    },
+    "levels": [
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "fun",
+      "speaking",
+      "study"
+    ],
+    "weight": 1.5,
+    "resources": [
+      {
+        "title": "Language Reactor (dual subtitles, free tier)",
+        "url": "https://www.languagereactor.com/",
+        "levels": [
+          "B1",
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Learn English With TV Series (YouTube)",
+        "url": "https://www.youtube.com/@LearnEnglishWithTVSeries",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "review-flashcards-5",
+    "kind": "review",
+    "title": {
+      "ru": "Пять минут карточек",
+      "uk": "П'ять хвилин карток",
+      "en": "Five minutes of flashcards"
+    },
+    "desc": {
+      "ru": "Открой раздел с карточками и пройди очередь на сегодня до конца или до 5 минут. Каждую фразу произнеси вслух, прежде чем перевернуть, а две самые трудные запиши в блокнот.",
+      "uk": "Відкрий розділ із картками й пройди сьогоднішню чергу до кінця або до 5 хвилин. Кожну фразу вимов уголос, перш ніж перевернути, а дві найважчі запиши в нотатник.",
+      "en": "Open the flashcards and work through today's queue to the end or for 5 minutes. Say each phrase aloud before turning it over, and write down the two hardest ones in your notebook."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 5,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5
+  },
+  {
+    "id": "review-error-log",
+    "kind": "review",
+    "title": {
+      "ru": "Журнал ошибок",
+      "uk": "Журнал помилок",
+      "en": "Error log"
+    },
+    "desc": {
+      "ru": "Заведи список из 5 своих типичных ошибок (артикль, время, предлог, порядок слов). Для каждой напиши неверную и верную фразу. Сегодня повтори вслух верные варианты и придумай к каждой новый пример из своей жизни.",
+      "uk": "Заведи список із 5 своїх типових помилок (артикль, час, прийменник, порядок слів). Для кожної напиши хибну й правильну фразу. Сьогодні повтори вголос правильні варіанти й придумай до кожної новий приклад зі свого життя.",
+      "en": "Keep a list of your 5 typical mistakes (articles, tenses, prepositions, word order). For each, write a wrong and a correct sentence. Today, repeat the correct versions aloud and make up a new example from your own life for each."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 20
+    },
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2
+  },
+  {
+    "id": "review-listen-again",
+    "kind": "review",
+    "title": {
+      "ru": "Переслушай вчерашнее",
+      "uk": "Переслухай учорашнє",
+      "en": "Listen again to yesterday's audio"
+    },
+    "desc": {
+      "ru": "Включи аудио, которое слушал(а) пару дней назад. Сначала послушай без текста и запиши, сколько теперь понимаешь, потом проверь по тексту. Обычно со второго раза понятно заметно больше: отметь это.",
+      "uk": "Увімкни аудіо, яке слухав(ла) пару днів тому. Спершу послухай без тексту й запиши, скільки тепер розумієш, потім перевір за текстом. Зазвичай удруге зрозуміло помітно більше: відзнач це.",
+      "en": "Play audio you listened to a couple of days ago. First listen without the text and note how much you understand now, then check against the transcript. The second time round you usually understand noticeably more: notice that."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 1.5
+  },
+  {
+    "id": "review-quiz-yourself",
+    "kind": "review",
+    "title": {
+      "ru": "Мини-тест по словам недели",
+      "uk": "Міні-тест зі слів тижня",
+      "en": "Quiz yourself on this week's words"
+    },
+    "desc": {
+      "ru": "Выбери 10 слов или фраз за неделю и закрой английскую часть. Переведи каждое на английский вслух и запиши только те, где замялся. Эти слова повтори ещё раз перед сном.",
+      "uk": "Обери 10 слів чи фраз за тиждень і закрий англійську частину. Переклади кожне англійською вголос і запиши лише ті, де завагався. Ці слова повтори ще раз перед сном.",
+      "en": "Pick 10 words or phrases from this week and cover the English side. Say each one in English aloud, working from your own language, and write down only the ones you hesitated on. Go over those once more before bed."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2
+  },
+  {
+    "id": "review-month",
+    "kind": "review",
+    "title": {
+      "ru": "Итоги месяца",
+      "uk": "Підсумки місяця",
+      "en": "Monthly look back"
+    },
+    "desc": {
+      "ru": "Пролистай записи за месяц и выпиши 10 новых слов, которые уже используешь сам(а), и 3 темы, на которых говорил(а) увереннее. Запиши минуту рассказа об этом месяце и поставь цель на следующий.",
+      "uk": "Прогорни записи за місяць і випиши 10 нових слів, які вже вживаєш сам(а), і 3 теми, на яких говорив(ла) впевненіше. Запиши хвилину розповіді про цей місяць і постав мету на наступний.",
+      "en": "Page through a month of notes and write out 10 new words you now use yourself and 3 topics you spoke about more confidently. Record a one-minute talk about the month and set a goal for the next."
+    },
+    "minutes": {
+      "min": 15,
+      "default": 20,
+      "max": 30
+    },
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 1
+  },
+  {
+    "id": "test-self-recording",
+    "kind": "test",
+    "title": {
+      "ru": "Контрольная запись себя",
+      "uk": "Контрольний запис себе",
+      "en": "Check recording of yourself"
+    },
+    "desc": {
+      "ru": "Раз в месяц запиши на диктофон 1–2 минуты рассказа на одну и ту же тему («Мой обычный день»). Послушай запись прошлого месяца и сегодняшнюю: сравни скорость, паузы и число ошибок, выбери одно улучшение.",
+      "uk": "Раз на місяць запиши на диктофон 1–2 хвилини розповіді на ту саму тему («Мій звичайний день»). Послухай запис минулого місяця й сьогоднішній: порівняй швидкість, паузи й кількість помилок, обери одне покращення.",
+      "en": "Once a month, record 1–2 minutes on the same topic (\"My usual day\"). Listen to last month's recording and today's: compare speed, pauses and the number of mistakes, and choose one improvement."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 10,
+      "max": 20
+    },
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 1
+  },
+  {
+    "id": "test-a1-check",
+    "kind": "test",
+    "title": {
+      "ru": "Проверка на старте: что я уже знаю",
+      "uk": "Перевірка на старті: що я вже знаю",
+      "en": "Starter check: what I already know"
+    },
+    "desc": {
+      "ru": "Пройди короткий бесплатный тест начального уровня. Выпиши темы, где ошибся, и добавь по одному предложению на каждую в «Мои фразы». Через месяц пройди его снова и сравни.",
+      "uk": "Пройди короткий безкоштовний тест початкового рівня. Випиши теми, де помилився, і додай по одному реченню на кожну до «Моїх фраз». Через місяць пройди його знову й порівняй.",
+      "en": "Take a short free test at beginner level. Write down the topics you got wrong and add one sentence for each to your phrases. Take it again in a month and compare."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 25
+    },
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 1,
+    "resources": [
+      {
+        "title": "Cambridge English: Test your English",
+        "url": "https://www.cambridgeenglish.org/test-your-english/",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "EF SET (free standardized test)",
+        "url": "https://www.efset.org/",
+        "levels": [
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "listen-a1-numbers",
+    "kind": "listen",
+    "title": {
+      "ru": "Числа, время, даты на слух",
+      "uk": "Числа, час, дати на слух",
+      "en": "Numbers, times and dates by ear"
+    },
+    "desc": {
+      "ru": "Найди аудио про числа, время или даты (цены, расписание, номер телефона). Слушай и записывай цифрами то, что слышишь, а потом проверь. Повтори те, что сложно различить: 13 и 30, 15 и 50.",
+      "uk": "Знайди аудіо про числа, час чи дати (ціни, розклад, номер телефону). Слухай і записуй цифрами те, що чуєш, а потім перевір. Повтори ті, що важко розрізнити: 13 і 30, 15 і 50.",
+      "en": "Find audio about numbers, times or dates (prices, timetables, phone numbers). Listen and write down in digits what you hear, then check. Repeat the pairs that are hard to tell apart: 13 and 30, 15 and 50."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Randall's ESL Cyber Listening Lab",
+        "url": "https://www.esl-lab.com/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      },
+      {
+        "title": "ELLLO",
+        "url": "https://www.elllo.org/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      },
+      {
+        "title": "ESL Fast: stories",
+        "url": "https://www.eslfast.com/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "vocab-a1-picture-words",
+    "kind": "vocab",
+    "title": {
+      "ru": "Слова для вещей вокруг тебя",
+      "uk": "Слова для речей навколо тебе",
+      "en": "Words for things around you"
+    },
+    "desc": {
+      "ru": "Пройди по комнате или кухне и назови 10 предметов по-английски. Незнакомые слова найди в словаре, послушай произношение и подпиши предметы стикерами. Вечером назови все 10 без подсказок.",
+      "uk": "Пройдися кімнатою чи кухнею й назви 10 предметів англійською. Незнайомі слова знайди в словнику, послухай вимову й підпиши предмети стікерами. Ввечері назви всі 10 без підказок.",
+      "en": "Walk round your room or kitchen and name 10 objects in English. Look up the ones you don't know, listen to the pronunciation and label the objects with sticky notes. In the evening, name all 10 without help."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "Oxford Learner's Dictionaries",
+        "url": "https://www.oxfordlearnersdictionaries.com/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Oxford 3000 and 5000 word lists",
+        "url": "https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Simple English Wikipedia",
+        "url": "https://simple.wikipedia.org/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "speak-a1-self-intro",
+    "kind": "speak",
+    "title": {
+      "ru": "Расскажи о себе в 6 предложениях",
+      "uk": "Розкажи про себе в 6 реченнях",
+      "en": "Introduce yourself in 6 sentences"
+    },
+    "desc": {
+      "ru": "Составь рассказ о себе: имя, откуда ты, чем занимаешься, что любишь, семья, чем занят сегодня. Выучи его почти наизусть и скажи вслух трижды: перед зеркалом, на диктофон и воображаемому собеседнику.",
+      "uk": "Склади розповідь про себе: ім'я, звідки ти, чим займаєшся, що любиш, родина, чим зайнятий сьогодні. Вивчи її майже напам'ять і скажи вголос тричі: перед дзеркалом, на диктофон і уявному співрозмовникові.",
+      "en": "Build a short story about yourself: name, where you are from, what you do, what you like, family, what you are doing today. Learn it almost by heart and say it aloud three times: to the mirror, to a recorder and to an imaginary listener."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "BBC Learning English: Real Easy English",
+        "url": "https://www.bbc.co.uk/learningenglish/english/features/real-easy-english",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Tatoeba: example sentences",
+        "url": "https://tatoeba.org/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "write-a1-short-messages",
+    "kind": "write",
+    "title": {
+      "ru": "Короткие сообщения и открытки",
+      "uk": "Короткі повідомлення й листівки",
+      "en": "Short messages and postcards"
+    },
+    "desc": {
+      "ru": "Напиши 3 коротких сообщения: приглашение другу, просьбу о помощи, благодарность. Каждое — 2–3 предложения простыми словами. Прочитай вслух и поправь всё, что звучит странно.",
+      "uk": "Напиши 3 коротких повідомлення: запрошення другові, прохання про допомогу, подяку. Кожне — 2–3 речення простими словами. Прочитай уголос і виправ усе, що звучить дивно.",
+      "en": "Write 3 short messages: an invitation to a friend, a request for help, a thank-you. Each one is 2–3 sentences in simple words. Read them aloud and fix anything that sounds odd."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Write & Improve (Cambridge)",
+        "url": "https://writeandimprove.com/",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Tatoeba: example sentences",
+        "url": "https://tatoeba.org/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "read-a1-signs-menus",
+    "kind": "read",
+    "title": {
+      "ru": "Вывески, меню и объявления",
+      "uk": "Вивіски, меню й оголошення",
+      "en": "Signs, menus and notices"
+    },
+    "desc": {
+      "ru": "Найди 3 коротких английских текста из жизни: меню кафе, объявление в магазине, расписание. Подчеркни слова, которые уже знаешь, и узнай значение трёх новых. Скажи, что бы ты заказал(а) или сделал(а).",
+      "uk": "Знайди 3 короткі англійські тексти з життя: меню кафе, оголошення в магазині, розклад. Підкресли слова, які вже знаєш, і з'ясуй значення трьох нових. Скажи, що б ти замовив(ла) чи зробив(ла).",
+      "en": "Find 3 short real-life English texts: a café menu, a shop notice, a timetable. Underline the words you already know and look up three new ones. Say what you would order or do."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Simple English Wikipedia",
+        "url": "https://simple.wikipedia.org/",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Wikivoyage English phrasebook",
+        "url": "https://en.wikivoyage.org/wiki/Main_Page",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "News in Levels",
+        "url": "https://www.newsinlevels.com/",
+        "levels": [
+          "A1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "watch-a1-easy-video",
+    "kind": "watch",
+    "title": {
+      "ru": "Видео для начинающих с субтитрами",
+      "uk": "Відео для початківців із субтитрами",
+      "en": "Beginner video with subtitles"
+    },
+    "desc": {
+      "ru": "Выбери ролик на 3–5 минут уровня А1–А2 с английскими субтитрами. Посмотри один раз целиком, потом по кусочкам: останавливай и записывай 5 понятных фраз. Скажи их вслух.",
+      "uk": "Обери ролик на 3–5 хвилин рівня А1–А2 з англійськими субтитрами. Подивись один раз цілком, потім шматочками: зупиняй і записуй 5 зрозумілих фраз. Скажи їх уголос.",
+      "en": "Choose a 3–5 minute video at A1–A2 level with English subtitles. Watch once all the way through, then in pieces: pause and write down 5 phrases you understood. Say them aloud."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "goals": [
+      "fun",
+      "speaking",
+      "study",
+      "travel"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "Learn English with Bob the Canadian",
+        "url": "https://www.youtube.com/@learnenglishwithbob",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Easy English (street interviews)",
+        "url": "https://www.youtube.com/@EasyEnglishVideos",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "BBC Learning English (YouTube)",
+        "url": "https://www.youtube.com/@bbclearningenglish",
+        "levels": [
+          "A1",
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "listen-open-lecture",
+    "kind": "listen",
+    "title": {
+      "ru": "Открытая лекция с конспектом",
+      "uk": "Відкрита лекція з конспектом",
+      "en": "An open lecture with notes"
+    },
+    "desc": {
+      "ru": "Выбери 15–20 минут бесплатной университетской лекции по теме, которая тебе интересна. Слушай с английскими субтитрами и веди конспект на английском: 5 ключевых мыслей. В конце перескажи их вслух за 2 минуты.",
+      "uk": "Обери 15–20 хвилин безкоштовної університетської лекції за темою, яка тобі цікава. Слухай з англійськими субтитрами й роби конспект англійською: 5 ключових думок. Наприкінці перекажи їх уголос за 2 хвилини.",
+      "en": "Choose 15–20 minutes of a free university lecture on a topic you care about. Listen with English subtitles and take notes in English: 5 key ideas. At the end, retell them aloud in 2 minutes."
+    },
+    "minutes": {
+      "min": 15,
+      "default": 20,
+      "max": 40
+    },
+    "levels": [
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "study",
+      "exam",
+      "work-general"
+    ],
+    "weight": 1.5,
+    "resources": [
+      {
+        "title": "MIT OpenCourseWare",
+        "url": "https://ocw.mit.edu/",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Open Yale Courses",
+        "url": "https://oyc.yale.edu/",
+        "levels": [
+          "C1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "read-opinion-essay",
+    "kind": "read",
+    "title": {
+      "ru": "Авторское эссе: позиция и аргументы",
+      "uk": "Авторське есе: позиція й аргументи",
+      "en": "An opinion essay: position and arguments"
+    },
+    "desc": {
+      "ru": "Прочитай одно эссе или колонку на 800–1200 слов. Найди главный тезис, два довода и контраргумент автора, выпиши 5 выражений для спора («it could be argued that…»). Скажи вслух, согласен(на) ли ты и почему.",
+      "uk": "Прочитай одне есе чи колонку на 800–1200 слів. Знайди головну тезу, два аргументи та контраргумент автора, випиши 5 виразів для суперечки («it could be argued that…»). Скажи вголос, чи погоджуєшся ти й чому.",
+      "en": "Read one essay or column of 800–1200 words. Find the main claim, two supporting points and the author's counterargument, and note 5 phrases for arguing (\"it could be argued that…\"). Say aloud whether you agree and why."
+    },
+    "minutes": {
+      "min": 15,
+      "default": 20,
+      "max": 30
+    },
+    "levels": [
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "study",
+      "exam",
+      "work-general",
+      "speaking"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "The Conversation",
+        "url": "https://theconversation.com/",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "Aeon",
+        "url": "https://aeon.co/",
+        "levels": [
+          "C1"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "watch-documentary",
+    "kind": "watch",
+    "title": {
+      "ru": "Документальный фильм по частям",
+      "uk": "Документальний фільм частинами",
+      "en": "A documentary in short chunks"
+    },
+    "desc": {
+      "ru": "Смотри документальный ролик по 10 минут с английскими субтитрами. После каждого куска поставь на паузу и перескажи вслух, что узнал(а), в 3 предложениях. Выпиши 5 слов по теме и используй их в пересказе.",
+      "uk": "Дивися документальний ролик по 10 хвилин з англійськими субтитрами. Після кожного шматка постав на паузу й перекажи вголос, що дізнався(лась), у 3 реченнях. Випиши 5 слів за темою й використай їх у переказі.",
+      "en": "Watch a documentary in 10-minute chunks with English subtitles. After each chunk, pause and retell aloud what you learned in 3 sentences. Write down 5 topic words and use them in your retelling."
+    },
+    "minutes": {
+      "min": 15,
+      "default": 20,
+      "max": 40
+    },
+    "levels": [
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "fun",
+      "study",
+      "speaking"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "DW Documentary (YouTube)",
+        "url": "https://www.youtube.com/@DWDocumentary",
+        "levels": [
+          "B1",
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "CrashCourse (YouTube)",
+        "url": "https://www.youtube.com/@Crashcourse",
+        "levels": [
+          "B1",
+          "B2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "speak-a2-daily-routine",
+    "kind": "speak",
+    "title": {
+      "ru": "Мой день: от подъёма до сна",
+      "uk": "Мій день: від підйому до сну",
+      "en": "My day from waking to sleeping"
+    },
+    "desc": {
+      "ru": "Расскажи вслух свой обычный день за 2 минуты: когда встаёшь, что делаешь, где бываешь, когда ложишься. Используй слова-связки first, then, after that, in the evening. Запиши и найди 3 места, где можно сказать точнее.",
+      "uk": "Розкажи вголос свій звичайний день за 2 хвилини: коли встаєш, що робиш, де буваєш, коли лягаєш. Використай сполучні слова first, then, after that, in the evening. Запиши й знайди 3 місця, де можна сказати точніше.",
+      "en": "Tell your usual day aloud in 2 minutes: when you get up, what you do, where you go, when you go to bed. Use the linking words first, then, after that, in the evening. Record it and find 3 places where you could be more exact."
+    },
+    "minutes": {
+      "min": 5,
+      "default": 10,
+      "max": 15
+    },
+    "levels": [
+      "A2",
+      "B1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2.5,
+    "resources": [
+      {
+        "title": "BBC Learning English: Lower intermediate course",
+        "url": "https://www.bbc.co.uk/learningenglish/english/course/lower-intermediate",
+        "levels": [
+          "A2"
+        ],
+        "free": true
+      },
+      {
+        "title": "Tatoeba: example sentences",
+        "url": "https://tatoeba.org/",
+        "levels": [
+          "A2"
+        ],
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "listen-bbc-programme",
+    "kind": "listen",
+    "title": {
+      "ru": "Радиопередача: главная мысль и детали",
+      "uk": "Радіопередача: головна думка й деталі",
+      "en": "A radio programme: main idea and details"
+    },
+    "desc": {
+      "ru": "Послушай 10–15 минут радиопередачи или дискуссии. Первый раз — только чтобы понять, о чём она, потом запиши 3 факта и одно мнение, которое прозвучало. Скажи вслух, что бы ты добавил(а) к разговору.",
+      "uk": "Послухай 10–15 хвилин радіопередачі чи дискусії. Перший раз — лише щоб зрозуміти, про що вона, потім запиши 3 факти й одну думку, що прозвучала. Скажи вголос, що б ти додав(ла) до розмови.",
+      "en": "Listen to 10–15 minutes of a radio programme or discussion. The first time just to see what it is about, then note 3 facts and one opinion that was expressed. Say aloud what you would add to the conversation."
+    },
+    "minutes": {
+      "min": 10,
+      "default": 15,
+      "max": 30
+    },
+    "levels": [
+      "B2",
+      "C1"
+    ],
+    "goals": [
+      "*"
+    ],
+    "weight": 2,
+    "resources": [
+      {
+        "title": "BBC Sounds",
+        "url": "https://www.bbc.co.uk/sounds",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      },
+      {
+        "title": "BBC Global News Podcast",
+        "url": "https://www.bbc.co.uk/sounds/brand/p02nq0gn",
+        "levels": [
+          "B2",
+          "C1"
+        ],
+        "free": true
+      }
+    ]
   }
 ]
