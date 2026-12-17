@@ -21,19 +21,20 @@ describe("motivation layer", () => {
   });
   afterEach(cleanup);
 
-  it("shows last week's report once, then the new stations", async () => {
+  // lazy chunks (report, stations) can take over a second under a full parallel run
+  it("shows last week's report once, then the new stations", { timeout: 20000 }, async () => {
     render(<App />);
-    expect(await screen.findByRole("dialog", { name: "Your week" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Your week" }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText("150")).toBeTruthy();
     expect(screen.getByText("Week goal reached")).toBeTruthy();
     expect(localStorage.getItem(KEYS.weekSeen)).toBe(JSON.stringify(mondayOf(today)));
     fireEvent.click(screen.getByRole("button", { name: "Let's go" }));
-    expect(await screen.findByRole("dialog", { name: /New stations/ })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: /New stations/ }, { timeout: 5000 })).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(KEYS.awards)!)).toMatchObject({ "first-day": today, "clean-week": today });
     cleanup();
     // next open: nothing pops up again
     render(<App />);
-    await screen.findByText("Today's plan");
+    await screen.findByText("Today's plan", undefined, { timeout: 5000 });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("region", { name: "Week goal" })).toBeTruthy();
   });
