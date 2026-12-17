@@ -48,7 +48,9 @@ export function isStandalone(): boolean {
 /** iPhone/iPad (iPadOS reports itself as a Mac with touch). Install there only by «Поделиться → На экран Домой». */
 export function isIos(): boolean {
   if (typeof navigator === "undefined") return false;
-  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const ua = navigator.userAgent;
+  if (/Android/.test(ua)) return false;
+  return /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
 export async function install(): Promise<boolean> {

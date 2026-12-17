@@ -11,6 +11,8 @@ import {
 import { PlacementRun, PlacementSummary } from "../setup/Placement";
 import DataTransfer from "../components/DataTransfer";
 import ShareButton from "../share/ShareButton";
+import { InstallCard, ReminderCard } from "../pwa/PwaCards";
+import { clearReminders } from "../pwa/reminders";
 import { nextLevel } from "../options";
 import { LEVELS } from "../types";
 
@@ -71,13 +73,15 @@ export default function Settings() {
           <p className="ob-total">{weeklyHours(t, profile.minutesPerDay, profile.schedule, profile.weekendStyle)}</p>
         </section>
 
-        <section className="card" style={sec(2)}>
+        <ReminderCard style={sec(2)} />
+
+        <section className="card" style={sec(3)}>
           <Field label={t.t("p.goals")}>
             <GoalsPicker t={t} value={profile.goals} onChange={(g) => save({ goals: g })} />
           </Field>
         </section>
 
-        <section className="card" style={sec(3)}>
+        <section className="card" style={sec(4)}>
           <Field label={t.t("set.interests")} hint={t.t("ob.interests.sub")}>
             <Chips items={TOPIC_TAGS} value={profile.interests} onChange={(x) => save({ interests: x })} label={t.t("set.interests")} name={tagName(t)} />
           </Field>
@@ -86,7 +90,7 @@ export default function Settings() {
           </Field>
         </section>
 
-        <section className="card" style={sec(4)}>
+        <section className="card" style={sec(5)}>
           <Field label={t.t("set.lang")}>
             <LangPicker value={profile.uiLang} onChange={(l) => updateProfile({ uiLang: l })} label={t.t("set.lang")} />
           </Field>
@@ -98,17 +102,19 @@ export default function Settings() {
           </Field>
         </section>
 
-        <DataTransfer style={sec(5)} />
+        <InstallCard style={sec(6)} />
 
-        <section className="card share-card" style={sec(6)}>
+        <DataTransfer style={sec(7)} />
+
+        <section className="card share-card" style={sec(8)}>
           <Field label={t.t("sh.button")} hint={t.t("sh.lead")}><ShareButton /></Field>
         </section>
 
-        <section className="card danger" style={sec(6)}>
+        <section className="card danger" style={sec(9)}>
           <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />
           {sure ? (
             <div className="row confirm">
-              <button type="button" className="pill is-danger" onClick={reset}>{t.t("set.resetSure")}</button>
+              <button type="button" className="pill is-danger" onClick={() => { clearReminders(); reset(); }}>{t.t("set.resetSure")}</button>
               <button type="button" className="pill ghost" onClick={() => setSure(false)}>{t.t("set.cancel")}</button>
             </div>
           ) : <button type="button" className="pill" onClick={() => setSure(true)}>{t.t("set.reset")}</button>}

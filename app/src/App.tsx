@@ -11,6 +11,7 @@ import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
 import Motivation from "./motivation/Motivation";
 import { ImportLink } from "./components/DataTransfer";
+import PwaLayer from "./pwa/PwaLayer";
 import { useFirstShow } from "./components/motion";
 import { useSnapshotRoute, pageMod } from "./share/route";
 
@@ -118,6 +119,7 @@ export default function App() {
         <Motivation />
         <Toast toast={state.toast} />
         <ImportLink />
+        <PwaLayer />
       </div>
     </AppContext.Provider>
   );
