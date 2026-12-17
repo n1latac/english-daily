@@ -35,7 +35,7 @@ function Gapped({ text }: { text: string }) {
 }
 
 export function PlacementRun({ t, lang, seed, onDone, onQuit, options }: {
-  t: T; lang: UiLang; seed: string; onDone(r: PlacementResult): void; onQuit(): void;
+  t: T; lang: UiLang; seed: string; onDone(r: PlacementResult, askedIds: string[]): void; onQuit(): void;
   /** Fewer questions, another first level: the monthly re-check (P3-2). Read once, at the start. */
   options?: Partial<PlacementOptions>;
 }) {
@@ -60,7 +60,7 @@ export function PlacementRun({ t, lang, seed, onDone, onQuit, options }: {
 
   const q = useMemo(() => (state ? nextQuestion(state) : null), [state]);
   useEffect(() => {
-    if (state && !q && !done.current) { done.current = true; onDone(result(state)); }
+    if (state && !q && !done.current) { done.current = true; onDone(result(state), state.answers.map((a) => a.id)); }
   }, [state, q, onDone]);
   useEffect(() => {
     if (q?.format === "listening") { setSpeaking(true); speak(q, () => setSpeaking(false)); }

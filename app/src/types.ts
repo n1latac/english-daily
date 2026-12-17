@@ -63,7 +63,7 @@ export interface Profile {
   /** Skills from the last level test and the phrase queue; the plan leans on them (engine/adapt.ts). */
   skills?: SkillSnapshot;
   /** Monthly level re-check (P3-2): last test date, snooze, and how many times the level went up. */
-  recheck?: { last: DateKey; snooze?: DateKey; ups?: number };
+  recheck?: { last: DateKey; snooze?: DateKey; ups?: number; /** ids of the questions asked in earlier re-checks, oldest first */ seen?: string[] };
 }
 
 export type SkillId = "grammar" | "vocab" | "reading" | "listening";

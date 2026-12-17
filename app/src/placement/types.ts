@@ -43,6 +43,8 @@ export interface PlacementOptions {
   stopConfidence: number;
   /** Level of the first question. Default B1; a re-check starts at the learner's own level. */
   startLevel?: Level;
+  /** Ids asked in earlier tests, oldest first: the picker prefers questions that were not asked, then the longest ago. */
+  seen?: string[];
 }
 
 /** `choice: null` means "I don't know": counted as wrong, removes guessing. */

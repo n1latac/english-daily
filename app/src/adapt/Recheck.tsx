@@ -13,20 +13,23 @@ import Station from "../motivation/Station";
 import { announce } from "../components/announce";
 import { EASE, play, sparks, vibrate } from "../components/motion";
 
+/** Question ids remembered between re-checks: more than the bank, so the oldest are forgotten and come back. */
+const SEEN_KEEP = 140;
+
 type Stage = "intro" | "run" | "result";
 
 export default function Recheck() {
   const { t, profile, todayKey, updateProfile, notify } = useApp();
   const [stage, setStage] = useState<Stage>("intro");
   const [res, setRes] = useState<PlacementResult | null>(null);
-  const options = useMemo(() => ({ ...RECHECK_QUESTIONS, startLevel: profile.level }), [profile.level]);
+  const options = useMemo(() => ({ ...RECHECK_QUESTIONS, startLevel: profile.level, seen: profile.recheck?.seen }), [profile.level, profile.recheck?.seen]);
   const home = () => { location.hash = "#today"; };
 
-  const onDone = useCallback((r: PlacementResult) => {
+  const onDone = useCallback((r: PlacementResult, ids: string[]) => {
     setRes(r);
     setStage("result");
     // skills are saved at once; the level waits for the learner's choice
-    updateProfile({ skills: skillsFrom(r, todayKey, profile.skills), recheck: { ...profile.recheck, last: todayKey } });
+    updateProfile({ skills: skillsFrom(r, todayKey, profile.skills), recheck: { ...profile.recheck, last: todayKey, seen: [...(profile.recheck?.seen ?? []).filter((x) => !ids.includes(x)), ...ids].slice(-SEEN_KEEP) } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todayKey]);
 

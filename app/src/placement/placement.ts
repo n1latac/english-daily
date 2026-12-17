@@ -80,9 +80,20 @@ export function nextQuestion(state: PlacementState): PlacementQuestion | null {
   // Balance skills: take the skill asked least so far, then a seeded pick inside it.
   const askedBySkill = countBySkill(state);
   const minAsked = Math.min(...pool.map((q) => askedBySkill[q.skill]));
-  const candidates = pool
+  let candidates = pool
     .filter((q) => askedBySkill[q.skill] === minAsked)
     .sort((x, y) => (x.id < y.id ? -1 : 1));
+  // Recency: prefer questions never asked before, then the ones asked longest ago.
+  const seen = state.options.seen;
+  if (seen?.length) {
+    const rank = (q: PlacementQuestion) => seen.indexOf(q.id);
+    const fresh = candidates.filter((q) => rank(q) < 0);
+    if (fresh.length) candidates = fresh;
+    else {
+      const oldest = Math.min(...candidates.map(rank));
+      candidates = candidates.filter((q) => rank(q) === oldest);
+    }
+  }
   const rnd = rng(`${state.seed}:${state.answers.length}`);
   return candidates[Math.floor(rnd * candidates.length)];
 }

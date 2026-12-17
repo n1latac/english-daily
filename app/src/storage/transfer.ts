@@ -150,7 +150,7 @@ export function sanitizeProfile(raw: unknown): Profile | null {
     out.skills = { at: p.skills.at, weak: sk(p.skills.weak), strong: sk(p.skills.strong), ...(p.skills.backlog === true ? { backlog: true } : {}) };
   }
   if (isObj(p.recheck) && isKey(p.recheck.last)) {
-    out.recheck = { last: p.recheck.last, ...(isKey(p.recheck.snooze) ? { snooze: p.recheck.snooze } : {}), ...(Number.isInteger(p.recheck.ups) && (p.recheck.ups as number) > 0 ? { ups: p.recheck.ups as number } : {}) };
+    out.recheck = { last: p.recheck.last, ...(isKey(p.recheck.snooze) ? { snooze: p.recheck.snooze } : {}), ...(Number.isInteger(p.recheck.ups) && (p.recheck.ups as number) > 0 ? { ups: p.recheck.ups as number } : {}), ...(Array.isArray(p.recheck.seen) && p.recheck.seen.length ? { seen: p.recheck.seen.filter((x): x is string => typeof x === "string").slice(-200) } : {}) };
   }
   if (out.goals.length === 0) out.goals = d.goals;
   if (out.schedule.length === 0) out.schedule = d.schedule;
