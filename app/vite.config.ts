@@ -1,6 +1,9 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 
 /**
  * BASE_PATH — where the site lives on the host. Locally and by default it is "/";
@@ -49,9 +52,61 @@ function htmlExtras(): Plugin {
   };
 }
 
+/**
+ * Service worker (P2-1), without a library: src/pwa/sw.ts is bundled on its own into
+ * dist/sw.js after the app is written, with the list of every output file to precache
+ * and a version = hash of their contents (a new deploy → a new worker → «обновить»).
+ * Not in dev: the dev server has no worker, so nothing is cached while you edit.
+ */
+const NO_PRECACHE = new Set(["sw.js", "404.html", "og.png", "robots.txt"]);
+
+function pwa(): Plugin {
+  let outDir = "dist", root = ".";
+  return {
+    name: "english-daily:pwa",
+    apply: "build",
+    configResolved(c) { root = c.root; outDir = resolve(c.root, c.build.outDir); },
+    async writeBundle() {
+      const files: string[] = [];
+      const walk = (dir: string) => {
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+          const p = join(dir, e.name);
+          if (e.isDirectory()) walk(p);
+          else files.push(relative(outDir, p).split("\\").join("/"));
+        }
+      };
+      walk(outDir);
+      // licences, maps and the store screenshots are never needed offline
+      const list = files.filter((f) => !NO_PRECACHE.has(f) && !/\.(map|txt)$/.test(f) && !f.startsWith("screenshots/")).sort();
+      const hash = createHash("sha256");
+      for (const f of list) hash.update(f).update(readFileSync(join(outDir, f)));
+      const version = hash.digest("hex").slice(0, 12);
+      const urls = list.map((f) => (f === "index.html" ? "./" : f));
+
+      const { build } = await import("vite");
+      const out = await build({
+        configFile: false,
+        logLevel: "warn",
+        build: {
+          write: false,
+          emptyOutDir: false,
+          target: "es2020",
+          minify: true,
+          lib: { entry: resolve(root, "src/pwa/sw.ts"), formats: ["iife"], name: "edsw", fileName: () => "sw.js" },
+        },
+      });
+      const res = Array.isArray(out) ? out[0] : out;
+      const chunk = "output" in res ? res.output.find((o) => o.type === "chunk") : undefined;
+      if (!chunk || chunk.type !== "chunk") throw new Error("pwa: service worker build failed");
+      const code = `self.__PRECACHE=${JSON.stringify(urls)};\n` + chunk.code.replaceAll("__VERSION__", version);
+      writeFileSync(join(outDir, "sw.js"), code);
+    },
+  };
+}
+
 export default defineConfig({
   base,
-  plugins: [react(), htmlExtras()],
+  plugins: [react(), htmlExtras(), pwa()],
   build: {
     target: "es2022",
     cssCodeSplit: true,
