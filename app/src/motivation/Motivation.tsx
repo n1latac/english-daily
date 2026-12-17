@@ -17,9 +17,9 @@ export function openReport(weekStart: string) {
 }
 
 export default function Motivation() {
-  const { todayKey } = useApp();
+  const { todayKey, profile } = useApp();
   const { list } = useAwards();
-  const { fresh, clear } = useFreshAwards(list, todayKey);
+  const { fresh, clear } = useFreshAwards(list, todayKey, profile.placedAt);
   const rep = useWeekReport();
 
   useEffect(() => {

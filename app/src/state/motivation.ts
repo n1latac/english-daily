@@ -34,21 +34,40 @@ export function useAwards(dates: AwardDates = loadAwardDates()) {
 }
 
 /**
+ * Dates the newly earned achievements and says which of them to celebrate. The «starting point»
+ * station of a learner who took the level test before it existed (placedAt in the past) gets the
+ * test day and no celebration. Pure: no storage, no state.
+ */
+export function settleAwards(list: Achievement[], dates: AwardDates, todayKey: DateKey, placedAt?: DateKey) {
+  const next: AwardDates = { ...dates };
+  const fresh: AchievementId[] = [];
+  for (const a of list) {
+    if (!a.earned || next[a.id]) continue;
+    if (a.id === "placement" && placedAt && placedAt < todayKey) {
+      next[a.id] = placedAt;
+      continue;
+    }
+    next[a.id] = todayKey;
+    fresh.push(a.id);
+  }
+  return { dates: next, fresh };
+}
+
+/**
  * Achievements earned since the last look: stores their date and returns them once
  * for the celebration. An achievement that is lost (a mark undone) and earned again is not celebrated twice.
  */
-export function useFreshAwards(list: Achievement[], todayKey: DateKey) {
+export function useFreshAwards(list: Achievement[], todayKey: DateKey, placedAt?: DateKey) {
   const [fresh, setFresh] = useState<AchievementId[]>([]);
   const key = list.filter((a) => a.earned).map((a) => a.id).join();
   useEffect(() => {
-    const dates = loadAwardDates();
-    const add = list.filter((a) => a.earned && !dates[a.id]).map((a) => a.id);
-    if (!add.length) return;
-    for (const id of add) dates[id] = todayKey;
+    const before = loadAwardDates();
+    const { dates, fresh: add } = settleAwards(list, before, todayKey, placedAt);
+    if (JSON.stringify(dates) === JSON.stringify(before)) return;
     writeKey(KEYS.awards, dates);
-    setFresh((f) => [...f, ...add.filter((id) => !f.includes(id))]);
+    if (add.length) setFresh((f) => [...f, ...add.filter((id) => !f.includes(id))]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, todayKey]);
+  }, [key, todayKey, placedAt]);
   return { fresh, clear: () => setFresh([]) };
 }
 
