@@ -10,6 +10,7 @@ import {
 } from "../setup/fields";
 import { PlacementRun, PlacementSummary } from "../setup/Placement";
 import DataTransfer from "../components/DataTransfer";
+import ShareButton from "../share/ShareButton";
 import { nextLevel } from "../options";
 import { LEVELS } from "../types";
 
@@ -98,6 +99,10 @@ export default function Settings() {
         </section>
 
         <DataTransfer style={sec(5)} />
+
+        <section className="card share-card" style={sec(6)}>
+          <Field label={t.t("sh.button")} hint={t.t("sh.lead")}><ShareButton /></Field>
+        </section>
 
         <section className="card danger" style={sec(6)}>
           <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />

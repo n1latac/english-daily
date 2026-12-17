@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useApp } from "../state/context";
 import { useStatsView } from "../state/views";
 import Bar from "../components/Bar";
+import ShareButton from "../share/ShareButton";
 
 export default function StatsView() {
   const { t } = useApp();
@@ -12,7 +13,7 @@ export default function StatsView() {
   ];
   return (
     <>
-      <div className="screen-head"><h1 className="h1">{t.t("tab.stats")}</h1></div>
+      <div className="screen-head"><h1 className="h1">{t.t("tab.stats")}</h1><ShareButton /></div>
       <div className="tiles">
         {tiles.map(([v, l], i) => <div className="card stat" key={l} style={{ "--i": i } as CSSProperties}><b>{v}</b><span>{l}</span></div>)}
       </div>

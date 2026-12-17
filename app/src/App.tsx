@@ -10,6 +10,7 @@ import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
 import { ImportLink } from "./components/DataTransfer";
 import { useFirstShow } from "./components/motion";
+import { useSnapshotRoute, pageMod } from "./share/route";
 
 // Settings and the placement test are rarely opened: their own chunk, loaded when needed (or when
 // the pointer or focus reaches the settings link). Not React.lazy: a Suspense fallback is held on
@@ -75,6 +76,13 @@ export default function App() {
     else if (boot.phase === "ready" && wasOnboarding.current) { wasOnboarding.current = false; main.current?.focus({ preventScroll: true }); }
   }, [boot.phase]);
 
+  // a shared progress snapshot (#/p/…) is shown with or without a profile, never under the onboarding
+  const snapshot = useSnapshotRoute();
+  if (snapshot.payload) {
+    return snapshot.ready && pageMod
+      ? <pageMod.default payload={snapshot.payload} hasProfile={boot.phase === "ready"} viewerLang={boot.phase === "ready" ? boot.state.profile.uiLang : null} Theme={ThemeButton} />
+      : <div className="loading" aria-busy="true"><i /></div>;
+  }
   if (boot.phase === "loading") return <div className="loading" aria-busy="true"><i /></div>;
   if (boot.phase === "onboarding") return <Onboarding first={first} content={boot.content} todayKey={boot.todayKey} onFinish={boot.finish} />;
   const state = boot.state;
