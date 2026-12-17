@@ -32,7 +32,7 @@
 .fc.is-flipped .fc-face.back > * { animation: rise var(--t-mid) var(--ease-out) both; animation-delay: 220ms; }
 .fc.is-flipped .fc-face.back > :nth-child(2) { animation-delay: 270ms; }
 .fc-tint { position: absolute; top: 18px; padding: 6px 12px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; }
-.fc-tint.l { left: 18px; background: var(--c-here); color: #fff; transform: rotate(-8deg); }
+.fc-tint.l { left: 18px; background: var(--c-here-ink); color: var(--c-on-here); transform: rotate(-8deg); }
 .fc-tint.r { right: 18px; background: var(--c-accent); color: var(--c-on-accent); transform: rotate(8deg); }
 
 /* ▶ озвучка: «дышит», пока говорит */
@@ -53,7 +53,7 @@
 .grade small { font: 500 13px/1 var(--f-serif); color: var(--c-ink-2); }
 .grade:active { transform: scale(.94); }
 .grade:disabled { opacity: .5; }
-.grade.g1 { --g: 1; box-shadow: inset 0 0 0 1.5px var(--c-here); } .grade.g1 b { color: var(--c-here); }
+.grade.g1 { --g: 1; box-shadow: inset 0 0 0 1.5px var(--c-here); } .grade.g1 b { color: var(--c-here-ink); }
 .grade.g2 { --g: 2; } .grade.g4 { --g: 4; }
 .grade.g3 { --g: 3; background: var(--c-accent); box-shadow: none; color: var(--c-on-accent); } .grade.g3 small { color: inherit; opacity: .8; }
 @media (hover: hover) { .grade:hover { transform: translateY(-1px); } .grade:active { transform: scale(.94); } }
@@ -73,7 +73,7 @@
 .ph-empty h2 { margin: 0; }
 
 /* ---------- настройки повторения ---------- */
-.ph-settings summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; font: 600 17px/1.2 var(--f-serif); min-height: 28px; }
+.ph-settings summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; font: 600 17px/1.2 var(--f-serif); min-height: var(--tap); }
 .ph-settings summary::-webkit-details-marker { display: none; }
 .ph-settings .chev { width: 18px; height: 18px; color: var(--c-ink-2); transition: transform var(--t-mid) var(--ease-out); }
 .ph-settings[open] .chev { transform: rotate(180deg); }
@@ -110,7 +110,7 @@
 .ph-item .speak { top: 50%; bottom: auto; left: auto; right: 8px; margin: -22px 0 0; }
 .ph-item.is-edit { animation: rise var(--t-mid) var(--ease-out) both; }
 .ph-edit { display: grid; gap: 10px; padding: 14px 16px; }
-.pill.danger { color: var(--c-here); margin-left: auto; }
+.pill.danger { color: var(--c-here-ink); margin-left: auto; }
 .undo-bar { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: var(--r-pill); background: var(--c-ink); color: var(--c-bg); font-size: var(--fs-small);
   animation: rise var(--t-mid) var(--ease-out) both; }
 .undo-bar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

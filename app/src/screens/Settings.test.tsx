@@ -21,6 +21,23 @@ describe("settings and day edits", () => {
   });
   afterEach(cleanup);
 
+  it("theme: system, light or dark; the header button stays in step", async () => {
+    render(<App />);
+    await screen.findByText("Today's plan");
+    await go("#settings");
+    const group = await screen.findByRole("group", { name: "Theme" }, { timeout: 5000 });
+    expect(within(group).getByRole("button", { name: "System" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(group).getByRole("button", { name: "Dark" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("ed-theme")).toBe("dark");
+    fireEvent.click(screen.getByTestId("theme-toggle"));
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(within(group).getByRole("button", { name: "Light" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(group).getByRole("button", { name: "System" }));
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(localStorage.getItem("ed-theme")).toBeNull();
+  });
+
   it("changes the plan from today and keeps the past", async () => {
     render(<App />);
     await screen.findByText("Today's plan");

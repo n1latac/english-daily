@@ -40,8 +40,6 @@
 .flakes { display: inline-flex; gap: 2px; }
 .flakes svg { width: 16px; height: 16px; color: var(--c-line); transition: color var(--t-mid), transform var(--t-mid) var(--ease-pop); }
 .flakes svg.on { color: var(--c-m2); transform: rotate(30deg); }
-.link-btn { min-height: 36px; font-size: var(--fs-small); font-weight: 600; color: var(--c-accent); border-radius: var(--r-s); transition: transform var(--t-tap) var(--ease-out); }
-.link-btn:active { transform: scale(.96); }
 .goal-hint { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); animation: rise var(--t-mid) var(--ease-out) both; }
 @media (max-width: 899px) { .today .goal { order: 5; } }
 
@@ -141,7 +139,7 @@
 .award-all { display: inline-flex; align-items: center; text-decoration: none; animation: rise 420ms var(--ease-out) 1300ms both; }
 
 /* ---- adaptive plan (P3-2) ---- */
-.ad-tag { display: flex !important; align-items: center; gap: 6px; -webkit-line-clamp: unset !important; color: var(--c-accent-ink, var(--c-accent)); font-weight: 600 !important; }
+.ad-tag { display: flex !important; align-items: center; gap: 6px; -webkit-line-clamp: unset !important; color: var(--c-accent); font-weight: 600 !important; }
 .ad-tag::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); animation: pop 380ms var(--ease-pop) 200ms both; }
 .ad-hint { display: grid; gap: 10px; margin-top: 14px; padding: 14px 16px; animation: rise 520ms var(--ease-out) both; }
 .ad-hint b { font: 600 19px/1.2 var(--f-serif); }

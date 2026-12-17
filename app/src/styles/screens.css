@@ -3,7 +3,7 @@
 .app { max-width: var(--page-max); margin: 0 auto;
   padding: max(10px, var(--safe-t)) max(18px, var(--safe-r)) calc(96px + var(--safe-b)) max(18px, var(--safe-l)); }
 .top { display: flex; align-items: center; gap: 10px; padding: 6px 0 4px; }
-.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; color: var(--c-ink); text-decoration: none; }
+.logo { display: flex; align-items: center; gap: 10px; min-height: var(--tap); font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; color: var(--c-ink); text-decoration: none; }
 .logo svg { width: 34px; height: 18px; }
 .top .icon-btn { margin-left: auto; }
 .loading { min-height: 60dvh; display: grid; place-items: center; }

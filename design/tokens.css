@@ -14,6 +14,8 @@
   --c-on-accent: #ffffff;   /* текст на акценте */
   --c-accent-soft: color-mix(in srgb, var(--c-accent) 16%, transparent); /* полоса серии */
   --c-here: #e8502f;        /* «сегодня», фокус */
+  --c-here-ink: #b83a1c;    /* текст цветом «сегодня» и фон под белым текстом: AA 4.9:1 (сам --c-here — 3.2:1, только графика) */
+  --c-on-here: #ffffff;
   --c-scrim: rgba(12, 14, 30, .4);
 
   /* цвета месяцев: календарь, карта года, легенда */
@@ -71,7 +73,7 @@
 [data-theme="dark"] {
   --c-bg: #17181c; --c-surface: #212227; --c-ink: #ebe7df; --c-ink-2: #a39e95;
   --c-line: #34353c; --c-track: #2f3037;
-  --c-accent: #8c9ef0; --c-on-accent: #15161a; --c-here: #ef8a6a; --c-scrim: rgba(0, 0, 0, .5);
+  --c-accent: #8c9ef0; --c-on-accent: #15161a; --c-here: #ef8a6a; --c-here-ink: #ef8a6a; --c-on-here: #17181c; --c-scrim: rgba(0, 0, 0, .5);
   --c-m1: #8c9ef0; --c-m2: #82b2dc; --c-m3: #63b8a2; --c-m4: #9dc27a;
   --c-m5: #e0bd66; --c-m6: #e99c66; --c-m7: #e48478; --c-m8: #dc86aa;
   --c-m9: #b598dc; --c-m10: #c49d7a; --c-m11: #72b3bc; --c-m12: #9ba6e4;
@@ -82,7 +84,7 @@
   :root:not([data-theme]) {
     --c-bg: #17181c; --c-surface: #212227; --c-ink: #ebe7df; --c-ink-2: #a39e95;
     --c-line: #34353c; --c-track: #2f3037;
-    --c-accent: #8c9ef0; --c-on-accent: #15161a; --c-here: #ef8a6a; --c-scrim: rgba(0, 0, 0, .5);
+    --c-accent: #8c9ef0; --c-on-accent: #15161a; --c-here: #ef8a6a; --c-here-ink: #ef8a6a; --c-on-here: #17181c; --c-scrim: rgba(0, 0, 0, .5);
     --c-m1: #8c9ef0; --c-m2: #82b2dc; --c-m3: #63b8a2; --c-m4: #9dc27a;
     --c-m5: #e0bd66; --c-m6: #e99c66; --c-m7: #e48478; --c-m8: #dc86aa;
     --c-m9: #b598dc; --c-m10: #c49d7a; --c-m11: #72b3bc; --c-m12: #9ba6e4;

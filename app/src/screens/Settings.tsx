@@ -1,6 +1,6 @@
 // Settings (P1-5): every profile field. Each change goes through updateProfile, which
 // rebuilds the plan from today and keeps past days (engine/settings.ts).
-import { useCallback, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { Profile } from "../types";
 import { useApp } from "../state/context";
 import type { PlacementResult } from "../placement";
@@ -16,6 +16,7 @@ import { clearReminders } from "../pwa/reminders";
 import { nextLevel } from "../options";
 import { LEVELS } from "../types";
 import { skillsFrom } from "../engine";
+import { THEMES, setTheme, themePref, type ThemePref } from "../components/theme";
 
 export default function Settings() {
   const { t, profile, updateProfile, notify, reset, todayKey } = useApp();
@@ -102,6 +103,9 @@ export default function Settings() {
           <Field label={t.t("set.lang")}>
             <LangPicker value={profile.uiLang} onChange={(l) => updateProfile({ uiLang: l })} label={t.t("set.lang")} />
           </Field>
+          <Field label={t.t("set.theme")}>
+            <ThemePicker t={t} />
+          </Field>
           <Field label={t.t("set.start")} hint={t.t("ob.start.sub")}>
             <label className="date-field is-on">
               <span>{t.dayTitle(profile.startDate)}</span>
@@ -134,5 +138,22 @@ export default function Settings() {
         </nav>
       </div>
     </>
+  );
+}
+
+/** System / light / dark: a segmented switch; the header button only flips what is on screen. */
+function ThemePicker({ t }: { t: ReturnType<typeof useApp>["t"] }) {
+  const [pref, setPref] = useState<ThemePref>(themePref);
+  useEffect(() => {
+    const on = () => setPref(themePref());
+    addEventListener("ed-theme", on);
+    return () => removeEventListener("ed-theme", on);
+  }, []);
+  return (
+    <div className="seg-ctl fit" role="group" aria-label={t.t("set.theme")} style={{ "--at": THEMES.indexOf(pref), "--n": THEMES.length } as CSSProperties}>
+      {THEMES.map((x) => (
+        <button key={x} type="button" aria-pressed={pref === x} data-testid={`theme-${x}`} onClick={() => { setTheme(x); setPref(x); }}>{t.t(`set.theme.${x}`)}</button>
+      ))}
+    </div>
   );
 }

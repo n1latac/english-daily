@@ -230,6 +230,10 @@ const S = {
   "skill.listening": { ru: "на слух", uk: "на слух", en: "listening" },
   // ---------- P1-5 settings ----------
   "set.note": { ru: "Изменения действуют с сегодняшнего дня: прошлые дни и отметки остаются как были.", uk: "Зміни діють із сьогоднішнього дня: минулі дні та відмітки лишаються як були.", en: "Changes apply from today: past days and marks stay as they were." },
+  "set.theme": { ru: "Тема оформления", uk: "Тема оформлення", en: "Theme" },
+  "set.theme.system": { ru: "Системная", uk: "Системна", en: "System" },
+  "set.theme.light": { ru: "Светлая", uk: "Світла", en: "Light" },
+  "set.theme.dark": { ru: "Тёмная", uk: "Темна", en: "Dark" },
   "set.lang": { ru: "Язык интерфейса", uk: "Мова інтерфейсу", en: "Interface language" },
   "set.level": { ru: "Уровень и цель", uk: "Рівень і мета", en: "Level and target" },
   "ad.weak.grammar": { ru: "Больше грамматики — это твоё слабое место", uk: "Більше граматики — це твоє слабке місце", en: "More grammar: it is a weak spot for you" },
