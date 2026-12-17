@@ -6,6 +6,7 @@ import Today from "./screens/Today";
 import CalendarView from "./screens/CalendarView";
 import StatsView from "./screens/StatsView";
 import PlanView from "./screens/PlanView";
+import PhrasesView from "./screens/PhrasesView";
 import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
 import Motivation from "./motivation/Motivation";
@@ -62,6 +63,8 @@ export default function App() {
   const boot = useAppState();
   const view = useHashView();
   const idx = SCREENS.indexOf(view);
+  /** The tab a screen belongs to: Stats sits inside «План». */
+  const tab = view === "stats" ? "plan" : view;
   const prevIdx = useRef(idx);
   const dir = idx === prevIdx.current ? 0 : idx > prevIdx.current ? 1 : -1;
   useEffect(() => { prevIdx.current = idx; }, [idx]);
@@ -96,9 +99,9 @@ export default function App() {
             <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
             English Daily
           </a>
-          <nav className={`tabs${view === "settings" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.min(idx, VIEWS.length - 1), "--n": VIEWS.length } as CSSProperties}>
+          <nav className={`tabs${view === "settings" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.max(0, VIEWS.indexOf(tab as (typeof VIEWS)[number])), "--n": VIEWS.length } as CSSProperties}>
             {VIEWS.map((v) => (
-              <a key={v} href={`#${v}`} aria-current={view === v ? "page" : undefined}><Icon name={v === "calendar" ? "calendar" : v} />{t.t(`tab.${v}`)}</a>
+              <a key={v} href={`#${v}`} aria-current={view === v ? "page" : tab === v ? "true" : undefined}><Icon name={v} />{t.t(`tab.${v}`)}</a>
             ))}
           </nav>
           <ThemeButton label={t.t("theme")} />
@@ -109,6 +112,7 @@ export default function App() {
           {view === "calendar" && <CalendarView />}
           {view === "stats" && <StatsView />}
           {view === "plan" && <PlanView />}
+          {view === "phrases" && <PhrasesView />}
           {view === "settings" && (settingsMod ? <settingsMod.default /> : <div className="loading" aria-busy="true"><i /></div>)}
         </main>
         <Motivation />

@@ -59,6 +59,11 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
           {extra ? <Icon name="down" className="chev" /> : <span />}
         </button>
       )}
+      {it.srs && !edit && (
+        <a className={`srs-link${it.srs.waiting ? " has-due" : ""}`} href="#phrases">
+          <Icon name="phrases" />{it.srs.label}{it.srs.waiting > 0 && <Icon name="right" className="go" />}
+        </a>
+      )}
       {edit && children}
       {open && !edit && (
         <div className="task-more">

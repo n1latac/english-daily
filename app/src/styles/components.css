@@ -34,8 +34,8 @@
   transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 460ms var(--ease-line); }
 .tabs a { height: 62px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: var(--fs-caption); font-weight: 600; color: var(--c-ink-2); text-decoration: none; transition: color var(--t-mid); }
 .tabs a svg { width: 26px; height: 26px; transition: transform var(--t-mid) var(--ease-pop); }
-.tabs a[aria-current="page"] { color: var(--c-ink); }
-.tabs a[aria-current="page"] svg { transform: translateY(-1px) scale(1.06); }
+.tabs a[aria-current] { color: var(--c-ink); }
+.tabs a[aria-current] svg { transform: translateY(-1px) scale(1.06); }
 .tabs a:active svg { transform: scale(.9); }
 @media (min-width: 900px) {
   .tabs { position: relative; inset: auto; width: 520px; background: none; border: 0; padding: 0; margin-left: auto; }
@@ -223,3 +223,22 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { transform: scale(0); } }
 @keyframes ping { from { transform: scale(.5); opacity: .8; } to { transform: scale(1.4); opacity: 0; } }
+
+/* ============ Ссылка на фразы в задании дня (P2-3) ============ */
+.srs-link { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: -6px 0 8px; padding: 0 12px 0 10px;
+  border-radius: var(--r-pill); background: var(--c-bg); color: var(--c-ink-2); font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: transform var(--t-tap) var(--ease-out); animation: rise var(--t-mid) var(--ease-out) both; }
+.srs-link svg { width: 18px; height: 18px; flex: none; }
+.srs-link .go { width: 12px; height: 12px; transition: transform var(--t-fast) var(--ease-out); }
+.srs-link.has-due { background: var(--c-accent-soft); color: var(--c-accent); }
+.srs-link:active { transform: scale(.96); }
+@media (hover: hover) { .srs-link:hover .go { transform: translateX(3px); } }
+
+/* «Маршрут | Статистика»: экран пересоздаётся при переключении, ползунок въезжает со старого места */
+.plan-switch a { position: relative; z-index: 1; display: grid; place-items: center; min-width: 108px; height: 40px; padding: 0 14px; border-radius: var(--r-pill);
+  font-size: var(--fs-small); font-weight: 600; color: var(--c-ink-2); text-decoration: none; transition: color var(--t-mid); }
+.plan-switch a[aria-current] { color: var(--c-bg); }
+.plan-switch.is-moved::before { animation: seg-slide 380ms var(--ease-line) backwards; }
+@keyframes seg-slide { from { transform: translateX(calc(var(--from, 0) * 100%)); } }
+.screen.is-first .plan-switch::before { animation: none; }
+@media (max-width: 599px) { .plan-switch a { min-width: 0; } }

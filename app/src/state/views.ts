@@ -6,6 +6,7 @@ import {
   replaceItem, stageFor, topicFor, weekIndex, type DayStatus, type StageInfo, type WeekStat,
 } from "../engine";
 import { useApp } from "./context";
+import { queueInfo, SRS_ACTIVITIES } from "../srs";
 
 
 export interface DayTask {
@@ -19,6 +20,8 @@ export interface DayTask {
   minutes: number;
   done: boolean;
   resources: Resource[];
+  /** «Review your phrases» task on today: link to the Phrases screen with how many cards wait (P2-3). */
+  srs?: { waiting: number; cards: number; label: string };
 }
 
 export interface DayView {
@@ -60,7 +63,13 @@ export interface DayView {
 }
 
 export function useDayView(k: DateKey): DayView {
-  const { plan, history, content, profile, todayKey, t, status, toggle, setText, editDay, resetDay, setExcused } = useApp();
+  const { plan, history, content, profile, todayKey, t, status, toggle, setText, editDay, resetDay, setExcused, deck } = useApp();
+  const waiting = k === todayKey ? queueInfo(deck, todayKey).total : 0;
+  const srsFor = (id: string): DayTask["srs"] => {
+    if (k !== todayKey || !SRS_ACTIVITIES.includes(id)) return undefined;
+    const label = !deck.cards.length ? t.t("ph.waitingEmpty") : waiting ? t.t("ph.waiting", { n: waiting }) : t.t("ph.waitingNone");
+    return { waiting, cards: deck.cards.length, label };
+  };
   const p = plan(k);
   const rec = history[k];
   const st = status(k);
@@ -76,6 +85,7 @@ export function useDayView(k: DateKey): DayView {
       note: it.note, minutes: it.minutes,
       done: !!rec?.done[it.activityId],
       resources: [...own, ...(a?.resources ?? []).filter((r) => !r.levels.length || r.levels.includes(level))],
+      srs: srsFor(it.activityId),
     };
   });
   const totalMinutes = tasks.reduce((s, x) => s + x.minutes, 0);
