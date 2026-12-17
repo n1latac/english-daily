@@ -22,7 +22,7 @@
    «оседает» на transform — без opacity: 0, иначе браузер не считает его отрисованным и LCP ждёт конца анимации
    (docs/lighthouse.md). Те же каскады с fade играют при каждом переходе между экранами и после действий. */
 .screen.is-first, .ob-step.is-first:not(.is-leaving) { animation-name: first-in; animation-duration: 560ms; }
-.is-first :is(.tiles .card, .stage, .mm, .settings > .card, .opt, .chip) { animation-name: first-rise; }
+.is-first :is(.tiles .card, .stage, .mm, .settings > .card, .opt, .chip, .task, .rows li, .meter) { animation-name: first-rise; }
 .is-first .cell span { animation-name: first-pop; }
 @keyframes first-in { from { transform: translateY(14px); } }
 @keyframes first-rise { from { transform: translateY(10px); } }
@@ -39,6 +39,9 @@
 .today .h1.swap { animation: rise var(--t-mid) var(--ease-out) both; }
 .plan { display: grid; gap: 4px; align-content: start; }
 .plan .fields { display: grid; gap: 14px; margin-top: 18px; }
+/* списки входят каскадом с шагом --stagger (MOTION.md): задания дня, неделя плана, полосы статистики */
+.tasks > .task, .rows li, .meters .meter { animation: rise 420ms var(--ease-out) both; animation-delay: calc(80ms + min(var(--i, 0), 12) * var(--stagger)); }
+.daypane.swap .task { animation: none; } /* при смене дня едет вся панель, без второго каскада */
 .daypane.swap { animation: day-in 380ms var(--ease-out) backwards; }
 @keyframes day-in { from { opacity: 0; transform: translateX(calc(var(--dir, 0) * 60px)); } }
 @media (max-width: 899px) { .today > .col-a { display: contents; } .today .topic { order: 5; } .today .col-b { order: 4; margin-top: 6px; } }

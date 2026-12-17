@@ -87,10 +87,11 @@
 .ob-foot .go { min-width: 148px; justify-content: center; font-size: var(--fs-body); min-height: 50px; padding: 0 var(--sp-6); }
 .ob-foot .go svg { transition: transform var(--t-mid) var(--ease-out); }
 @media (hover: hover) { .ob-foot .go:not(:disabled):hover svg { transform: translateX(3px); } }
-.date-field { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 60px; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-l);
+.date-field { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); min-height: 60px; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-l);
   background: var(--c-surface); box-shadow: inset 0 0 0 1.5px transparent; font-size: var(--fs-small); font-weight: 600; transition: box-shadow var(--t-fast); }
+.date-field > span { flex: 1 1 8em; }
 .date-field.is-on { box-shadow: inset 0 0 0 2px var(--c-accent); }
-.date-field input { font: 600 15px/1 var(--f-ui); color: var(--c-ink); background: var(--c-bg); border: 0; border-radius: var(--r-s); padding: 10px; min-height: 40px; }
+.date-field input { flex: none; max-width: 100%; font: 600 15px/1 var(--f-ui); color: var(--c-ink); background: var(--c-bg); border: 0; border-radius: var(--r-s); padding: 10px; min-height: var(--tap); }
 
 /* превью недели: день — остановка на вертикальной линии */
 .pv { list-style: none; margin: 0; padding: 0; position: relative; display: grid; }

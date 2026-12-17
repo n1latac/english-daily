@@ -24,8 +24,8 @@ export default function StatsView() {
           <h2>{t.t("byWeek")}</h2>
           {weeks.length === 0 ? <p className="sub">{t.t("nothingYet")}</p> : (
             <div className="meters">
-              {weeks.map((w) => (
-                <div className="meter" key={w.weekStart}>
+              {weeks.map((w, i) => (
+                <div className="meter" key={w.weekStart} style={{ "--i": i } as CSSProperties}>
                   <span>{w.label}</span>
                   <Bar value={w.completion} label={w.label} />
                   <span className="num">{w.minutesLabel}</span>
@@ -38,8 +38,8 @@ export default function StatsView() {
           <h2>{t.t("byKind")}</h2>
           {kinds.length === 0 ? <p className="sub">{t.t("nothingYet")}</p> : (
             <div className="meters">
-              {kinds.map((k) => (
-                <div className="meter" key={k.kind}>
+              {kinds.map((k, i) => (
+                <div className="meter" key={k.kind} style={{ "--i": i } as CSSProperties}>
                   <span>{k.title}</span>
                   <Bar value={k.share} label={k.title} />
                   <span className="num">{k.label}</span>

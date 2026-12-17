@@ -38,7 +38,7 @@ export default function PlanView() {
         <section className="card">
           <h2>{t.t("typicalWeek")}</h2>
           <ul className="rows">
-            {v.week.map((d) => <li key={d.k} className={d.isToday ? "now" : ""}><b>{d.head}</b>{d.body}</li>)}
+            {v.week.map((d, i) => <li key={d.k} className={d.isToday ? "now" : ""} style={{ "--i": i } as CSSProperties}><b>{d.head}</b>{d.body}</li>)}
           </ul>
         </section>
 
