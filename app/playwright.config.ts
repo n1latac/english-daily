@@ -8,6 +8,9 @@ import { defineConfig, devices } from "@playwright/test";
  * Projects: desktop Chromium and a phone (Pixel 7, also Chromium) by default; desktop WebKit
  * (Safari) on request: E2E_PROJECTS=chromium,mobile,webkit. WebKit is opt-in because Playwright's
  * WebKit is frozen on older macOS and doubles the CI time.
+ * Checked on macOS 14 (2026-12-17): the bundled WebKit fails before any test body runs, with
+ * "Page.overrideSetting: Unknown setting: PushAPIEnabled" (browserContext.newPage). So WebKit stays
+ * off until a run of it is green on a supported OS.
  */
 const PORT = 4173;
 // the sub-folder the build was made for (CI passes the Pages one); "/english-daily/" by default
