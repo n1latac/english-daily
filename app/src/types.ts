@@ -181,7 +181,7 @@ export interface DayPlan {
 }
 
 /** The plan leans towards this item because of a weak skill or a long phrase queue. */
-export type AdaptTag = { why: "weak"; skill: SkillId } | { why: "backlog" };
+export type AdaptTag = { why: "weak"; skill: SkillId } | { why: "backlog" } | { why: "writing" };
 
 // ---------- history ----------
 
@@ -191,8 +191,23 @@ export interface DayRecord {
   note?: string;
   /** New phrases of the day, one per line (same as the old tracker). */
   phrases?: string;
+  /** Text written for the writing check and its result (P3-3). Travels with the day in backups; never in a share link. */
+  writing?: WritingRecord;
   /** ISO time of the last change; lets a merge pick the newer copy of a day (P1-6). */
   updatedAt?: string;
+}
+
+export interface WritingRecord {
+  text: string;
+  /** ISO time of the last check; the result belongs to this exact text only while `checkedText` equals it. */
+  checkedAt?: string;
+  provider?: "languagetool" | "claude" | "proxy";
+  /** The text that was checked (the issues' offsets refer to it). */
+  checkedText?: string;
+  result?: {
+    issues: { offset: number; length: number; message: string; replacements: string[]; category: "grammar" | "spelling" | "style" | "punctuation" }[];
+    corrected?: string; explanation?: string; levelEstimate?: Level; phrases?: string[];
+  };
 }
 
 export type History = Record<DateKey, DayRecord>;

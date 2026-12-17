@@ -1,6 +1,7 @@
 import type { History, Profile } from "../types";
 import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
 import { keyOf } from "../engine/date";
+import { cleanWriting } from "../writing/record";
 import { emptyDeck, migrateDeck, type Deck } from "../srs";
 
 /** Persistence boundary. Async so a server-backed version (P2-2) can drop in. */
@@ -32,6 +33,10 @@ export const KEYS = {
   weekSeen: "english-daily:week-seen",
   /** Day the «you do less than planned» note was closed (P3-2). */
   adaptHint: "english-daily:adapt-hint",
+  /** Writing check settings (P3-3): provider, model, LanguageTool consent. No secrets here. */
+  writingPrefs: "english-daily:writing-prefs",
+  /** The learner's own Claude API key: this device only, never exported, shared or put in a QR. */
+  claudeKey: "english-daily:claude-key",
 } as const;
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
@@ -69,6 +74,7 @@ export function migrateHistory(raw: unknown): History {
       minutes: typeof r.minutes === "number" ? r.minutes : 0,
       ...(typeof r.note === "string" ? { note: r.note } : {}),
       ...(typeof r.phrases === "string" ? { phrases: r.phrases } : {}),
+      ...(cleanWriting(r.writing) ? { writing: cleanWriting(r.writing) } : {}),
       ...(typeof r.updatedAt === "string" ? { updatedAt: r.updatedAt } : {}),
     };
   }
@@ -155,6 +161,8 @@ export class LocalStorage implements Storage {
     this.kv.removeItem(KEYS.phrases);
     this.kv.removeItem(KEYS.awards);
     this.kv.removeItem(KEYS.weekSeen);
+    this.kv.removeItem(KEYS.writingPrefs);
+    this.kv.removeItem(KEYS.claudeKey);
   }
 }
 

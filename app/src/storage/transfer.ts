@@ -1,6 +1,6 @@
 // Backup, restore, merge and device-to-device transfer. Pure functions except the
 // (async) compression helpers, which only need the standard CompressionStream API.
-import type { DateKey, DayRecord, GoalId, History, Level, Profile, SkillId, UiLang, WeekendStyle } from "../types";
+import type { DateKey, DayRecord, GoalId, History, Level, Profile, SkillId, WritingRecord, UiLang, WeekendStyle } from "../types";
 import { LEVELS } from "../types";
 import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
 import { migrateHistory, migrateProfile } from "./index";
@@ -174,6 +174,13 @@ function mergeLines(a = "", b = ""): string {
   return out.join("\n");
 }
 
+/** Two writings of one day: the checked one wins, then the longer one; texts are never glued together. */
+function pickWriting(a?: WritingRecord, b?: WritingRecord): WritingRecord | undefined {
+  if (!a || !b) return a ?? b;
+  const score = (w: WritingRecord) => (w.checkedAt ?? "") + "|" + String(w.text.length).padStart(6, "0");
+  return score(b) > score(a) ? b : a;
+}
+
 function mergeNote(a?: string, b?: string): string | undefined {
   const x = a?.trim(), y = b?.trim();
   if (!x) return y ? b : a;
@@ -192,6 +199,8 @@ export function mergeDay(a: DayRecord, b: DayRecord): DayRecord {
   if (phrases) out.phrases = phrases;
   const note = mergeNote(a.note, b.note);
   if (note) out.note = note;
+  const writing = pickWriting(a.writing, b.writing);
+  if (writing) out.writing = writing;
   const at = [a.updatedAt, b.updatedAt].filter(Boolean).sort().pop();
   if (at) out.updatedAt = at;
   return out;
@@ -217,7 +226,7 @@ export function summarize(history: History): { days: number; from?: DateKey; to?
   const keys = Object.keys(history)
     .filter((k) => {
       const r = history[k];
-      return Object.values(r.done).some(Boolean) || r.minutes > 0 || !!r.phrases?.trim() || !!r.note?.trim();
+      return Object.values(r.done).some(Boolean) || r.minutes > 0 || !!r.phrases?.trim() || !!r.note?.trim() || !!r.writing?.text.trim();
     })
     .sort();
   return { days: keys.length, from: keys[0], to: keys[keys.length - 1] };

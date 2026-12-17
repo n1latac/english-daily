@@ -11,6 +11,7 @@ import { addDays, mondayOf } from "./date";
 import { buildDay, planMinutes } from "./day";
 import { profileOn } from "./settings";
 import { hasDone } from "./streak";
+import { grammarRate, writingStats } from "../writing/stats";
 
 /** Most the plan may move away from its base weight: ±30 %. */
 export const ADAPT_LIMIT = 0.3;
@@ -29,6 +30,16 @@ const SHORT_BELOW = 0.8;
 export const BACKLOG_ON = 20;
 export const BACKLOG_OFF = 8;
 
+/** Writing check (P3-3): grammar mistakes in checked texts. Needs this many texts, words and mistakes before it counts. */
+const WRITE_MIN_TEXTS = 2;
+const WRITE_MIN_WORDS = 80;
+const WRITE_MIN_ISSUES = 5;
+/** Grammar mistakes per 100 words where the boost starts and where it is full. */
+const WRITE_FROM = 3;
+const WRITE_FULL = 9;
+/** Most the writing signal adds on its own: half the limit, so a weak skill from a test still matters more. */
+export const WRITE_BOOST = 0.15;
+
 /** Kinds that train a skill: the first group fully, the second at half the boost. */
 const SKILL_KINDS: Record<SkillId, [ActivityKind[], ActivityKind[]]> = {
   grammar: [["grammar"], []],
@@ -43,7 +54,8 @@ export type AdaptReason =
   | { type: "weak"; skill: SkillId; kinds: ActivityKind[] }
   | { type: "skipped"; kind: ActivityKind }
   | { type: "short"; ratio: number }
-  | { type: "backlog" };
+  | { type: "backlog" }
+  | { type: "writing"; category: "grammar" };
 
 export interface Adaptation {
   /** Multiplier of an activity kind's score and default minutes (1 = base), within 0.7…1.3. */
@@ -75,7 +87,7 @@ export function scaleBudget(budget: number, scale: number): number {
 
 // ---------- behaviour (history) ----------
 
-interface Behaviour { mult: Partial<Record<ActivityKind, number>>; skipped: ActivityKind[]; scale: number; ratio: number }
+interface Behaviour { writeGrammar: number; mult: Partial<Record<ActivityKind, number>>; skipped: ActivityKind[]; scale: number; ratio: number }
 
 const memo = new WeakMap<History, WeakMap<Profile, { content: Content; byWeek: Map<string, Behaviour> }>>();
 
@@ -129,7 +141,10 @@ function measure(current: Profile, week: DateKey, content: Content, history: His
   const mean = ratios.length ? ratios.reduce((a, b) => a + b, 0) / ratios.length : 1;
   let scale = 1;
   if (ratios.length >= 2 && short * 2 > ratios.length && mean < SHORT_BELOW + 0.05) scale = r2(clamp(Math.round(mean * 20) / 20, FLOOR, 1));
-  return { mult, skipped, scale, ratio: r2(mean) };
+  const ws = writingStats(history, week, WINDOW_DAYS);
+  const writeGrammar = ws.texts >= WRITE_MIN_TEXTS && ws.words >= WRITE_MIN_WORDS && ws.counts.grammar >= WRITE_MIN_ISSUES
+    ? r2(WRITE_BOOST * clamp((grammarRate(ws) - WRITE_FROM) / (WRITE_FULL - WRITE_FROM), 0, 1)) : 0;
+  return { writeGrammar, mult, skipped, scale, ratio: r2(mean) };
 }
 
 // ---------- the adaptation of a day ----------
@@ -170,6 +185,10 @@ export function adaptationFor(current: Profile, k: DateKey, content: Content, hi
     for (const kind of b.skipped) {
       raw[kind] = (raw[kind] ?? 1) * (b.mult[kind] ?? 1);
       reasons.push({ type: "skipped", kind });
+    }
+    if (b.writeGrammar > 0) {
+      bump("grammar", b.writeGrammar, { why: "writing" });
+      reasons.push({ type: "writing", category: "grammar" });
     }
     scale = b.scale;
     if (scale < 1) reasons.push({ type: "short", ratio: b.ratio });

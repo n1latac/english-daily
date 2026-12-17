@@ -129,6 +129,12 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
         updateHistory((h) => ({ ...h, [k]: { ...(h[k] ?? { done: {}, minutes: 0 }), [field]: value } }));
         if (field === "phrases") updateDeck((d) => reconcileDay(d, k, value, new Date().toISOString()));
       },
+      setWriting: (k, w) =>
+        updateHistory((h) => {
+          const rec = { ...(h[k] ?? { done: {}, minutes: 0 }) };
+          if (w && w.text.trim()) rec.writing = w; else delete rec.writing;
+          return { ...h, [k]: rec };
+        }),
       deck,
       cards: {
         answer: (id, grade) => updateDeck((d) => answer(d, id, grade, todayKey, new Date().toISOString())),

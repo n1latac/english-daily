@@ -10,6 +10,7 @@ import {
 } from "../setup/fields";
 import { PlacementRun, PlacementSummary } from "../setup/Placement";
 import DataTransfer from "../components/DataTransfer";
+import WritingSettings from "./WritingSettings";
 import ShareButton from "../share/ShareButton";
 import { InstallCard, ReminderCard } from "../pwa/PwaCards";
 import { clearReminders } from "../pwa/reminders";
@@ -113,6 +114,8 @@ export default function Settings() {
             </label>
           </Field>
         </section>
+
+        <WritingSettings style={sec(7)} />
 
         <InstallCard style={sec(7)} />
 

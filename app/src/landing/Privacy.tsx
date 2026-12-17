@@ -5,7 +5,7 @@ import { makeT, type MsgKey } from "../i18n";
 import { LangLinks, Logo } from "./Landing";
 import { langHref } from "./lang";
 
-const PARTS = ["what", "where", "share", "move", "none", "others"] as const;
+const PARTS = ["what", "where", "share", "move", "writing", "none", "others"] as const;
 
 export default function Privacy({ lang, hasProfile, Theme }: { lang: UiLang; hasProfile: boolean; Theme: ComponentType<{ label: string }> }) {
   const t = useMemo(() => makeT(lang), [lang]);

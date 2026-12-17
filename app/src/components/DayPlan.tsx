@@ -54,7 +54,7 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
         </div>
       ) : (
         <button type="button" className="task-body" aria-expanded={open} onClick={toggleOpen}>
-          <span className="nm">{it.title}{it.desc && <small>{it.desc}</small>}{it.adapt && <small className="ad-tag" data-testid="ad-tag">{it.adapt.why === "weak" ? t.any(`ad.weak.${it.adapt.skill}`) : t.t("ad.backlog")}</small>}</span>
+          <span className="nm">{it.title}{it.desc && <small>{it.desc}</small>}{it.adapt && <small className="ad-tag" data-testid="ad-tag">{it.adapt.why === "weak" ? t.any(`ad.weak.${it.adapt.skill}`) : it.adapt.why === "writing" ? t.t("ad.writing") : t.t("ad.backlog")}</small>}</span>
           <span className="mins">{t.t("min", { n: it.minutes })}</span>
           {extra ? <Icon name="down" className="chev" /> : <span />}
         </button>
@@ -234,6 +234,7 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
       )}
       {d.editable && (
         <div className="fields">
+          {d.isToday && <a className="pill wr-open" href="#write" data-testid="write-link">{t.t("wr.open")}</a>}
           <div className="field">
             <label htmlFor={`ph-${k}`}>{t.t("phrasesLabel")}</label>
             <textarea id={`ph-${k}`} data-testid="day-phrases" placeholder={"I'm running late\nto get the hang of something"} value={d.phrasesText} onChange={(e) => d.setPhrases(e.target.value)} />

@@ -14,6 +14,7 @@ export default function WhyPlan({ style }: { style?: CSSProperties }) {
       r.type === "weak" ? t.t("ad.why.weak", { x: cap(t.any(`skill.${r.skill}`)) })
       : r.type === "skipped" ? t.t("ad.why.skipped", { x: t.any(`ak.${r.kind}`) })
       : r.type === "short" ? t.t("ad.why.short", { n: Math.round(r.ratio * 100) })
+      : r.type === "writing" ? t.t("ad.why.writing")
       : t.t("ad.why.backlog");
     return <li key={`${r.type}${i}`} style={{ "--i": i } as CSSProperties}>{text}</li>;
   });

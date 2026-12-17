@@ -8,6 +8,7 @@ import "./styles/screens.css";
 import "./styles/setup.css";
 import "./styles/motivation.css";
 import "./styles/pwa.css";
+import "./styles/writing.css";
 
 // Landing styles: in the build they are inlined into index.html (vite.config.ts → prerender), so the
 // render-blocking stylesheet stays within the first TCP window; in dev they load from here.

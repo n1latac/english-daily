@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Content, DateKey, DayPlan, ExcuseReason, History, Profile } from "../types";
+import type { WritingRecord, Content, DateKey, DayPlan, ExcuseReason, History, Profile } from "../types";
 import type { DayStatus, Stats } from "../engine";
 import type { T } from "../i18n";
 import type { Card, Deck, DeckPrefs, Grade, StarterEntry } from "../srs";
@@ -29,6 +29,8 @@ export interface AppState {
   toggle(k: DateKey, activityId: string, on: boolean): void;
   /** «New phrases» also become cards (srs/reconcileDay). */
   setText(k: DateKey, field: "phrases" | "note", value: string): void;
+  /** Text of the writing check and its result for a day (P3-3); null removes it. */
+  setWriting(k: DateKey, w: WritingRecord | null): void;
   deck: Deck;
   cards: CardActions;
   /** Settings change: the plan follows it from today, past days keep theirs. */
