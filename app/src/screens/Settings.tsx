@@ -15,6 +15,7 @@ import { InstallCard, ReminderCard } from "../pwa/PwaCards";
 import { clearReminders } from "../pwa/reminders";
 import { nextLevel } from "../options";
 import { LEVELS } from "../types";
+import { skillsFrom } from "../engine";
 
 export default function Settings() {
   const { t, profile, updateProfile, notify, reset, todayKey } = useApp();
@@ -30,7 +31,7 @@ export default function Settings() {
       <div className="settings is-test">
         {res
           ? <PlacementSummary t={t} r={res}
-              onAccept={(level, targetLevel) => { save({ level, targetLevel, placedAt: todayKey }, t.t("set.levelSaved", { level })); setRes(null); setTesting(0); }}
+              onAccept={(level, targetLevel) => { save({ level, targetLevel, placedAt: todayKey, skills: skillsFrom(res, todayKey, profile.skills), recheck: { ...profile.recheck, last: todayKey } }, t.t("set.levelSaved", { level })); setRes(null); setTesting(0); }}
               onRetake={() => { setRes(null); setTesting((n) => n + 1); }} />
           : <PlacementRun key={testing} t={t} lang={profile.uiLang} seed={`${profile.id}:${todayKey}:${testing}`} onDone={onResult} onQuit={() => setTesting(0)} />}
       </div>
@@ -73,15 +74,22 @@ export default function Settings() {
           <p className="ob-total">{weeklyHours(t, profile.minutesPerDay, profile.schedule, profile.weekendStyle)}</p>
         </section>
 
-        <ReminderCard style={sec(2)} />
+        <section className="card" style={sec(2)}>
+          <button type="button" role="switch" aria-checked={profile.adapt !== false} className="switch" data-testid="adapt-switch"
+            onClick={() => save({ adapt: profile.adapt === false }, t.t(profile.adapt === false ? "ad.set.on" : "ad.set.off"))}>
+            <span>{t.t("ad.set")}<small className="switch-hint">{t.t("ad.set.hint")}</small></span><i aria-hidden="true" />
+          </button>
+        </section>
 
-        <section className="card" style={sec(3)}>
+        <ReminderCard style={sec(3)} />
+
+        <section className="card" style={sec(4)}>
           <Field label={t.t("p.goals")}>
             <GoalsPicker t={t} value={profile.goals} onChange={(g) => save({ goals: g })} />
           </Field>
         </section>
 
-        <section className="card" style={sec(4)}>
+        <section className="card" style={sec(5)}>
           <Field label={t.t("set.interests")} hint={t.t("ob.interests.sub")}>
             <Chips items={TOPIC_TAGS} value={profile.interests} onChange={(x) => save({ interests: x })} label={t.t("set.interests")} name={tagName(t)} />
           </Field>
@@ -90,7 +98,7 @@ export default function Settings() {
           </Field>
         </section>
 
-        <section className="card" style={sec(5)}>
+        <section className="card" style={sec(6)}>
           <Field label={t.t("set.lang")}>
             <LangPicker value={profile.uiLang} onChange={(l) => updateProfile({ uiLang: l })} label={t.t("set.lang")} />
           </Field>
@@ -102,15 +110,15 @@ export default function Settings() {
           </Field>
         </section>
 
-        <InstallCard style={sec(6)} />
+        <InstallCard style={sec(7)} />
 
-        <DataTransfer style={sec(7)} />
+        <DataTransfer style={sec(8)} />
 
-        <section className="card share-card" style={sec(8)}>
+        <section className="card share-card" style={sec(9)}>
           <Field label={t.t("sh.button")} hint={t.t("sh.lead")}><ShareButton /></Field>
         </section>
 
-        <section className="card danger" style={sec(9)}>
+        <section className="card danger" style={sec(10)}>
           <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />
           {sure ? (
             <div className="row confirm">
@@ -120,7 +128,7 @@ export default function Settings() {
           ) : <button type="button" className="pill" onClick={() => setSure(true)}>{t.t("set.reset")}</button>}
         </section>
 
-        <nav className="set-links" style={sec(10)} aria-label={t.t("ln.about")}>
+        <nav className="set-links" style={sec(11)} aria-label={t.t("ln.about")}>
           <a href="#about" data-testid="about-link">{t.t("ln.about")}</a>
           <a href="#privacy" data-testid="privacy-link">{t.t("ln.privacy")}</a>
         </nav>

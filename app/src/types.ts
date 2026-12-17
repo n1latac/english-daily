@@ -56,11 +56,31 @@ export interface Profile {
   weeklyGoal?: number;
   /** Day the placement test was last accepted: the «first test» achievement. */
   placedAt?: DateKey;
+  /** Adaptive plan (P3-2): off when false. Default on. Part of the plan settings: past days keep their value. */
+  adapt?: boolean;
+  /** Adaptation only touches days from this date on; set once for profiles that already had history. */
+  adaptSince?: DateKey;
+  /** Skills from the last level test and the phrase queue; the plan leans on them (engine/adapt.ts). */
+  skills?: SkillSnapshot;
+  /** Monthly level re-check (P3-2): last test date, snooze, and how many times the level went up. */
+  recheck?: { last: DateKey; snooze?: DateKey; ups?: number };
+}
+
+export type SkillId = "grammar" | "vocab" | "reading" | "listening";
+
+/** What the plan knows about the learner's skills; stored as a snapshot, so past days keep theirs. */
+export interface SkillSnapshot {
+  at: DateKey;
+  /** Skills clearly below the overall level, weakest first. */
+  weak: SkillId[];
+  strong: SkillId[];
+  /** The phrase queue has been long for a while: more time for review. */
+  backlog?: boolean;
 }
 
 /** Profile fields that shape the plan. A settings change snapshots them into Profile.past. */
 export const PLAN_FIELDS = [
-  "level", "targetLevel", "goals", "interests", "minutesPerDay", "schedule", "weekendStyle", "startDate", "tools", "stageStart",
+  "level", "targetLevel", "goals", "interests", "minutesPerDay", "schedule", "weekendStyle", "startDate", "tools", "stageStart", "adapt", "skills",
 ] as const;
 export type PlanFields = Pick<Profile, (typeof PLAN_FIELDS)[number]>;
 export interface PastSettings {
@@ -137,6 +157,8 @@ export interface DayItem {
   activityId: string;
   minutes: number;
   note?: string;
+  /** Why this item got more time than usual (P3-2). */
+  adapt?: AdaptTag;
   /** Own task (P1-5): its title and an optional link. */
   title?: string;
   url?: string;
@@ -157,6 +179,9 @@ export interface DayPlan {
   /** The plan before it was marked excused, to bring it back. */
   before?: Omit<DayPlan, "before">;
 }
+
+/** The plan leans towards this item because of a weak skill or a long phrase queue. */
+export type AdaptTag = { why: "weak"; skill: SkillId } | { why: "backlog" };
 
 // ---------- history ----------
 

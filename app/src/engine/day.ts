@@ -6,6 +6,7 @@ import { stageFor } from "./stage";
 import { topicFor } from "./topic";
 import { profileOn } from "./settings";
 import { missedBefore } from "./streak";
+import { adaptationFor, scaleBudget } from "./adapt";
 
 const STEP = 5;
 
@@ -37,17 +38,17 @@ export function eligible(profile: Profile, content: Content, level: Level): Acti
 
 /**
  * Picks activities for a minute budget: score = weight × goal match × day-kind
- * boost × seeded jitter; one activity per kind; defaults first, then the
+ * boost × adaptation (`mult`, P3-2: a kind that gets less is also shorter) × seeded jitter; one activity per kind; defaults first, then the
  * leftover is spread in 5-minute steps up to each activity's max.
  */
-export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed: string): DayItem[] {
+export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed: string, mult?: Partial<Record<ActivityKind, number>>): DayItem[] {
   if (budget <= 0 || !acts.length) return [];
   const r = rng(seed);
   const scored = acts
     .map((a) => {
       const goalMatch = (a.goals as string[]).includes("*") ? 1 : 1.5;
       const boost = KIND_BOOST[kind][a.kind] ?? 1;
-      return { a, score: a.weight * goalMatch * boost * (0.75 + r() * 0.5) };
+      return { a, score: a.weight * goalMatch * boost * (mult?.[a.kind] ?? 1) * (0.75 + r() * 0.5) };
     })
     .sort((x, y) => y.score - x.score);
 
@@ -58,7 +59,9 @@ export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed
     if (left < STEP) break;
     if (kinds.has(a.kind)) continue;
     let m = 0;
-    if (left >= a.minutes.default) m = a.minutes.default;
+    const f = mult?.[a.kind] ?? 1;
+    const want = f < 1 ? Math.max(a.minutes.min, Math.round((a.minutes.default * f) / STEP) * STEP) : a.minutes.default;
+    if (left >= want) m = want;
     else if (left >= a.minutes.min) m = Math.max(a.minutes.min, Math.floor(left / STEP) * STEP);
     if (!m) continue;
     picked.push({ a, minutes: m });
@@ -71,12 +74,17 @@ export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed
     left = 0;
   }
   // Stretch toward max, round-robin in score order.
-  let grew = true;
-  while (left >= STEP && grew) {
-    grew = false;
-    for (const p of picked) {
-      if (left < STEP) break;
-      if (p.minutes + STEP <= p.a.minutes.max) { p.minutes += STEP; left -= STEP; grew = true; }
+  // Adapted kinds that get less only grow in a second round; kinds that get more grow first.
+  const m = (p: { a: Activity }) => mult?.[p.a.kind] ?? 1;
+  const order = mult ? [...picked].sort((x, y) => m(y) - m(x)) : picked;
+  for (const keep of mult ? [(p: { a: Activity }) => m(p) >= 0.9, () => true] : [() => true]) {
+    let grew = true;
+    while (left >= STEP && grew) {
+      grew = false;
+      for (const p of order) {
+        if (left < STEP) break;
+        if (keep(p) && p.minutes + STEP <= p.a.minutes.max) { p.minutes += STEP; left -= STEP; grew = true; }
+      }
     }
   }
   return picked
@@ -108,11 +116,19 @@ export function buildDay(current: Profile, date: Date | DateKey, content: Conten
   if (kind === "rest") return { date: k, kind, topicId: topic?.id ?? "", items: [] };
   const level = stageFor(profile, k, content).level;
   const acts = eligible(profile, content, level);
+  const ad = adaptationFor(current, k, content, history);
+  const tagged = (items: DayItem[]) => {
+    if (!Object.keys(ad.tags).length) return items;
+    return items.map((it) => {
+      const tag = ad.tags[acts.find((a) => a.id === it.activityId)?.kind as ActivityKind];
+      return tag ? { ...it, adapt: tag } : it;
+    });
+  };
   if (history && missedBefore(current, k, history, SOFT_AFTER) >= SOFT_AFTER) {
-    const items = fillBudget(acts, softBudget(budgetFor(profile, kind)), "light", `${profile.id}:${k}:soft`);
+    const items = tagged(fillBudget(acts, softBudget(budgetFor(profile, kind)), "light", `${profile.id}:${k}:soft`, ad.mult));
     return { date: k, kind, topicId: topic?.id ?? "", items, soft: true };
   }
-  const items = fillBudget(acts, budgetFor(profile, kind), kind, `${profile.id}:${k}`);
+  const items = tagged(fillBudget(acts, scaleBudget(budgetFor(profile, kind), ad.scale), kind, `${profile.id}:${k}`, ad.mult));
   return { date: k, kind, topicId: topic?.id ?? "", items };
 }
 

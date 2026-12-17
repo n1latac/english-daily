@@ -9,6 +9,7 @@ import DayPlan from "../components/DayPlan";
 import { EASE, play } from "../components/motion";
 import WeekGoal from "../motivation/WeekGoal";
 import SoftReturn from "../motivation/SoftReturn";
+import { RecheckOffer, ShortHint } from "../adapt/Hints";
 
 export default function Today() {
   const { todayKey, t, stats, profile, status, plan } = useApp();
@@ -80,6 +81,8 @@ export default function Today() {
         </div>
         <WeekStrip days={strip} sel={sel} onPick={pick} celebrate={celebrate} label={t.t("week")} />
         <WeekGoal />
+        <RecheckOffer />
+        <ShortHint />
         {d.topic && (
           <div className="card topic">
             <span className="card-label">{t.t("topicWeek")}</span>

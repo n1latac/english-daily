@@ -200,10 +200,10 @@ describe("achievements", () => {
   const ids = (h: History, p: Profile, today: string) =>
     achievements(h, p, content, stats(h, p, content, today), today).filter((a) => a.earned).map((a) => a.id);
 
-  it("has 12–20 of them, none earned at the start", () => {
+  it("has 12–21 of them, none earned at the start", () => {
     const all = achievements({}, base(), content, stats({}, base(), content, MON), MON);
     expect(all.length).toBeGreaterThanOrEqual(12);
-    expect(all.length).toBeLessThanOrEqual(20);
+    expect(all.length).toBeLessThanOrEqual(21);
     expect(all.filter((a) => a.earned)).toEqual([]);
   });
 

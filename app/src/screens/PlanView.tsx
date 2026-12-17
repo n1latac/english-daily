@@ -3,6 +3,7 @@ import { useApp } from "../state/context";
 import { usePlanView } from "../state/views";
 import Bar from "../components/Bar";
 import PlanSwitch from "./PlanSwitch";
+import WhyPlan from "../adapt/WhyPlan";
 
 export default function PlanView() {
   const { t } = useApp();
@@ -40,6 +41,8 @@ export default function PlanView() {
             {v.week.map((d) => <li key={d.k} className={d.isToday ? "now" : ""}><b>{d.head}</b>{d.body}</li>)}
           </ul>
         </section>
+
+        <WhyPlan />
 
         <section className="card">
           <h2>{t.t("upcomingTopics")}</h2>

@@ -41,6 +41,8 @@ export interface PlacementOptions {
   maxQuestions: number;
   /** Stop once the chosen level's probability reaches this (after minQuestions). Default 0.85. */
   stopConfidence: number;
+  /** Level of the first question. Default B1; a re-check starts at the learner's own level. */
+  startLevel?: Level;
 }
 
 /** `choice: null` means "I don't know": counted as wrong, removes guessing. */

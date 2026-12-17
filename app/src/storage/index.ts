@@ -30,6 +30,8 @@ export const KEYS = {
   awards: "english-daily:awards",
   /** Monday of the week the weekly report was last shown in. */
   weekSeen: "english-daily:week-seen",
+  /** Day the «you do less than planned» note was closed (P3-2). */
+  adaptHint: "english-daily:adapt-hint",
 } as const;
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;

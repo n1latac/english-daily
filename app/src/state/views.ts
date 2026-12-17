@@ -1,6 +1,6 @@
 // View models: everything a screen shows, computed from AppState. Components only render these.
 import { useState } from "react";
-import type { Activity, ActivityKind, DateKey, DayKind, ExcuseReason, Resource, Topic } from "../types";
+import type { Activity, ActivityKind, AdaptTag, DateKey, DayKind, ExcuseReason, Resource, Topic } from "../types";
 import {
   addActivity, addDays, addItem, customItem, daysBetween, libraryFor, mondayOf, parseKey, planMinutes, profileOn, removeItem,
   replaceItem, stageFor, topicFor, weekIndex, type DayStatus, type StageInfo, type WeekStat,
@@ -17,6 +17,8 @@ export interface DayTask {
   title: string;
   desc: string;
   note?: string;
+  /** Got more time than usual because of a weak skill or a long phrase queue (P3-2). */
+  adapt?: AdaptTag;
   minutes: number;
   done: boolean;
   resources: Resource[];
@@ -82,7 +84,7 @@ export function useDayView(k: DateKey): DayView {
       activityId: it.activityId, activity: a, custom: !a,
       title: it.title || (a ? t.l(a.title) : it.activityId),
       desc: a ? t.l(a.desc) : it.url ? hostOf(it.url) : "",
-      note: it.note, minutes: it.minutes,
+      note: it.note, adapt: it.adapt, minutes: it.minutes,
       done: !!rec?.done[it.activityId],
       resources: [...own, ...(a?.resources ?? []).filter((r) => !r.levels.length || r.levels.includes(level))],
       srs: srsFor(it.activityId),

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 
 /** Bottom tabs. Stats live under «План» (a switch at the top of both screens), so four tabs fit a phone. */
 export const VIEWS = ["today", "phrases", "calendar", "plan"] as const;
-/** Screens reachable by hash: the tabs, Stats (inside «План») and Settings (header button). */
-export const SCREENS = [...VIEWS, "stats", "settings"] as const;
+/** Screens reachable by hash: the tabs, Stats (inside «План») and Settings (header button) and the monthly level check (P3-2). */
+export const SCREENS = [...VIEWS, "stats", "settings", "recheck"] as const;
 export type View = (typeof SCREENS)[number];
 
 const read = (): View => {

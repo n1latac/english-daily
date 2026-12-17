@@ -5,7 +5,7 @@ import type { T } from "../i18n";
 import { loadPlacementBank } from "../content";
 import {
   answer, nextQuestion, progress, result, startPlacement,
-  type PlacementBank, type PlacementQuestion, type PlacementResult, type PlacementState,
+  type PlacementBank, type PlacementOptions, type PlacementQuestion, type PlacementResult, type PlacementState,
 } from "../placement";
 import { nextLevel } from "../options";
 import Icon from "../components/Icon";
@@ -34,9 +34,12 @@ function Gapped({ text }: { text: string }) {
   return <>{parts.map((p, i) => <span key={i}>{p}{i < parts.length - 1 && <span className="gap" aria-label="___" />}</span>)}</>;
 }
 
-export function PlacementRun({ t, lang, seed, onDone, onQuit }: {
+export function PlacementRun({ t, lang, seed, onDone, onQuit, options }: {
   t: T; lang: UiLang; seed: string; onDone(r: PlacementResult): void; onQuit(): void;
+  /** Fewer questions, another first level: the monthly re-check (P3-2). Read once, at the start. */
+  options?: Partial<PlacementOptions>;
 }) {
+  const opts = useRef(options);
   const [state, setState] = useState<PlacementState | null>(null);
   const [noVoice, setNoVoice] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -50,7 +53,7 @@ export function PlacementRun({ t, lang, seed, onDone, onQuit }: {
       const voice = canSpeak();
       setNoVoice(!voice);
       const bank = voice ? full : { ...full, questions: full.questions.filter((q) => q.skill !== "listening") };
-      setState(startPlacement(bank, seed));
+      setState(startPlacement(bank, seed, opts.current));
     });
     return () => { alive = false; if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); };
   }, [seed]);

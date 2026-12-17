@@ -54,7 +54,7 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
         </div>
       ) : (
         <button type="button" className="task-body" aria-expanded={open} onClick={toggleOpen}>
-          <span className="nm">{it.title}{it.desc && <small>{it.desc}</small>}</span>
+          <span className="nm">{it.title}{it.desc && <small>{it.desc}</small>}{it.adapt && <small className="ad-tag" data-testid="ad-tag">{it.adapt.why === "weak" ? t.any(`ad.weak.${it.adapt.skill}`) : t.t("ad.backlog")}</small>}</span>
           <span className="mins">{t.t("min", { n: it.minutes })}</span>
           {extra ? <Icon name="down" className="chev" /> : <span />}
         </button>

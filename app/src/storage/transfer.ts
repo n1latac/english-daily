@@ -1,6 +1,6 @@
 // Backup, restore, merge and device-to-device transfer. Pure functions except the
 // (async) compression helpers, which only need the standard CompressionStream API.
-import type { DateKey, DayRecord, GoalId, History, Level, Profile, UiLang, WeekendStyle } from "../types";
+import type { DateKey, DayRecord, GoalId, History, Level, Profile, SkillId, UiLang, WeekendStyle } from "../types";
 import { LEVELS } from "../types";
 import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
 import { migrateHistory, migrateProfile } from "./index";
@@ -35,6 +35,7 @@ export type ImportResult = { ok: true; data: Imported } | { ok: false; error: Im
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 const isKey = (x: unknown): x is DateKey => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
+const SKILL_IDS: SkillId[] = ["grammar", "vocab", "reading", "listening"];
 
 // ---------- export ----------
 
@@ -141,6 +142,16 @@ export function sanitizeProfile(raw: unknown): Profile | null {
   };
   if (typeof p.name === "string" && p.name) out.name = p.name;
   if (isObj(p.overrides)) out.overrides = p.overrides as Profile["overrides"];
+  // adaptive plan (P3-2)
+  if (typeof p.adapt === "boolean") out.adapt = p.adapt;
+  if (isKey(p.adaptSince)) out.adaptSince = p.adaptSince;
+  if (isObj(p.skills) && isKey(p.skills.at)) {
+    const sk = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is SkillId => SKILL_IDS.includes(x as SkillId)) : []);
+    out.skills = { at: p.skills.at, weak: sk(p.skills.weak), strong: sk(p.skills.strong), ...(p.skills.backlog === true ? { backlog: true } : {}) };
+  }
+  if (isObj(p.recheck) && isKey(p.recheck.last)) {
+    out.recheck = { last: p.recheck.last, ...(isKey(p.recheck.snooze) ? { snooze: p.recheck.snooze } : {}), ...(Number.isInteger(p.recheck.ups) && (p.recheck.ups as number) > 0 ? { ups: p.recheck.ups as number } : {}) };
+  }
   if (out.goals.length === 0) out.goals = d.goals;
   if (out.schedule.length === 0) out.schedule = d.schedule;
   return out;

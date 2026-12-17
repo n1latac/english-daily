@@ -1,8 +1,8 @@
 // First-run wizard (P1-4). Each step is a stop on the learner's own line: the line fills
 // toward the next stop as they go, and the last step shows the first week laid on it.
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { Content, DateKey, GoalId, Level, Profile, UiLang, WeekendStyle } from "../types";
-import { addDays, buildDay, dowOf, planMinutes, stageFor, topicFor } from "../engine";
+import type { Content, DateKey, GoalId, Level, Profile, SkillSnapshot, UiLang, WeekendStyle } from "../types";
+import { addDays, buildDay, dowOf, planMinutes, skillsFrom, stageFor, topicFor } from "../engine";
 import { makeT, type T } from "../i18n";
 import { defaultProfile, guessLang, newId, PROFILE_VERSION } from "../profile";
 import { GOAL_TAGS, nextLevel, RECOMMENDED } from "../options";
@@ -34,6 +34,8 @@ interface Draft {
   interestsTouched: boolean;
   tools: string[];
   startDate: DateKey;
+  /** Weak and strong skills from the level test: the plan leans on them (P3-2). */
+  skills?: SkillSnapshot;
 }
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -129,7 +131,8 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
     version: PROFILE_VERSION, id, uiLang: d.uiLang, level: d.level, targetLevel: d.targetLevel,
     goals: d.goals, interests: d.interests, minutesPerDay: d.minutesPerDay, schedule: d.schedule,
     weekendStyle: d.weekendStyle, startDate: d.startDate, tools: d.tools,
-    ...(d.levelMode === "test" && d.levelSet ? { placedAt: todayKey } : {}),
+    adaptSince: todayKey,
+    ...(d.levelMode === "test" && d.levelSet ? { placedAt: todayKey, ...(d.skills ? { skills: d.skills } : {}) } : {}),
   });
   const skip = () => onFinish({ ...defaultProfile(todayKey, d.uiLang), id });
   const finish = () => { location.hash = "#today"; onFinish(profile()); };
@@ -157,7 +160,7 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
         body = <PlacementRun key={retake} t={t} lang={d.uiLang} seed={`${id}:${retake}`} onDone={onResult} onQuit={() => setTesting(false)} />;
       } else if (testing && res) {
         body = <PlacementSummary t={t} r={res}
-          onAccept={(level, target) => { set({ level, targetLevel: target, levelSet: true }); setTesting(false); }}
+          onAccept={(level, target) => { set({ level, targetLevel: target, levelSet: true, skills: skillsFrom(res, todayKey) }); setTesting(false); }}
           onRetake={() => { setRes(null); setRetake((n) => n + 1); }} />;
       } else {
         body = <>

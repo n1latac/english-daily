@@ -67,7 +67,7 @@ export function nextQuestion(state: PlacementState): PlacementQuestion | null {
   if (left.length === 0) return null;
 
   const theta = state.answers.length === 0 ? null : posterior(state).mean;
-  const target = theta === null ? LEVELS.indexOf(START_LEVEL) : bandOf(theta);
+  const target = theta === null ? LEVELS.indexOf(state.options.startLevel ?? START_LEVEL) : bandOf(theta);
 
   // Nearest level that still has questions; on a tie, the side the ability leans to.
   const levelsLeft = new Set(left.map((q) => LEVELS.indexOf(q.level)));

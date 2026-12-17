@@ -11,3 +11,7 @@ export { addActivity, addItem, autoDay, customItem, editDay, excuse, libraryFor,
 export { counts, hasDone, isFreeWeekend, kindOn, missedBefore, MAX_FREEZES } from "./streak";
 export { ACHIEVEMENTS, achievements, reportDue, weekGoal, weekProgress, weekReport } from "./motivation";
 export type { Achievement, AchievementId, TipId, WeekProgress, WeekReport } from "./motivation";
+export { ADAPT_LIMIT, BACKLOG_OFF, BACKLOG_ON, adaptationFor, backlogNow, scaleBudget } from "./adapt";
+export type { AdaptReason, Adaptation } from "./adapt";
+export { RECHECK_DAYS, RECHECK_QUESTIONS, SNOOZE_DAYS, lastChecked, proposed, recheckDue, skillsFrom, verdict } from "./recheck";
+export type { Verdict } from "./recheck";

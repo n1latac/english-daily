@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import ThemeButton from "./components/ThemeButton";
 import Landing from "./landing/Landing";
 import Privacy from "./landing/Privacy";
@@ -16,6 +16,7 @@ import PhrasesView from "./screens/PhrasesView";
 import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
 import Motivation from "./motivation/Motivation";
+import AdaptLayer from "./adapt/AdaptLayer";
 import { ImportLink } from "./components/DataTransfer";
 import PwaLayer from "./pwa/PwaLayer";
 import { useFirstShow } from "./components/motion";
@@ -27,6 +28,7 @@ import { useSnapshotRoute, pageMod } from "./share/route";
 type SettingsModule = typeof import("./screens/Settings");
 let settingsMod: SettingsModule | null = null;
 let settingsChunk: Promise<SettingsModule> | undefined;
+const Recheck = lazy(() => import("./adapt/Recheck"));
 const loadSettings = () => (settingsChunk ??= import("./screens/Settings").then((m) => (settingsMod = m)));
 if (typeof location !== "undefined" && location.hash === "#settings") loadSettings();
 
@@ -98,7 +100,7 @@ export default function App() {
             <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
             English Daily
           </a>
-          <nav className={`tabs${view === "settings" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.max(0, VIEWS.indexOf(tab as (typeof VIEWS)[number])), "--n": VIEWS.length } as CSSProperties}>
+          <nav className={`tabs${view === "settings" || view === "recheck" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.max(0, VIEWS.indexOf(tab as (typeof VIEWS)[number])), "--n": VIEWS.length } as CSSProperties}>
             {VIEWS.map((v) => (
               <a key={v} href={`#${v}`} data-testid={`nav-${v}`} aria-current={view === v ? "page" : tab === v ? "true" : undefined}><Icon name={v} />{t.t(`tab.${v}`)}</a>
             ))}
@@ -112,9 +114,11 @@ export default function App() {
           {view === "stats" && <StatsView />}
           {view === "plan" && <PlanView />}
           {view === "phrases" && <PhrasesView />}
+          {view === "recheck" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><Recheck /></Suspense>}
           {view === "settings" && (settingsMod ? <settingsMod.default /> : <div className="loading" aria-busy="true"><i /></div>)}
         </main>
         <Motivation />
+        <AdaptLayer />
         <Toast toast={state.toast} />
         <ImportLink />
         <PwaLayer />

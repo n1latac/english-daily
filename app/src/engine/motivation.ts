@@ -128,7 +128,7 @@ export function reportDue(profile: Profile, today: DateKey, seen: DateKey | null
 export const ACHIEVEMENTS = [
   "first-day", "full-day", "streak-3", "streak-7", "streak-30", "streak-100", "clean-week", "goal-week",
   "hour-1", "hours-10", "hours-50", "days-30", "days-100", "phrases-10", "phrases-100",
-  "placement", "comeback", "freeze", "explorer", "own-task",
+  "placement", "comeback", "freeze", "explorer", "own-task", "next-station",
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENTS)[number];
 
@@ -185,5 +185,6 @@ export function achievements(history: History, profile: Profile, content: Conten
     flag("freeze", st.frozen.length > 0),
     n("explorer", kinds.size, EXPLORER_KINDS),
     flag("own-task", ownDone),
+    flag("next-station", (profile.recheck?.ups ?? 0) > 0),
   ];
 }
