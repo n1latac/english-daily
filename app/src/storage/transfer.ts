@@ -283,16 +283,26 @@ function compact(profile: Profile, history: History): Backup {
   return exportData(profile, h);
 }
 
+/** Any JSON value → deflate + base64url, safe for a `#fragment`. Shared with the progress snapshot (share/snapshot.ts). */
+export async function packJson(value: unknown): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(value));
+  return toB64url(await pipe(json, new CompressionStream("deflate")));
+}
+
+/** Reverse of packJson: the JSON text. Throws on a broken payload. */
+export async function unpackText(payload: string): Promise<string> {
+  const bytes = await pipe(fromB64url(payload.trim()), new DecompressionStream("deflate"));
+  return new TextDecoder().decode(bytes);
+}
+
 /** Payload for `#import=…`: deflate + base64url. */
 export async function encodeShare(profile: Profile, history: History): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(compact(profile, history)));
-  return toB64url(await pipe(json, new CompressionStream("deflate")));
+  return packJson(compact(profile, history));
 }
 
 export async function decodeShare(payload: string): Promise<ImportResult> {
   try {
-    const bytes = await pipe(fromB64url(payload.trim()), new DecompressionStream("deflate"));
-    return parseImport(new TextDecoder().decode(bytes));
+    return parseImport(await unpackText(payload));
   } catch {
     return { ok: false, error: "unknownFormat" };
   }
