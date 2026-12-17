@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phrases.schema.json",
+  "title": "phrases.json: starter sets of phrases for the flashcards, one set per level",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "levels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "levels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "properties": {
+        "A1": {
+          "$ref": "#/$defs/set"
+        },
+        "A2": {
+          "$ref": "#/$defs/set"
+        },
+        "B1": {
+          "$ref": "#/$defs/set"
+        },
+        "B2": {
+          "$ref": "#/$defs/set"
+        },
+        "C1": {
+          "$ref": "#/$defs/set"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "set": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "en",
+          "ru",
+          "uk",
+          "example"
+        ],
+        "properties": {
+          "en": {
+            "description": "The phrase: the front of the card.",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "ru": {
+            "description": "Natural Russian equivalent, not word for word.",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "uk": {
+            "description": "Natural Ukrainian equivalent, written on its own, not copied from Russian.",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "example": {
+            "description": "An English sentence with the phrase in it.",
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 140
+          }
+        }
+      }
+    }
+  }
+}

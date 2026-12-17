@@ -168,6 +168,26 @@ export function addCard(deck: Deck, front: string, back: string, today: DateKey,
   return { ...deck, removed, cards: [...deck.cards, newCard(deck.cards, front, back, today, now, { tags: cleanTags(tags), edited: true })] };
 }
 
+/**
+ * Adds a batch of cards (a starter set). A phrase that is already in the deck is skipped, and the
+ * cards go in the given order, so the first ones are the first to be learnt.
+ * A phrase the learner once deleted comes back: asking for the set again is a clear wish.
+ */
+export function addCards(deck: Deck, entries: { front: string; back: string; tags?: string[] }[], today: DateKey, now: string): Deck {
+  const have = new Set(deck.cards.map((c) => norm(c.front)));
+  const cards = deck.cards.slice();
+  const added = new Set<string>();
+  for (const e of entries) {
+    const k = norm(e.front);
+    if (!k || have.has(k)) continue;
+    have.add(k);
+    added.add(k);
+    cards.push(newCard(cards, e.front, e.back, today, now, { tags: cleanTags(e.tags ?? []) }));
+  }
+  if (!added.size) return deck;
+  return { ...deck, cards, removed: deck.removed.filter((r) => !added.has(r)) };
+}
+
 export function cleanTags(tags: string[]): string[] {
   return [...new Set(tags.map((t) => t.trim().replace(/\s+/g, "_")).filter(Boolean))];
 }

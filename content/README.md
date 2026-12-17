@@ -7,7 +7,8 @@
 | `topics.json` | темы недели: название, подсказка, уровни, теги, 6–10 вопросов для разговора | `schema/topics.schema.json` |
 | `activities.json` | кирпичики дня: что делать, сколько минут, для каких уровней и целей, ссылки | `schema/activities.schema.json`, `schema/resource.schema.json` |
 | `stages.json` | этапы A1→A2 → … → B2→C1: длительность, навыки, веха | `schema/stages.schema.json` |
-| `placement.json` | тест уровня (задача P1-3, ведётся отдельно) | `schema/placement.schema.json` |
+| `placement.json` | тест уровня и ежемесячной перепроверки: по 30 вопросов на уровень (10 грамматики, 7 лексики, 7 чтения, 6 аудирования) | `schema/placement.schema.json` |
+| `phrases.json` | стартовые наборы фраз для карточек: по 20–30 на уровень, английский, перевод ru/uk и пример | `schema/phrases.schema.json` |
 
 Общие перечисления (уровни, цели, теги тем, инструменты, виды активностей) лежат в `schema/common.schema.json`, тип `L10n` — в `schema/l10n.schema.json`.
 

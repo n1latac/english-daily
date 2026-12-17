@@ -30,6 +30,11 @@ export function loadContent(): Promise<Content> {
   ).catch((e) => { pending = null; throw e; }));
 }
 
+/** Starter phrase sets for the flashcards: only the Phrases screen needs them. */
+export function loadPhrases() {
+  return import("../../../content/phrases.json").then((m) => m.default);
+}
+
 /** Placement test bank (P1-3): only the onboarding and settings need it. */
 export function loadPlacementBank() {
   return import("../../../content/placement.json").then((m) => m.default);

@@ -289,6 +289,33 @@ async function checkLinks() {
 }
 if (process.argv.includes("--links")) await checkLinks();
 
+// ---------- starter phrase packs (phrases.json) ----------
+
+{
+  const file = "phrases.json";
+  let data = null;
+  try { data = JSON.parse(readFileSync(join(ROOT, file), "utf8")); } catch (e) { err(file, `cannot read or parse: ${e.message}`); }
+  if (data) {
+    for (const msg of validate(data, loadSchema("phrases.schema.json"), "phrases.schema.json")) err(file, msg);
+    const seen = new Map();
+    for (const level of LEVELS) {
+      const list = data.levels?.[level] ?? [];
+      if (list.length < 20 || list.length > 30) err(file, `${level}: ${list.length} phrases, need 20–30`);
+      for (const [i, p] of list.entries()) {
+        const where = `${file} (${level} #${i + 1})`;
+        if (CYRILLIC.test(p.en) || CYRILLIC.test(p.example)) err(where, `English text contains Cyrillic: "${p.en}"`);
+        if (!CYRILLIC.test(p.ru) || !CYRILLIC.test(p.uk)) err(where, `ru and uk must be in Cyrillic: "${p.en}"`);
+        if (UK_ONLY.test(p.ru)) err(where, `ru contains Ukrainian letters: "${p.ru}"`);
+        if (RU_ONLY.test(p.uk)) err(where, `uk contains Russian letters: "${p.uk}"`);
+        const key = p.en.toLowerCase().replace(/[\s.!?…,;:]+$/u, "").trim();
+        if (seen.has(key)) err(where, `duplicate phrase "${p.en}" (also in ${seen.get(key)})`);
+        seen.set(key, level);
+      }
+    }
+    console.log(`Phrase packs: ${LEVELS.map((l) => `${l} ${data.levels?.[l]?.length ?? 0}`).join(", ")}`);
+  }
+}
+
 // ---------- report ----------
 
 const pad = (s, n) => String(s).padEnd(n);

@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useApp } from "../state/context";
 import { dueLabel, firstLetters, gradeLabels, markReviewDone } from "../state/phrases";
-import { buildQueue, csvFileName, nextDue, norm, queueInfo, toAnkiCsv, type Card, type Grade } from "../srs";
+import { buildQueue, csvFileName, nextDue, norm, queueInfo, splitStarter, starterEntries, toAnkiCsv, type Card, type Grade, type StarterSets } from "../srs";
+import { loadPhrases } from "../content";
 import { addDays } from "../engine";
 import Icon from "../components/Icon";
 import Bar from "../components/Bar";
@@ -250,6 +251,7 @@ function EmptyDeck() {
         <p className="sub">{t.t("ph.emptyText")}</p>
         <a className="pill" href="#today">{t.t("tab.today")}</a>
       </div>
+      <StarterPack />
       <AddForm />
     </div>
   );
@@ -288,6 +290,32 @@ function ReviewSettings() {
 }
 
 // ---------- list ----------
+
+/** «Add the starter set for my level»: the phrases of content/phrases.json that are not in the deck yet. */
+function StarterPack() {
+  const { t, profile, deck, cards, notify } = useApp();
+  const [sets, setSets] = useState<StarterSets | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadPhrases().then((m) => { if (alive) setSets(m as unknown as StarterSets); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (!sets) return null;
+  const entries = starterEntries(sets, profile.level, profile.uiLang);
+  if (!entries.length) return null;
+  const { fresh, have } = splitStarter(deck, entries);
+  const add = () => {
+    cards.addMany(fresh);
+    notify(have ? t.t("ph.starterAddedSkip", { n: fresh.length, m: have }) : t.t("ph.starterAdded", { n: fresh.length }));
+  };
+  return (
+    <section className="card ph-starter" data-testid="starter-pack" aria-labelledby="ph-starter-h">
+      <h2 id="ph-starter-h">{t.t("ph.starterTitle", { level: profile.level })}</h2>
+      <p className="sub">{fresh.length ? t.t("ph.starterText", { n: entries.length }) : t.t("ph.starterAll")}</p>
+      {fresh.length > 0 && <button type="button" className="pill is-primary" data-testid="starter-add" onClick={add}><Icon name="plus" />{t.t("ph.starterAdd", { n: fresh.length })}</button>}
+    </section>
+  );
+}
 
 function AddForm() {
   const { t, cards, notify } = useApp();
@@ -337,6 +365,7 @@ function PhraseList() {
 
   return (
     <div className="ph-list-wrap">
+      <StarterPack />
       <label className="search">
         <Icon name="search" />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.t("ph.search")} aria-label={t.t("ph.search")} />

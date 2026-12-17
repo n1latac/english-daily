@@ -85,6 +85,9 @@
 
 /* ---------- добавить / список ---------- */
 .ph-add { display: grid; gap: 10px; }
+.ph-starter { display: grid; gap: 8px; justify-items: start; animation: rise 420ms var(--ease-out) both; }
+.ph-starter h2 { margin: 0; font-size: 18px; }
+.ph-starter .sub { margin: 0; }
 .ph-add h2 { font-size: 18px; }
 .ph-add .pill { justify-self: start; }
 .ph-list-wrap { display: grid; gap: 12px; }

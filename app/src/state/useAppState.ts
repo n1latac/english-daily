@@ -8,7 +8,7 @@ import { loadContent } from "../content";
 import { LocalStorage, type Storage } from "../storage";
 import { makeT } from "../i18n";
 import {
-  addCard, answer, editCard, emptyDeck, reconcileDay, removeCard, restoreCard, setPrefs, syncHistory, type Deck,
+  addCard, addCards, answer, editCard, emptyDeck, reconcileDay, removeCard, restoreCard, setPrefs, syncHistory, type Deck,
 } from "../srs";
 import type { AppState } from "./context";
 
@@ -133,6 +133,7 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
       cards: {
         answer: (id, grade) => updateDeck((d) => answer(d, id, grade, todayKey, new Date().toISOString())),
         add: (front, back, tags) => updateDeck((d) => addCard(d, front, back, todayKey, new Date().toISOString(), tags)),
+        addMany: (entries) => updateDeck((d) => addCards(d, entries, todayKey, new Date().toISOString())),
         edit: (id, patch) => updateDeck((d) => editCard(d, id, patch, new Date().toISOString())),
         remove: (id) => updateDeck((d) => removeCard(d, id)),
         restore: (card) => updateDeck((d) => restoreCard(d, card)),

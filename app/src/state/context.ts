@@ -2,12 +2,14 @@ import { createContext, useContext } from "react";
 import type { Content, DateKey, DayPlan, ExcuseReason, History, Profile } from "../types";
 import type { DayStatus, Stats } from "../engine";
 import type { T } from "../i18n";
-import type { Card, Deck, DeckPrefs, Grade } from "../srs";
+import type { Card, Deck, DeckPrefs, Grade, StarterEntry } from "../srs";
 
 /** Phrase cards (P2-3): the deck and its actions. */
 export interface CardActions {
   answer(id: string, grade: Grade): void;
   add(front: string, back: string, tags?: string[]): void;
+  /** Several cards at once (a starter set); phrases already in the deck are left alone. */
+  addMany(entries: StarterEntry[]): void;
   edit(id: string, patch: Partial<Pick<Card, "front" | "back" | "tags">>): void;
   remove(id: string): void;
   /** Undo of remove. */

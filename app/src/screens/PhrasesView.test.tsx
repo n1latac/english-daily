@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "../App";
 import { KEYS } from "../storage";
 import { defaultProfile } from "../profile";
@@ -71,4 +71,22 @@ describe("Phrases screen", () => {
     expect(nav.querySelector('a[href="#plan"]')!.getAttribute("aria-current")).toBe("true");
     expect(screen.getByRole("link", { name: "Маршрут" }).getAttribute("href")).toBe("#plan");
   });
+
+  it("adds the starter set for the learner's level once, without duplicating phrases already in the deck", async () => {
+    const p = JSON.parse(localStorage.getItem(KEYS.profile)!);
+    localStorage.setItem(KEYS.profile, JSON.stringify({ ...p, level: "A2" }));
+    render(<App />);
+    await go("#phrases");
+    fireEvent.click(await screen.findByRole("button", { name: "Все фразы" }, { timeout: 5000 }));
+    const add = await screen.findByTestId("starter-add", {}, { timeout: 5000 });
+    expect(screen.getByRole("heading", { name: "Стартовый набор для уровня A2" })).toBeTruthy();
+    fireEvent.click(add);
+    const deck = () => JSON.parse(localStorage.getItem(KEYS.phrases)!).cards as { front: string; back: string; tags: string[] }[];
+    await waitFor(() => expect(deck().length).toBeGreaterThan(20));
+    // "By the way," was in the set and "by the way" was already a card: one card, not two
+    expect(deck().filter((c) => c.front.toLowerCase().startsWith("by the way"))).toHaveLength(1);
+    expect(deck().find((c) => c.front === "Take your time.")).toMatchObject({ back: "Не торопись.", tags: ["starter", "a2"] });
+    expect(await screen.findByText(/Все фразы этого набора уже/)).toBeTruthy();
+    expect(screen.queryByTestId("starter-add")).toBeNull();
+  }, 15000);
 });

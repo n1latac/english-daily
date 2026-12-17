@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addCard, answer, buildQueue, editCard, emptyDeck, mergeDecks, migrateDeck, newCard, nextDue, nextInterval, norm, parseLines,
   queueInfo, reconcileDay, removeCard, restoreCard, schedule, setPrefs, syncHistory, toAnkiCsv, MAX_INTERVAL, MIN_EASE,
+  addCards, splitStarter, starterEntries, type StarterSets,
   type Card, type Deck, type Grade,
 } from "./index";
 
@@ -221,5 +222,42 @@ describe("Anki CSV", () => {
       '"line\nbreak";;english-daily work_stuff it',
       "",
     ].join("\n"));
+  });
+});
+
+describe("starter sets", () => {
+  const sets: StarterSets = { levels: { A2: [
+    { en: "By the way,", ru: "Кстати,", uk: "До речі,", example: "By the way, did you see the news?" },
+    { en: "Take your time.", ru: "Не торопись.", uk: "Не поспішай.", example: "Take your time." },
+    { en: "Never mind.", ru: "Ничего страшного.", uk: "Нічого страшного.", example: "Never mind." },
+  ] } };
+
+  it("backs are in the interface language; English falls back to the example", () => {
+    expect(starterEntries(sets, "A2", "ru")[1]).toEqual({ front: "Take your time.", back: "Не торопись.", tags: ["starter", "a2"] });
+    expect(starterEntries(sets, "A2", "uk")[1].back).toBe("Не поспішай.");
+    expect(starterEntries(sets, "A2", "en")[1].back).toBe("Take your time.");
+    expect(starterEntries(sets, "C1", "ru")).toEqual([]);
+  });
+
+  it("skips phrases already in the deck, whatever the case or end punctuation", () => {
+    const deck = addCard(emptyDeck(), "by the way", "кстати", D, NOW);
+    const entries = starterEntries(sets, "A2", "ru");
+    expect(splitStarter(deck, entries)).toMatchObject({ have: 1, fresh: [{ front: "Take your time." }, { front: "Never mind." }] });
+    const next = addCards(deck, entries, D, NOW);
+    expect(next.cards.map((c) => c.front)).toEqual(["by the way", "Take your time.", "Never mind."]);
+    expect(next.cards[1]).toMatchObject({ state: "new", due: D, tags: ["starter", "a2"], back: "Не торопись." });
+    // a second press adds nothing and returns the very same deck
+    expect(addCards(next, entries, D, NOW)).toBe(next);
+    expect(splitStarter(next, entries)).toMatchObject({ have: 3, fresh: [] });
+  });
+
+  it("brings back a phrase that was deleted, and keeps the ids unique", () => {
+    let deck = addCards(emptyDeck(), starterEntries(sets, "A2", "ru"), D, NOW);
+    deck = removeCard(deck, deck.cards[0].id);
+    expect(deck.removed).toContain("by the way");
+    deck = addCards(deck, starterEntries(sets, "A2", "ru"), D, NOW);
+    expect(deck.removed).not.toContain("by the way");
+    expect(deck.cards).toHaveLength(3);
+    expect(new Set(deck.cards.map((c) => c.id)).size).toBe(3);
   });
 });
