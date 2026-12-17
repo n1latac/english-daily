@@ -1,17 +1,18 @@
 // Manual edits of one day (P1-5). Pure: each takes a plan and returns a new one;
 // editDay stores the result in profile.overrides.
-import type { Activity, Content, DateKey, DayItem, DayPlan, ExcuseReason, Profile } from "../types";
+import type { Activity, Content, DateKey, DayItem, DayPlan, ExcuseReason, History, Profile } from "../types";
 import { buildDay } from "./day";
 
 /** The plan of a day as the engine would build it without an override. */
-export function autoDay(profile: Profile, k: DateKey, content: Content): DayPlan {
+export function autoDay(profile: Profile, k: DateKey, content: Content, history?: History): DayPlan {
   const rest = { ...(profile.overrides ?? {}) };
   delete rest[k];
-  return buildDay({ ...profile, overrides: rest }, k, content);
+  return buildDay({ ...profile, overrides: rest }, k, content, history);
 }
 
-export function editDay(profile: Profile, k: DateKey, content: Content, fn: (p: DayPlan) => DayPlan): Profile {
-  const cur = buildDay(profile, k, content);
+/** `history` makes the edit start from the plan the learner sees (a soft-return day stays soft). */
+export function editDay(profile: Profile, k: DateKey, content: Content, fn: (p: DayPlan) => DayPlan, history?: History): Profile {
+  const cur = buildDay(profile, k, content, history);
   const next = { ...fn(cur), date: k };
   return { ...profile, overrides: { ...(profile.overrides ?? {}), [k]: next } };
 }

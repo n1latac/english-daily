@@ -7,9 +7,11 @@ import Streak from "../components/Streak";
 import WeekStrip from "../components/WeekStrip";
 import DayPlan from "../components/DayPlan";
 import { EASE, play } from "../components/motion";
+import WeekGoal from "../motivation/WeekGoal";
+import SoftReturn from "../motivation/SoftReturn";
 
 export default function Today() {
-  const { todayKey, t, stats, profile, status } = useApp();
+  const { todayKey, t, stats, profile, status, plan } = useApp();
   const [sel, setSel] = useState<DateKey>(todayKey);
   const [dir, setDir] = useState(0);
   const strip = useWeekStrip(sel);
@@ -77,6 +79,7 @@ export default function Today() {
           <Streak n={stats.streak} caption={t.t("streakShort", { days: t.days(stats.streak) })} label={t.t("streakAria", { n: stats.streak, days: t.days(stats.streak) })} />
         </div>
         <WeekStrip days={strip} sel={sel} onPick={pick} celebrate={celebrate} label={t.t("week")} />
+        <WeekGoal />
         {d.topic && (
           <div className="card topic">
             <span className="card-label">{t.t("topicWeek")}</span>
@@ -93,6 +96,7 @@ export default function Today() {
       </div>
       <div className="col-b" ref={pane} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div key={sel} className={`daypane${dir ? " swap" : ""}`} style={{ "--dir": dir } as CSSProperties}>
+          <SoftReturn plan={plan(sel)} />
           <DayPlan k={sel} />
         </div>
       </div>

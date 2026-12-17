@@ -1,5 +1,6 @@
 import type { Content, DateKey, DayPlan, DayRecord, History, Profile } from "../types";
-import { addDays, daysBetween, keyOf, mondayOf } from "./date";
+import { addDays, daysBetween, dowOf, keyOf, mondayOf } from "./date";
+import { counts, MAX_FREEZES } from "./streak";
 import { buildDay, planMinutes } from "./day";
 
 export type DayStatus = "full" | "part" | "none" | "rest";
@@ -42,11 +43,22 @@ export interface Stats {
   totalMinutes: number;
   phrases: number;
   weeks: WeekStat[];
+  /** Freezes ready to cover a missed study day (0…MAX_FREEZES). */
+  freezes: number;
+  /** Missed study days a freeze covered: the streak went on through them. */
+  frozen: DateKey[];
+  /** Days a soft return was planned and practised: the learner came back. */
+  comebacks: number;
 }
 
 /**
- * Streak counts study days in a row with something done; planned rest days
- * neither break nor extend it; today not yet marked does not break it either.
+ * Streak counts days in a row with something done. It is gentle (P2-5):
+ * - planned rest days, sick and vacation days neither break nor extend it;
+ * - Saturday and Sunday never break it when the plan has weekdays (practice on them still counts);
+ * - today not yet marked does not break it;
+ * - a missed study day eats a freeze if there is one, and the streak goes on.
+ *   A freeze comes every week (the first one with the first week), at most MAX_FREEZES;
+ *   none is spent while there is no streak to save.
  * `content` and `today` extend the contract's stats(history, profile): plans,
  * and so full/part, depend on content.
  */
@@ -55,8 +67,9 @@ export function stats(history: History, profile: Profile, content: Content, toda
   // a moved startDate (settings) must not drop the days planned under older settings
   const start = (profile.past ?? []).reduce((m, p) => (p.settings.startDate < m ? p.settings.startDate : m), profile.startDate);
   const span = daysBetween(start, todayKey);
-  let activeDays = 0, fullDays = 0, totalMinutes = 0, phrases = 0;
-  let run = 0, bestStreak = 0, streak = 0;
+  let activeDays = 0, fullDays = 0, totalMinutes = 0, phrases = 0, comebacks = 0;
+  let run = 0, bestStreak = 0, streak = 0, freezes = 0;
+  const frozen: DateKey[] = [];
   const weeks = new Map<DateKey, WeekStat>();
 
   // Records before startDate still count toward totals.
@@ -68,6 +81,7 @@ export function stats(history: History, profile: Profile, content: Content, toda
 
   for (let i = 0; i <= span; i++) {
     const k = addDays(start, i);
+    if (i === 0 || dowOf(k) === 1) freezes = Math.min(MAX_FREEZES, freezes + 1);
     const plan = buildDay(profile, k, content, history);
     const rec = history[k];
     const st = dayStatus(plan, rec);
@@ -79,9 +93,11 @@ export function stats(history: History, profile: Profile, content: Content, toda
       const m = rec?.minutes || doneMinutes(plan, rec);
       activeDays++; totalMinutes += m; w.activeDays++; w.minutes += m;
       if (st === "full") { fullDays++; w.fullDays++; }
+      if (plan.soft) comebacks++;
       run++;
-    } else if (st === "none" && k !== todayKey) {
-      run = 0;
+    } else if (st === "none" && k !== todayKey && counts(profile, k)) {
+      if (run > 0 && freezes > 0) { freezes--; frozen.push(k); }
+      else run = 0;
     }
     bestStreak = Math.max(bestStreak, run);
   }
@@ -92,5 +108,6 @@ export function stats(history: History, profile: Profile, content: Content, toda
     planDay: Math.max(0, daysBetween(profile.startDate, todayKey) + 1),
     streak, bestStreak, activeDays, fullDays, totalMinutes, phrases,
     weeks: [...weeks.values()],
+    freezes: span >= 0 ? freezes : 0, frozen, comebacks,
   };
 }

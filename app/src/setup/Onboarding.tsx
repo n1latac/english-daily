@@ -8,7 +8,7 @@ import { defaultProfile, guessLang, newId, PROFILE_VERSION } from "../profile";
 import { GOAL_TAGS, nextLevel, RECOMMENDED } from "../options";
 import type { PlacementResult } from "../placement";
 import Icon from "../components/Icon";
-import { reducedMotion } from "../components/motion";
+import { reducedMotion, useFirstShow } from "../components/motion";
 import {
   Chips, DaysPicker, GoalsPicker, LangPicker, LevelPicker, MinutesPicker, Options, TargetPicker,
   TOOLS, TOPIC_TAGS, tagName, toolName, WeekendPicker, weeklyHours,
@@ -96,7 +96,7 @@ export function WeekPreview({ t, p, content }: { t: T; p: Profile; content: Cont
   );
 }
 
-export default function Onboarding({ content, todayKey, onFinish }: { content: Content | null; todayKey: DateKey; onFinish(p: Profile): void }) {
+export default function Onboarding({ content, todayKey, onFinish, first = false }: { content: Content | null; todayKey: DateKey; onFinish(p: Profile): void; first?: boolean }) {
   const id = useMemo(newId, []);
   const [d, setD] = useState<Draft>(() => ({
     uiLang: guessLang(), goals: [], levelMode: null, levelSet: false, level: "A2", targetLevel: "B1",
@@ -110,6 +110,7 @@ export default function Onboarding({ content, todayKey, onFinish }: { content: C
   const [res, setRes] = useState<PlacementResult | null>(null);
   const [retake, setRetake] = useState(0);
   const pane = useRef<HTMLElement>(null);
+  const firstStep = useFirstShow(step) && first;
   const t = useMemo(() => makeT(d.uiLang), [d.uiLang]);
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
 
@@ -128,6 +129,7 @@ export default function Onboarding({ content, todayKey, onFinish }: { content: C
     version: PROFILE_VERSION, id, uiLang: d.uiLang, level: d.level, targetLevel: d.targetLevel,
     goals: d.goals, interests: d.interests, minutesPerDay: d.minutesPerDay, schedule: d.schedule,
     weekendStyle: d.weekendStyle, startDate: d.startDate, tools: d.tools,
+    ...(d.levelMode === "test" && d.levelSet ? { placedAt: todayKey } : {}),
   });
   const skip = () => onFinish({ ...defaultProfile(todayKey, d.uiLang), id });
   const finish = () => { location.hash = "#today"; onFinish(profile()); };
@@ -166,14 +168,14 @@ export default function Onboarding({ content, todayKey, onFinish }: { content: C
             extra={(m) => m === "test" && d.levelMode === "test" && d.levelSet ? <span className="opt-tag">{d.level}</span> : null} />
           {d.levelMode === "self" && (
             <div className="ob-more">
-              <h3>{t.t("ob.level.now")}</h3>
+              <h2>{t.t("ob.level.now")}</h2>
               <LevelPicker t={t} value={d.levelSet ? d.level : null} label={t.t("ob.level.now")}
                 onChange={(l) => set({ level: l, targetLevel: nextLevel(l), levelSet: true })} />
             </div>
           )}
           {d.levelSet && (
             <div className="ob-more">
-              <h3>{t.t("ob.target")}</h3>
+              <h2>{t.t("ob.target")}</h2>
               <p className="hint">{t.t("ob.targetHint")}</p>
               <TargetPicker t={t} level={d.level} value={d.targetLevel} onChange={(l) => set({ targetLevel: l })} />
             </div>
@@ -186,12 +188,12 @@ export default function Onboarding({ content, todayKey, onFinish }: { content: C
         <Head t={t} step={step} title={t.t("ob.time.h")} sub={t.t("ob.time.sub")} />
         <MinutesPicker t={t} value={d.minutesPerDay} onChange={(m) => set({ minutesPerDay: m })} />
         <div className="ob-more">
-          <h3>{t.t("ob.days")}</h3>
+          <h2>{t.t("ob.days")}</h2>
           <DaysPicker t={t} value={d.schedule} onChange={(s) => set({ schedule: s })} />
         </div>
         {(d.schedule.includes(0) || d.schedule.includes(6)) && (
           <div className="ob-more">
-            <h3>{t.t("ob.weekend")}</h3>
+            <h2>{t.t("ob.weekend")}</h2>
             <WeekendPicker t={t} value={d.weekendStyle} onChange={(w) => set({ weekendStyle: w })} />
           </div>
         )}
@@ -203,7 +205,7 @@ export default function Onboarding({ content, todayKey, onFinish }: { content: C
         <Head t={t} step={step} title={t.t("ob.interests.h")} sub={t.t("ob.interests.sub")} />
         <Chips items={TOPIC_TAGS} value={d.interests} onChange={(x) => set({ interests: x, interestsTouched: true })} label={t.t("set.interests")} name={tagName(t)} />
         <div className="ob-more">
-          <h3>{t.t("ob.tools")}</h3>
+          <h2>{t.t("ob.tools")}</h2>
           <p className="hint">{t.t("ob.toolsHint")}</p>
           <Chips items={TOOLS} value={d.tools} onChange={(x) => set({ tools: x })} label={t.t("set.tools")} name={toolName(t)} />
         </div>
@@ -240,15 +242,18 @@ export default function Onboarding({ content, todayKey, onFinish }: { content: C
   const testView = cur === "level" && testing;
   return (
     <div className="ob" lang={d.uiLang}>
-      <header className="ob-top">
-        <span className="logo">
-          <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
-          English Daily
-        </span>
-        {cur !== "preview" && <button type="button" className="link" onClick={skip}>{t.t("ob.skip")}</button>}
+      {/* the step line sits in the header landmark too, so all content is inside landmarks */}
+      <header>
+        <div className="ob-top">
+          <span className="logo">
+            <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
+            English Daily
+          </span>
+          {cur !== "preview" && <button type="button" className="link" onClick={skip}>{t.t("ob.skip")}</button>}
+        </div>
+        <Route t={t} at={step} />
       </header>
-      <Route t={t} at={step} />
-      <main ref={pane} key={step} className={`ob-step${leaving ? " is-leaving" : ""}${testView ? " is-test" : ""}`} style={v({ "--dir": dir })}>
+      <main ref={pane} key={step} className={`ob-step${firstStep ? " is-first" : ""}${leaving ? " is-leaving" : ""}${testView ? " is-test" : ""}`} style={v({ "--dir": dir })}>
         <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}>{body}</Suspense>
       </main>
       {!testView && (

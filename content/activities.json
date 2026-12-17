@@ -2,15 +2,14 @@
   {
     "id": "vocab-anki",
     "kind": "vocab",
-    "title": { "ru": "Фразы в Anki", "uk": "Фрази в Anki", "en": "Phrases in Anki" },
-    "desc": { "ru": "Пройди все карточки на сегодня, потом добавь 5–10 новых фраз по теме недели: на лицевой стороне перевод, на обороте целая английская фраза, а не одно слово.", "uk": "Пройди всі картки на сьогодні, потім додай 5–10 нових фраз за темою тижня: на лицьовому боці переклад, на звороті ціла англійська фраза, а не одне слово.", "en": "Clear today's due cards, then add 5–10 new phrases on this week's topic: your language on the front, a whole English phrase (not a single word) on the back." },
+    "title": { "ru": "Повторить фразы", "uk": "Повторити фрази", "en": "Review your phrases" },
+    "desc": { "ru": "Пройди карточки на сегодня на вкладке «Фразы»: вспомни фразу, переверни карточку и честно оцени себя. Потом запиши 5–10 новых фраз по теме недели в «Новые фразы дня», перевод через тире. Каждая строка станет карточкой.", "uk": "Пройди картки на сьогодні на вкладці «Фрази»: пригадай фразу, переверни картку й чесно оціни себе. Потім запиши 5–10 нових фраз за темою тижня в «Нові фрази дня», переклад через тире. Кожен рядок стане карткою.", "en": "Go through today's cards on the Phrases tab: recall the phrase, flip the card and grade yourself honestly. Then write 5–10 new phrases on this week's topic in “New phrases of the day”, with a translation after a dash. Every line becomes a card." },
     "minutes": { "min": 5, "default": 10, "max": 20 },
     "levels": ["A1", "A2", "B1", "B2", "C1"],
     "goals": ["*"],
     "weight": 3,
-    "needsTool": "anki",
     "resources": [
-      { "title": "Anki (free on desktop and Android)", "url": "https://apps.ankiweb.net/", "levels": ["A1", "A2", "B1", "B2", "C1"], "free": true }
+      { "title": "Anki (free on desktop and Android): import the CSV from Phrases", "url": "https://apps.ankiweb.net/", "levels": ["A1", "A2", "B1", "B2", "C1"], "free": true }
     ]
   },
   {

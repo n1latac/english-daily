@@ -34,8 +34,8 @@
   transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 460ms var(--ease-line); }
 .tabs a { height: 62px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: var(--fs-caption); font-weight: 600; color: var(--c-ink-2); text-decoration: none; transition: color var(--t-mid); }
 .tabs a svg { width: 26px; height: 26px; transition: transform var(--t-mid) var(--ease-pop); }
-.tabs a[aria-current="page"] { color: var(--c-ink); }
-.tabs a[aria-current="page"] svg { transform: translateY(-1px) scale(1.06); }
+.tabs a[aria-current] { color: var(--c-ink); }
+.tabs a[aria-current] svg { transform: translateY(-1px) scale(1.06); }
 .tabs a:active svg { transform: scale(.9); }
 @media (min-width: 900px) {
   .tabs { position: relative; inset: auto; width: 520px; background: none; border: 0; padding: 0; margin-left: auto; }
@@ -75,7 +75,9 @@
 .wd.part i { box-shadow: inset 0 0 0 2.5px var(--c-accent); }
 .wd.miss i, .wd.rest i { background: transparent; box-shadow: none; color: var(--c-ink-2); }
 .wd.is-today:not(.full) i { box-shadow: inset 0 0 0 2.5px var(--c-here); }
-.wd.future i, .wd.before i { background: transparent; box-shadow: none; color: var(--c-ink-2); opacity: .55; }
+.wd.future i, .wd.before i { background: transparent; box-shadow: none; color: var(--c-ink-2); }
+.wd.future i { font-weight: 400; } /* без прозрачности: текст держит 4.5:1, как будущие дни в календаре */
+.wd.before i { opacity: .55; }      /* до старта — неактивная кнопка */
 .wd.is-selected::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--c-ink); animation: pop var(--t-mid) var(--ease-pop); }
 .wd.is-pop i { animation: wd-pop 480ms var(--ease-pop); }
 .wd:disabled { cursor: default; }
@@ -164,7 +166,9 @@
 .cell.full { color: var(--c-surface); }
 .cell.part i { background: var(--c-surface); box-shadow: inset 0 0 0 3px var(--c-mc); }
 .cell.miss, .cell.rest { color: var(--c-ink-2); }
-.cell.future, .cell.before { color: var(--c-ink-2); opacity: .45; cursor: default; }
+/* будущие дни не гасим прозрачностью (текст должен держать контраст 4.5:1), а пишем тоньше; до старта — неактивны */
+.cell.future { color: var(--c-ink-2); font-weight: 400; cursor: default; }
+.cell.before { color: var(--c-ink-2); opacity: .45; cursor: default; }
 .cell.today:not(.full) i { background: var(--c-surface); box-shadow: inset 0 0 0 3px var(--c-here); }
 .cell.today::before { content: ""; position: absolute; width: 46px; height: 46px; left: 50%; top: 50%; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px solid var(--c-here); animation: ping 2.4s var(--ease-out) infinite; }
 .cell:not(:disabled):active i { transform: scale(.9); }
@@ -206,7 +210,9 @@
   transform: translate(-50%, 105%); transition: transform 440ms var(--ease-out);
   background: var(--c-bg); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-sheet); padding: var(--sp-3) 20px calc(26px + var(--safe-b)); }
 .sheet.on { transform: translate(-50%, 0); }
-.sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--c-line); margin: 0 auto 14px; touch-action: none; }
+/* ручка: полоска 40×4, но зона нажатия и рамка фокуса 64×24 */
+.sheet .grab { display: block; width: 64px; height: 24px; margin: -10px auto 4px; border-radius: var(--r-pill); touch-action: none; }
+.sheet .grab::before { content: ""; display: block; width: 40px; height: 4px; margin: 10px auto; border-radius: 4px; background: var(--c-line); }
 .sheet-head { touch-action: none; }
 .sheet.on .sheet-body { animation: rise var(--t-mid) var(--ease-out) both; animation-delay: 120ms; }
 .sheet h3 { margin: 0; font: 600 28px/1.1 var(--f-serif); letter-spacing: -.02em; }
@@ -217,3 +223,22 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { transform: scale(0); } }
 @keyframes ping { from { transform: scale(.5); opacity: .8; } to { transform: scale(1.4); opacity: 0; } }
+
+/* ============ Ссылка на фразы в задании дня (P2-3) ============ */
+.srs-link { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: -6px 0 8px; padding: 0 12px 0 10px;
+  border-radius: var(--r-pill); background: var(--c-bg); color: var(--c-ink-2); font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: transform var(--t-tap) var(--ease-out); animation: rise var(--t-mid) var(--ease-out) both; }
+.srs-link svg { width: 18px; height: 18px; flex: none; }
+.srs-link .go { width: 12px; height: 12px; transition: transform var(--t-fast) var(--ease-out); }
+.srs-link.has-due { background: var(--c-accent-soft); color: var(--c-accent); }
+.srs-link:active { transform: scale(.96); }
+@media (hover: hover) { .srs-link:hover .go { transform: translateX(3px); } }
+
+/* «Маршрут | Статистика»: экран пересоздаётся при переключении, ползунок въезжает со старого места */
+.plan-switch a { position: relative; z-index: 1; display: grid; place-items: center; min-width: 108px; height: 40px; padding: 0 14px; border-radius: var(--r-pill);
+  font-size: var(--fs-small); font-weight: 600; color: var(--c-ink-2); text-decoration: none; transition: color var(--t-mid); }
+.plan-switch a[aria-current] { color: var(--c-bg); }
+.plan-switch.is-moved::before { animation: seg-slide 380ms var(--ease-line) backwards; }
+@keyframes seg-slide { from { transform: translateX(calc(var(--from, 0) * 100%)); } }
+.screen.is-first .plan-switch::before { animation: none; }
+@media (max-width: 599px) { .plan-switch a { min-width: 0; } }

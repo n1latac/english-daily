@@ -15,7 +15,18 @@
 
 /* переход между экранами: въезд со стороны вкладки */
 .screen { animation: screen-in 440ms var(--ease-out) backwards; }
+.screen:focus { outline: none; } /* фокус ставится программно после онбординга, рамка вокруг всего экрана не нужна */
 @keyframes screen-in { from { opacity: 0; transform: translateX(calc(var(--dir, 0) * 40px)); } }
+
+/* Первый показ после загрузки (.is-first, App.tsx → useFirstShow): контент виден с первого кадра и только
+   «оседает» на transform — без opacity: 0, иначе браузер не считает его отрисованным и LCP ждёт конца анимации
+   (docs/lighthouse.md). Те же каскады с fade играют при каждом переходе между экранами и после действий. */
+.screen.is-first, .ob-step.is-first:not(.is-leaving) { animation-name: first-in; animation-duration: 560ms; }
+.is-first :is(.tiles .card, .stage, .mm, .settings > .card, .opt, .chip) { animation-name: first-rise; }
+.is-first .cell span { animation-name: first-pop; }
+@keyframes first-in { from { transform: translateY(14px); } }
+@keyframes first-rise { from { transform: translateY(10px); } }
+@keyframes first-pop { from { transform: scale(.4); } }
 
 .h1 { margin: 6px 0 0; font: 600 var(--fs-display)/1.02 var(--f-serif); letter-spacing: var(--tracking-display); }
 .sub { margin: 5px 0 0; color: var(--c-ink-2); font-size: var(--fs-small); }
@@ -46,7 +57,7 @@
 .m-head h2 small { font-weight: 400; color: var(--c-ink-2); font-size: 17px; }
 .map-box .year { padding: 8px 6px 4px; }
 .side { display: grid; gap: 16px; align-content: start; }
-.level h3 { margin: 0 0 4px; font: 600 18px/1.2 var(--f-serif); }
+.level h2 { margin: 0 0 4px; font: 600 18px/1.2 var(--f-serif); }
 .level p { margin: 0 0 10px; font-size: var(--fs-small); color: var(--c-ink-2); }
 @media (min-width: 900px) { .cal-wrap { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; } }
 

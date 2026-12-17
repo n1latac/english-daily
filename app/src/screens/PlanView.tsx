@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useApp } from "../state/context";
 import { usePlanView } from "../state/views";
 import Bar from "../components/Bar";
+import PlanSwitch from "./PlanSwitch";
 
 export default function PlanView() {
   const { t } = useApp();
@@ -9,12 +10,12 @@ export default function PlanView() {
   const nowIdx = v.stages.findIndex((s) => s.now);
   return (
     <>
-      <div className="screen-head"><h1 className="h1">{t.t("tab.plan")}</h1></div>
+      <div className="screen-head"><h1 className="h1">{t.t("tab.plan")}</h1><PlanSwitch at={0} /></div>
       <div className="plan-screen">
         <section className="card wide">
           <h2>{v.title}</h2>
           {v.progressLabel && <p className="progress-label">{v.progressLabel}</p>}
-          <Bar value={v.progress} />
+          <Bar value={v.progress} label={v.progressLabel || v.title} />
           {v.stages.length === 0 ? <p className="sub">{t.t("targetReached")}</p> : (
             <ol className="stages">
               {v.stages.map((s, i) => (

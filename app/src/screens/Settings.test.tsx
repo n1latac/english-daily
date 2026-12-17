@@ -37,7 +37,8 @@ describe("settings and day edits", () => {
 
     await go("#today");
     const mins = [...document.querySelectorAll(".task .mins")].map((e) => parseInt(e.textContent!));
-    expect(mins.reduce((a, b) => a + b, 0)).toBe(60);
+    // nothing was marked for two weeks: today is a soft return, half of the new 60 minutes
+    expect(mins.reduce((a, b) => a + b, 0)).toBe(30);
   });
 
   it("language switch re-renders without touching the plan", async () => {
@@ -112,11 +113,14 @@ describe("settings and day edits", () => {
     localStorage.setItem(KEYS.history, JSON.stringify({ [d2]: { done: { x: true }, minutes: 5 } }));
     render(<App />);
     await screen.findByText("Today's plan");
-    // d2 has a mark of an id outside the plan → "part"; yesterday missed → streak 0
-    expect(screen.getByRole("img", { name: /Streak: 0/ })).toBeTruthy();
+    // d2 has a mark of an id outside the plan → "part"; yesterday missed → a freeze keeps the streak
+    expect(screen.getByRole("img", { name: /Streak: 1/ })).toBeTruthy();
+    expect(screen.getByText(/1 freeze left/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: new RegExp(new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date(y + "T00:00"))) }));
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     fireEvent.click(screen.getByRole("button", { name: "Sick" }));
+    // a sick day is not a miss: the streak stays and the freeze comes back
     expect(screen.getByRole("img", { name: /Streak: 1/ })).toBeTruthy();
+    expect(screen.getByText(/2 freezes left/)).toBeTruthy();
   });
 });

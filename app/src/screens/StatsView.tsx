@@ -2,6 +2,9 @@ import type { CSSProperties } from "react";
 import { useApp } from "../state/context";
 import { useStatsView } from "../state/views";
 import Bar from "../components/Bar";
+import ShareButton from "../share/ShareButton";
+import Awards from "../motivation/Awards";
+import PlanSwitch from "./PlanSwitch";
 
 export default function StatsView() {
   const { t } = useApp();
@@ -12,7 +15,7 @@ export default function StatsView() {
   ];
   return (
     <>
-      <div className="screen-head"><h1 className="h1">{t.t("tab.stats")}</h1></div>
+      <div className="screen-head"><h1 className="h1">{t.t("tab.stats")}</h1><PlanSwitch at={1} /><ShareButton /></div>
       <div className="tiles">
         {tiles.map(([v, l], i) => <div className="card stat" key={l} style={{ "--i": i } as CSSProperties}><b>{v}</b><span>{l}</span></div>)}
       </div>
@@ -24,7 +27,7 @@ export default function StatsView() {
               {weeks.map((w) => (
                 <div className="meter" key={w.weekStart}>
                   <span>{w.label}</span>
-                  <Bar value={w.completion} />
+                  <Bar value={w.completion} label={w.label} />
                   <span className="num">{w.minutesLabel}</span>
                 </div>
               ))}
@@ -38,7 +41,7 @@ export default function StatsView() {
               {kinds.map((k) => (
                 <div className="meter" key={k.kind}>
                   <span>{k.title}</span>
-                  <Bar value={k.share} />
+                  <Bar value={k.share} label={k.title} />
                   <span className="num">{k.label}</span>
                 </div>
               ))}
@@ -46,6 +49,7 @@ export default function StatsView() {
           )}
         </section>
       </div>
+      <Awards />
     </>
   );
 }

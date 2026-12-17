@@ -10,6 +10,7 @@ import {
 } from "../setup/fields";
 import { PlacementRun, PlacementSummary } from "../setup/Placement";
 import DataTransfer from "../components/DataTransfer";
+import ShareButton from "../share/ShareButton";
 import { nextLevel } from "../options";
 import { LEVELS } from "../types";
 
@@ -27,7 +28,7 @@ export default function Settings() {
       <div className="settings is-test">
         {res
           ? <PlacementSummary t={t} r={res}
-              onAccept={(level, targetLevel) => { save({ level, targetLevel }, t.t("set.levelSaved", { level })); setRes(null); setTesting(0); }}
+              onAccept={(level, targetLevel) => { save({ level, targetLevel, placedAt: todayKey }, t.t("set.levelSaved", { level })); setRes(null); setTesting(0); }}
               onRetake={() => { setRes(null); setTesting((n) => n + 1); }} />
           : <PlacementRun key={testing} t={t} lang={profile.uiLang} seed={`${profile.id}:${todayKey}:${testing}`} onDone={onResult} onQuit={() => setTesting(0)} />}
       </div>
@@ -98,6 +99,10 @@ export default function Settings() {
         </section>
 
         <DataTransfer style={sec(5)} />
+
+        <section className="card share-card" style={sec(6)}>
+          <Field label={t.t("sh.button")} hint={t.t("sh.lead")}><ShareButton /></Field>
+        </section>
 
         <section className="card danger" style={sec(6)}>
           <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />
