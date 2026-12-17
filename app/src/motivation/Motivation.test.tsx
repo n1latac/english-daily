@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "../App";
 import { KEYS } from "../storage";
 import { addDays, keyOf, mondayOf } from "../engine";
@@ -27,10 +27,11 @@ describe("motivation layer", () => {
     expect(await screen.findByRole("dialog", { name: "Your week" }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText("150")).toBeTruthy();
     expect(screen.getByText("Week goal reached")).toBeTruthy();
-    expect(localStorage.getItem(KEYS.weekSeen)).toBe(JSON.stringify(mondayOf(today)));
+    // the "seen" mark is saved right after the sheet opens, not in the same tick
+    await waitFor(() => expect(localStorage.getItem(KEYS.weekSeen)).toBe(JSON.stringify(mondayOf(today))));
     fireEvent.click(screen.getByRole("button", { name: "Let's go" }));
     expect(await screen.findByRole("dialog", { name: /New stations/ }, { timeout: 5000 })).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem(KEYS.awards)!)).toMatchObject({ "first-day": today, "clean-week": today });
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(KEYS.awards) ?? "{}")).toMatchObject({ "first-day": today, "clean-week": today }));
     cleanup();
     // next open: nothing pops up again
     render(<App />);
