@@ -41,8 +41,8 @@ describe("onboarding", () => {
 
     // time: 45 minutes, weekdays only (no weekend style then)
     fireEvent.click(btn("45 min"));
-    fireEvent.click(btn("Saturday"));
-    fireEvent.click(btn("Sunday"));
+    fireEvent.click(btn(/Saturday/));
+    fireEvent.click(btn(/Sunday/));
     expect(screen.queryByText("Saturday and Sunday")).toBeNull();
     expect(screen.getByText("≈ 3.8 h a week")).toBeTruthy();
     fireEvent.click(btn("Next"));

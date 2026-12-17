@@ -139,6 +139,11 @@ function useDayCls() {
   };
 }
 
+/** ", whole plan" / ", part of the plan" / ", day off" after a day's name, for screen readers. */
+function statusWords(t: ReturnType<typeof useApp>["t"], c: DayCls | "empty"): string {
+  return c === "full" ? `, ${t.t("lg.full")}` : c === "part" ? `, ${t.t("lg.part")}` : c === "off" ? `, ${t.t("lg.off")}` : "";
+}
+
 export interface StripDay { k: DateKey; dow: string; day: number; cls: DayCls; isToday: boolean; disabled: boolean; label: string }
 
 /** Mon…Sun of the week that contains `anchor` (today by default). */
@@ -147,10 +152,10 @@ export function useWeekStrip(anchor?: DateKey): StripDay[] {
   const cls = useDayCls();
   const mon = mondayOf(anchor ?? todayKey);
   return Array.from({ length: 7 }, (_, i) => {
-    const k = addDays(mon, i);
+    const k = addDays(mon, i), c = cls(k);
     return {
-      k, dow: t.weekdayShort(k), day: parseKey(k).getDate(), cls: cls(k), isToday: k === todayKey,
-      disabled: k < profile.startDate, label: t.dayTitle(k),
+      k, dow: t.weekdayShort(k), day: parseKey(k).getDate(), cls: c, isToday: k === todayKey,
+      disabled: k < profile.startDate, label: `${t.dayTitle(k)}${statusWords(t, c)}`,
     };
   });
 }
@@ -170,7 +175,7 @@ export function useMonth(initial: DateKey) {
     const d = new Date(month.getFullYear(), month.getMonth(), day);
     const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     const c = cls(k);
-    cells.push({ k, day, cls: c, isToday: k === todayKey, label: `${t.dayTitle(k)}${c === "full" ? `, ${t.t("lg.full")}` : c === "part" ? `, ${t.t("lg.part")}` : c === "off" ? `, ${t.t("lg.off")}` : ""}` });
+    cells.push({ k, day, cls: c, isToday: k === todayKey, label: `${t.dayTitle(k)}${statusWords(t, c)}` });
   }
   const startMonth = first(profile.startDate < todayKey ? profile.startDate : todayKey);
   const todayMonth = first(todayKey);

@@ -14,7 +14,7 @@ export default function PlanView() {
         <section className="card wide">
           <h2>{v.title}</h2>
           {v.progressLabel && <p className="progress-label">{v.progressLabel}</p>}
-          <Bar value={v.progress} />
+          <Bar value={v.progress} label={v.progressLabel || v.title} />
           {v.stages.length === 0 ? <p className="sub">{t.t("targetReached")}</p> : (
             <ol className="stages">
               {v.stages.map((s, i) => (

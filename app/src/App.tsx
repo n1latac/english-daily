@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AppContext } from "./state/context";
 import { useAppState } from "./state/useAppState";
 import { SCREENS, useHashView, VIEWS } from "./state/useHashView";
@@ -9,9 +9,17 @@ import PlanView from "./screens/PlanView";
 import Onboarding from "./setup/Onboarding";
 import Icon from "./components/Icon";
 import { ImportLink } from "./components/DataTransfer";
+import { useFirstShow } from "./components/motion";
+import { useSnapshotRoute, pageMod } from "./share/route";
 
-// Settings and the placement test are rarely opened: their own chunk.
-const Settings = lazy(() => import("./screens/Settings"));
+// Settings and the placement test are rarely opened: their own chunk, loaded when needed (or when
+// the pointer or focus reaches the settings link). Not React.lazy: a Suspense fallback is held on
+// screen for at least 300ms, which on a page opened right at #settings delays the first real paint.
+type SettingsModule = typeof import("./screens/Settings");
+let settingsMod: SettingsModule | null = null;
+let settingsChunk: Promise<SettingsModule> | undefined;
+const loadSettings = () => (settingsChunk ??= import("./screens/Settings").then((m) => (settingsMod = m)));
+if (typeof location !== "undefined" && location.hash === "#settings") loadSettings();
 
 const THEME_KEY = "ed-theme";
 const THEME_COLOR = { light: "#efede6", dark: "#17181c" } as const;
@@ -56,9 +64,27 @@ export default function App() {
   const prevIdx = useRef(idx);
   const dir = idx === prevIdx.current ? 0 : idx > prevIdx.current ? 1 : -1;
   useEffect(() => { prevIdx.current = idx; }, [idx]);
+  // the screen shown right after load paints at once; entrances with a fade come with navigation
+  const first = useFirstShow(boot.phase === "loading" ? null : `${boot.phase}:${view}`);
+  const [, settingsLoaded] = useState(0);
+  useEffect(() => { if (view === "settings" && !settingsMod) loadSettings().then(() => settingsLoaded((n) => n + 1)); }, [view]);
+  // when the onboarding ends its button is gone: put keyboard and screen reader focus on the new screen
+  const main = useRef<HTMLElement>(null);
+  const wasOnboarding = useRef(false);
+  useEffect(() => {
+    if (boot.phase === "onboarding") wasOnboarding.current = true;
+    else if (boot.phase === "ready" && wasOnboarding.current) { wasOnboarding.current = false; main.current?.focus({ preventScroll: true }); }
+  }, [boot.phase]);
 
+  // a shared progress snapshot (#/p/…) is shown with or without a profile, never under the onboarding
+  const snapshot = useSnapshotRoute();
+  if (snapshot.payload) {
+    return snapshot.ready && pageMod
+      ? <pageMod.default payload={snapshot.payload} hasProfile={boot.phase === "ready"} viewerLang={boot.phase === "ready" ? boot.state.profile.uiLang : null} Theme={ThemeButton} />
+      : <div className="loading" aria-busy="true"><i /></div>;
+  }
   if (boot.phase === "loading") return <div className="loading" aria-busy="true"><i /></div>;
-  if (boot.phase === "onboarding") return <Onboarding content={boot.content} todayKey={boot.todayKey} onFinish={boot.finish} />;
+  if (boot.phase === "onboarding") return <Onboarding first={first} content={boot.content} todayKey={boot.todayKey} onFinish={boot.finish} />;
   const state = boot.state;
   const { t } = state;
   return (
@@ -75,14 +101,14 @@ export default function App() {
             ))}
           </nav>
           <ThemeButton label={t.t("theme")} />
-          <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
+          <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" onPointerEnter={loadSettings} onFocus={loadSettings} aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
         </header>
-        <main key={view} className="screen" style={{ "--dir": dir } as CSSProperties}>
+        <main key={view} ref={main} tabIndex={-1} className={`screen${first ? " is-first" : ""}`} style={{ "--dir": dir } as CSSProperties}>
           {view === "today" && <Today />}
           {view === "calendar" && <CalendarView />}
           {view === "stats" && <StatsView />}
           {view === "plan" && <PlanView />}
-          {view === "settings" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><Settings /></Suspense>}
+          {view === "settings" && (settingsMod ? <settingsMod.default /> : <div className="loading" aria-busy="true"><i /></div>)}
         </main>
         <Toast toast={state.toast} />
         <ImportLink />

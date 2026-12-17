@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 /**
@@ -29,9 +29,19 @@ function htmlExtras(): Plugin {
       handler(html, ctx) {
         const out = html.replaceAll("%SITE_URL%", siteUrl || base.replace(/\/$/, ""));
         if (!ctx.bundle) return out;
-        const tags = Object.values(ctx.bundle)
+        const tags: HtmlTagDescriptor[] = Object.values(ctx.bundle)
           .filter((c) => c.type === "chunk" && c.isDynamicEntry && /[\\/]content(-stub)?[\\/][^\\/]+\.json$/.test(c.facadeModuleId ?? ""))
-          .map((c) => ({ tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: base + c.fileName }, injectTo: "head" as const }));
+          .map((c) => ({ tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: base + c.fileName }, injectTo: "head" }));
+        // A page opened right at #settings needs the settings chunk for its first screen: start it
+        // with the main bundle, not after it (only then: other visitors don't pay for it).
+        const settings = Object.values(ctx.bundle).find((c) => c.type === "chunk" && /[\\/]screens[\\/]Settings\.tsx$/.test(c.facadeModuleId ?? ""));
+        if (settings?.type === "chunk") {
+          const files = [settings.fileName, ...settings.imports.filter((f) => { const c = ctx.bundle![f]; return c?.type === "chunk" && !c.isEntry && !/^assets\/react-/.test(f); })];
+          tags.push({
+            tag: "script", injectTo: "head",
+            children: `if(location.hash==="#settings")${JSON.stringify(files.map((f) => base + f))}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)})`,
+          });
+        }
         return { html: out, tags };
       },
     },

@@ -52,13 +52,14 @@ export function MonthGrid({ m, onPick, prevLabel, nextLabel }: { m: Month; onPic
 }
 
 /** Year: one small month per card, a dot per day in the same three states. */
-export function YearGrid({ months, onPick, label }: { months: MiniMonth[]; onPick(y: number, m: number): void; label(mm: MiniMonth): string }) {
+export function YearGrid({ months, onPick, daysWord }: { months: MiniMonth[]; onPick(y: number, m: number): void; daysWord(n: number): string }) {
   return (
     <div className="map-box">
       <div className="year">
         {months.map((mm, idx) => (
-          <button key={mm.key} type="button" className={`mm mc${mm.m + 1}`} style={v({ "--i": idx })} onClick={() => onPick(mm.y, mm.m)} aria-label={label(mm)}>
-            <span className="mm-h"><b>{mm.title}</b><small>{mm.active}</small></span>
+          <button key={mm.key} type="button" className={`mm mc${mm.m + 1}`} style={v({ "--i": idx })} onClick={() => onPick(mm.y, mm.m)}>
+            {/* the name is the visible text ("December 4") plus the unit for screen readers */}
+            <span className="mm-h"><b>{mm.title}</b><span className="sr">: </span><small>{mm.active}<span className="sr"> {daysWord(mm.active)}</span></small></span>
             <span className="mm-g" aria-hidden="true">
               {Array.from({ length: mm.lead }, (_, i) => <b key={`e${i}`} />)}
               {mm.days.map((d) => <i key={d.k} className={`${d.cls}${d.isToday ? " today" : ""}`} />)}

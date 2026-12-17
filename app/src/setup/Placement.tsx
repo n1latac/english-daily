@@ -70,6 +70,7 @@ export function PlacementRun({ t, lang, seed, onDone, onQuit }: {
 
   return (
     <div className="pt">
+      <h1 className="sr">{t.t("pt.title")}</h1>
       <div className="pt-head">
         <span className="overline">{t.t("pt.q", { n: pr.asked + 1, max: pr.max })}</span>
         <button type="button" className="link" onClick={onQuit}>{t.t("pt.quit")}</button>
@@ -128,7 +129,7 @@ export function PlacementSummary({ t, r, onAccept, onRetake }: {
         <span className="res-lvl" aria-hidden="true">{level}</span>
         <div>
           <span className="overline">{t.t("pt.result")}</span>
-          <h2>{level} · {t.any(`lvl.${level}`)}</h2>
+          <h1>{level} · {t.any(`lvl.${level}`)}</h1>
           <p className="hint">{t.t("pt.score", { c: r.correct, n: r.asked })}</p>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { useApp } from "../state/context";
 import { useDayView, type DayTask } from "../state/views";
 import Icon from "./Icon";
 import { EASE, play, vibrate } from "./motion";
+import { announce } from "./announce";
 
 function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onPick, onRemove, children, index }: {
   it: DayTask; k: DateKey; editable: boolean; canTime: boolean;
@@ -25,8 +26,8 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
     return () => clearInterval(h);
   }, [running]);
   useEffect(() => {
-    if (running && left === 0) { setRunning(false); setLeft(it.minutes * 60); if (!it.done) { onToggle(true); setLive(1); } }
-  }, [left, running, it.done, it.minutes, onToggle]);
+    if (running && left === 0) { setRunning(false); setLeft(it.minutes * 60); if (!it.done) { onToggle(true); setLive(1); announce(t.t("sr.marked", { x: it.title })); } }
+  }, [left, running, it.done, it.minutes, it.title, onToggle, t]);
 
   const toggleOpen = () => { if (li.current) onExpand(li.current); setOpen((o) => !o); };
   const extra = it.note || it.resources.length > 0 || canTime;
@@ -35,7 +36,11 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
     <li ref={li} className={`task${it.done ? " on" : ""}${edit ? " is-edit" : ""}`} style={{ "--i": index } as CSSProperties}>
       <label className={`chk${live ? " is-live" : ""}`} onAnimationEnd={() => setLive(0)}>
         <input type="checkbox" id={id} checked={it.done} disabled={!editable} aria-label={t.t("mark", { x: it.title })}
-          onChange={(e) => { onToggle(e.target.checked); if (e.target.checked) { setLive(1); if (e.nativeEvent.isTrusted) vibrate(); } }} />
+          onChange={(e) => {
+            onToggle(e.target.checked);
+            announce(t.t(e.target.checked ? "sr.marked" : "sr.unmarked", { x: it.title }));
+            if (e.target.checked) { setLive(1); if (e.nativeEvent.isTrusted) vibrate(); }
+          }} />
         <span className="dot" />
       </label>
       {edit ? (
@@ -142,6 +147,14 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
     flip.current = null;
   });
 
+  // "day complete" is spoken when it happens, not when a finished day is opened
+  const was = useRef({ k, full: d.status === "full" });
+  useEffect(() => {
+    const full = d.status === "full";
+    if (full && was.current.k === k && !was.current.full && d.isToday && d.tasks.length > 0) announce(t.t("dayDone", { n: stats.streak, days: t.days(stats.streak) }));
+    was.current = { k, full };
+  }, [k, d.isToday, d.status, d.tasks.length, stats.streak, t]);
+
   const [edit, setEdit] = useState(false);
   const [picking, setPicking] = useState<string | null>(null);
   const [adding, setAdding] = useState<"lib" | "own" | null>(null);
@@ -212,7 +225,7 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
         </div>
       )}
       {d.isToday && d.status === "full" && d.tasks.length > 0 && (
-        <p className="done-note" role="status">{t.t("dayDone", { n: stats.streak, days: t.days(stats.streak) })}</p>
+        <p className="done-note">{t.t("dayDone", { n: stats.streak, days: t.days(stats.streak) })}</p>
       )}
       {d.editable && (
         <div className="fields">
