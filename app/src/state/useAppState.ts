@@ -81,7 +81,7 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
     };
     /** After a day's plan changed: drop marks of tasks that left the day, recount minutes. */
     const syncRecord = (k: DateKey, next: Profile) => {
-      const np = buildDay(next, k, content);
+      const np = buildDay(next, k, content, history);
       updateHistory((h) => {
         const rec = h[k];
         if (!rec) return h;
@@ -112,14 +112,14 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
       setText: (k, field, value) =>
         updateHistory((h) => ({ ...h, [k]: { ...(h[k] ?? { done: {}, minutes: 0 }), [field]: value } })),
       updateProfile: (patch) => saveProfile((p) => applySettings(p, patch, todayKey)),
-      editDay: (k, fn) => changeDay(k, (p) => engineEditDay(p, k, content, fn)),
+      editDay: (k, fn) => changeDay(k, (p) => engineEditDay(p, k, content, fn, history)),
       resetDay: (k) => changeDay(k, (p) => engineResetDay(p, k)),
       setExcused: (k, reason: ExcuseReason | null) => changeDay(k, (p) => {
-        if (reason) return engineEditDay(p, k, content, (x) => excuse(x, reason));
+        if (reason) return engineEditDay(p, k, content, (x) => excuse(x, reason), history);
         const before = p.overrides?.[k]?.before;
         // the plan before was the engine's own: drop the override instead of freezing it
-        if (!before || JSON.stringify({ ...before, date: k }) === JSON.stringify(autoDay(p, k, content))) return engineResetDay(p, k);
-        return engineEditDay(p, k, content, (x) => excuse(x, null));
+        if (!before || JSON.stringify({ ...before, date: k }) === JSON.stringify(autoDay(p, k, content, history))) return engineResetDay(p, k);
+        return engineEditDay(p, k, content, (x) => excuse(x, null), history);
       }),
       reset: () => {
         void storage.clear();

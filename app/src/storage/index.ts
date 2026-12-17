@@ -22,7 +22,15 @@ export interface KeyValue {
   removeItem(key: string): void;
 }
 
-export const KEYS = { profile: "english-daily:profile", history: "english-daily:history", phrases: "english-daily:phrases" } as const;
+export const KEYS = {
+  profile: "english-daily:profile", history: "english-daily:history",
+  /** Phrase cards (P2-3). */
+  phrases: "english-daily:phrases",
+  /** Date each achievement was first seen (P2-5): the only motivation state that is stored. */
+  awards: "english-daily:awards",
+  /** Monday of the week the weekly report was last shown in. */
+  weekSeen: "english-daily:week-seen",
+} as const;
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 
@@ -95,6 +103,16 @@ function write(kv: KeyValue, key: string, value: unknown) {
   }
 }
 
+/** Small values outside the profile (awards dates, week seen), same safe read/write as the rest. */
+export function readKey<T>(key: string): T | null {
+  return read(defaultKv(), key) as T | null;
+}
+export function writeKey(key: string, value: unknown) {
+  write(defaultKv(), key, value);
+}
+let kvShared: KeyValue | null = null;
+const defaultKv = () => (kvShared ??= browserKeyValue());
+
 export class LocalStorage implements Storage {
   private kv: KeyValue;
   constructor(kv?: KeyValue) {
@@ -133,6 +151,8 @@ export class LocalStorage implements Storage {
     this.kv.removeItem(KEYS.profile);
     this.kv.removeItem(KEYS.history);
     this.kv.removeItem(KEYS.phrases);
+    this.kv.removeItem(KEYS.awards);
+    this.kv.removeItem(KEYS.weekSeen);
   }
 }
 

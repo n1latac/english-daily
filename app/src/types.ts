@@ -52,6 +52,10 @@ export interface Profile {
    * so changing the profile rebuilds the plan from today and keeps past days as they were.
    */
   past?: PastSettings[];
+  /** Minutes a week the learner aims for (P2-5). Default: the plan's own week (weeklyMinutes). */
+  weeklyGoal?: number;
+  /** Day the placement test was last accepted: the «first test» achievement. */
+  placedAt?: DateKey;
 }
 
 /** Profile fields that shape the plan. A settings change snapshots them into Profile.past. */
@@ -148,6 +152,8 @@ export interface DayPlan {
   items: DayItem[];
   /** Day marked "sick" or "vacation": kind is "rest" and items are empty. */
   excused?: ExcuseReason;
+  /** Soft return (P2-5): a shorter, lighter plan after 2+ missed study days. */
+  soft?: boolean;
   /** The plan before it was marked excused, to bring it back. */
   before?: Omit<DayPlan, "before">;
 }

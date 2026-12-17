@@ -43,8 +43,9 @@ export default function WeekStrip({ days, sel, onPick, celebrate, label }: {
       ))}
       {days.map((d) => (
         <button key={d.k} type="button" className={`wd ${d.cls}${d.isToday ? " is-today" : ""}${d.k === sel ? " is-selected" : ""}`}
-          disabled={d.disabled} aria-label={d.label} aria-pressed={d.k === sel} onClick={() => onPick(d.k)}>
-          <small>{d.dow}</small><i>{d.day}</i>
+          disabled={d.disabled} aria-pressed={d.k === sel} onClick={() => onPick(d.k)}>
+          {/* the name starts with what is seen ("Mon 14"), so voice control can say it; the full date follows for screen readers */}
+          <small>{d.dow}</small>{" "}<i>{d.day}</i><span className="sr">, {d.label}</span>
         </button>
       ))}
       <div className="sparks" ref={layer} aria-hidden="true" />

@@ -1,4 +1,5 @@
 // Motion helpers. Rules: design/MOTION.md. Only transform/opacity; nothing moves when the user asks for reduced motion.
+import { useEffect, useRef, useState } from "react";
 
 export const EASE = {
   out: "cubic-bezier(.2,.8,.2,1)",
@@ -38,4 +39,19 @@ export function sparks(layer: HTMLElement | null, from: Element | null | undefin
 
 export function vibrate(ms = 8) {
   try { navigator.vibrate?.(ms); } catch { /* blocked before first tap */ }
+}
+
+/**
+ * True while `key` is still the first thing the page showed (the screen right after load).
+ * The first screen must paint at once: an entrance from `opacity: 0` hides it from the
+ * browser and pushes Largest Contentful Paint back by the whole animation (docs/lighthouse.md).
+ * So it only settles on `transform`, and the full fade-in entrances play from the first change on.
+ * `null` means nothing real is shown yet (the loading dot).
+ */
+export function useFirstShow(key: string | number | null): boolean {
+  const first = useRef<string | number | null>(null);
+  const [gone, setGone] = useState(false);
+  if (first.current === null && key !== null) first.current = key;
+  useEffect(() => { if (key !== null && first.current !== null && key !== first.current) setGone(true); }, [key]);
+  return !gone && key !== null && key === first.current;
 }
