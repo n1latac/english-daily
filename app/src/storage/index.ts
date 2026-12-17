@@ -1,5 +1,7 @@
 import type { History, Profile } from "../types";
 import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
+import { keyOf } from "../engine/date";
+import { emptyDeck, migrateDeck, type Deck } from "../srs";
 
 /** Persistence boundary. Async so a server-backed version (P2-2) can drop in. */
 export interface Storage {
@@ -7,6 +9,9 @@ export interface Storage {
   saveProfile(p: Profile): Promise<void>;
   loadHistory(): Promise<History>;
   saveHistory(h: History): Promise<void>;
+  /** Phrase cards (P2-3). */
+  loadPhrases(): Promise<Deck>;
+  savePhrases(d: Deck): Promise<void>;
   clear(): Promise<void>;
 }
 
@@ -17,7 +22,7 @@ export interface KeyValue {
   removeItem(key: string): void;
 }
 
-export const KEYS = { profile: "english-daily:profile", history: "english-daily:history" } as const;
+export const KEYS = { profile: "english-daily:profile", history: "english-daily:history", phrases: "english-daily:phrases" } as const;
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 
@@ -112,9 +117,22 @@ export class LocalStorage implements Storage {
   async saveHistory(h: History) {
     write(this.kv, KEYS.history, h);
   }
+  async loadPhrases() {
+    const raw = read(this.kv, KEYS.phrases);
+    // a deck from a newer app version is left alone: start empty in memory, don't overwrite it
+    const d = migrateDeck(raw, keyOf(new Date()));
+    if (!d) { this.readOnlyPhrases = true; return emptyDeck(); }
+    if (raw && (raw as { version?: number }).version !== d.version) await this.savePhrases(d);
+    return d;
+  }
+  async savePhrases(d: Deck) {
+    if (!this.readOnlyPhrases) write(this.kv, KEYS.phrases, d);
+  }
+  private readOnlyPhrases = false;
   async clear() {
     this.kv.removeItem(KEYS.profile);
     this.kv.removeItem(KEYS.history);
+    this.kv.removeItem(KEYS.phrases);
   }
 }
 
