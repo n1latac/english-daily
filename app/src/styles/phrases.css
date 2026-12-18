@@ -120,3 +120,8 @@
   .ph-list-wrap > :not(.ph-add) { grid-column: 1; }
   .ph-list-wrap > .ph-add { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: 16px; }
 }
+
+/* in-app starter phrases (#starter): the review layout with a way back to the day */
+.starter .screen-head { margin-bottom: 0; }
+.st-back { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); margin: -8px 0 0 -4px; font-weight: 600; }
+.st-back svg { width: 16px; height: 16px; }

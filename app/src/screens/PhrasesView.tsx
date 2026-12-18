@@ -127,9 +127,9 @@ function Review() {
   );
 }
 
-type Speaker = ReturnType<typeof useSpeaker>;
+export type Speaker = ReturnType<typeof useSpeaker>;
 
-function SpeakBtn({ text, speaker, label }: { text: string; speaker: Speaker; label: string }) {
+export function SpeakBtn({ text, speaker, label }: { text: string; speaker: Speaker; label: string }) {
   if (!canSpeak()) return null;
   const on = speaker.speaking === text;
   return (

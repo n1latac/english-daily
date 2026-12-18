@@ -722,6 +722,14 @@ const S = {
   "ph.back": { ru: "Перевод или заметка", uk: "Переклад або нотатка", en: "Translation or note" },
   "ph.tags": { ru: "Теги через пробел", uk: "Теги через пробіл", en: "Tags, space separated" },
   "ph.add": { ru: "Добавить", uk: "Додати", en: "Add" },
+  // in-app starter session (UX audit, proposal 2)
+  "st.start": { ru: "Начать здесь", uk: "Почати тут", en: "Start here" },
+  "st.card": { ru: "Фраза {n} из {total}", uk: "Фраза {n} з {total}", en: "Phrase {n} of {total}" },
+  "st.next": { ru: "В колоду, дальше", uk: "У колоду, далі", en: "Into the deck, next" },
+  "st.last": { ru: "В колоду и к плану", uk: "У колоду й до плану", en: "Into the deck, back to the plan" },
+  "st.done": { ru: "Фраз в колоде: {n}. Задание отмечено", uk: "Фраз у колоді: {n}. Завдання відмічено", en: "{n} phrases in your deck. Task marked" },
+  "st.none": { ru: "Все фразы набора уже в твоей колоде.", uk: "Усі фрази набору вже у твоїй колоді.", en: "Every phrase of the set is already in your deck." },
+  "st.mark": { ru: "Отметить и вернуться", uk: "Відмітити й повернутися", en: "Mark it and go back" },
   "ph.starterTitle": { ru: "Стартовый набор для уровня {level}", uk: "Стартовий набір для рівня {level}", en: "Starter set for level {level}" },
   "ph.starterText": {
     ru: "{n} полезных фраз с переводом. Те, что уже есть в колоде, не добавятся второй раз.",

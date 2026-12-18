@@ -33,6 +33,7 @@ let settingsMod: SettingsModule | null = null;
 let settingsChunk: Promise<SettingsModule> | undefined;
 const Recheck = lazy(() => import("./adapt/Recheck"));
 const WriteView = lazy(() => import("./screens/WriteView"));
+const StarterSession = lazy(() => import("./screens/StarterSession"));
 const AccountPage = lazy(() => import("./sync/AccountPage"));
 const loadSettings = () => (settingsChunk ??= import("./screens/Settings").then((m) => (settingsMod = m)));
 if (typeof location !== "undefined" && location.hash === "#settings") loadSettings();
@@ -59,7 +60,7 @@ export default function App() {
   const hash = useRawHash();
   const idx = SCREENS.indexOf(view);
   /** The tab a screen belongs to: Stats sits inside «План». */
-  const tab = view === "stats" ? "plan" : view === "write" ? "today" : view;
+  const tab = view === "stats" ? "plan" : view === "write" || view === "starter" ? "today" : view;
   const prevIdx = useRef(idx);
   const dir = idx === prevIdx.current ? 0 : idx > prevIdx.current ? 1 : -1;
   useEffect(() => { prevIdx.current = idx; }, [idx]);
@@ -130,6 +131,7 @@ export default function App() {
           {view === "plan" && <PlanView />}
           {view === "phrases" && <PhrasesView />}
           {view === "recheck" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><Recheck /></Suspense>}
+          {view === "starter" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><StarterSession /></Suspense>}
           {view === "write" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><WriteView /></Suspense>}
           {view === "settings" && (settingsMod ? <settingsMod.default /> : <div className="loading" aria-busy="true"><i /></div>)}
         </main>

@@ -24,6 +24,8 @@ export interface DayTask {
   resources: Resource[];
   /** «Review your phrases» task on today: link to the Phrases screen with how many cards wait (P2-3). */
   srs?: { waiting: number; cards: number; label: string };
+  /** An in-app task on today (the starter phrases): opens its session at #starter instead of a site. */
+  inApp?: boolean;
 }
 
 export interface DayView {
@@ -88,6 +90,7 @@ export function useDayView(k: DateKey): DayView {
       done: !!rec?.done[it.activityId],
       resources: [...own, ...(a?.resources ?? []).filter((r) => !r.levels.length || r.levels.includes(level))],
       srs: srsFor(it.activityId),
+      inApp: k === todayKey && !!a?.inApp,
     };
   });
   const totalMinutes = tasks.reduce((s, x) => s + x.minutes, 0);
