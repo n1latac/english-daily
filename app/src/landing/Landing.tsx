@@ -167,6 +167,7 @@ export default function Landing({ lang, hasProfile, Theme }: { lang: UiLang; has
         <Logo href={hasProfile ? "#today" : langHref(lang)} />
         {!hasProfile && <LangLinks lang={lang} t={t} />}
         <Theme label={t.t("theme")} />
+        {!hasProfile && SYNC_ENABLED && <a className="ln-login" href="#account" data-testid="landing-login" onClick={() => saveLang(lang)}>{t.t("acc.have2")}</a>}
       </header>
 
       <main>
@@ -244,6 +245,7 @@ export default function Landing({ lang, hasProfile, Theme }: { lang: UiLang; has
         <a href="#privacy">{t.t("ln.privacy")}</a>
         <a href={REPO} rel="noopener">{t.t("ln.source")}</a>
         {!hasProfile && <LangLinks lang={lang} t={t} />}
+        {!hasProfile && SYNC_ENABLED && <span className="ln-foot-theme"><Theme label={t.t("theme")} /></span>}
       </footer>
     </div>
   );
