@@ -32,7 +32,9 @@ test("English landing at /en/, and the onboarding starts in English", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toContainText("English");
   await page.getByTestId("landing-cta").first().click();
   await expect(page.getByTestId("onboarding")).toBeVisible();
-  await expect(page.getByTestId("lang-en")).toHaveAttribute("aria-pressed", "true");
+  // the language was chosen by the address: no language step, the header switch shows it
+  await expect(page.getByTestId("onboarding")).toHaveAttribute("data-step", "goals");
+  await expect(page.getByTestId("ob-lang-en")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("privacy page from the landing", async ({ page }) => {
