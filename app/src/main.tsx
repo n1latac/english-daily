@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import { initPwa } from "./pwa/register";
+import { captureAuthReturn, hasSession, pendingReturn } from "./sync/config";
 import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/screens.css";
@@ -15,6 +16,11 @@ import "./styles/writing.css";
 if (import.meta.env.DEV) void import("./styles/landing.css");
 
 initPwa();
+
+// Accounts (P2-2): a magic-link return leaves its tokens in the #hash; take them before the router
+// reads it. The sync engine (with supabase-js) loads only for a signed-in learner or such a return.
+captureAuthReturn();
+if (hasSession() || pendingReturn()) void import("./sync/engine").then((m) => m.start());
 
 const root = document.getElementById("root")!;
 const app = <StrictMode><App /></StrictMode>;

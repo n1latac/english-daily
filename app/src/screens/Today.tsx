@@ -10,6 +10,7 @@ import { EASE, play } from "../components/motion";
 import WeekGoal from "../motivation/WeekGoal";
 import SoftReturn from "../motivation/SoftReturn";
 import { RecheckOffer, ShortHint } from "../adapt/Hints";
+import SyncNudge from "../sync/Nudge";
 
 export default function Today() {
   const { todayKey, t, stats, profile, status, plan } = useApp();
@@ -96,6 +97,7 @@ export default function Today() {
             )}
           </div>
         )}
+        <SyncNudge />
       </div>
       <div className="col-b" ref={pane} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div key={sel} className={`daypane${dir ? " swap" : ""}`} style={{ "--dir": dir } as CSSProperties}>

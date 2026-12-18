@@ -823,9 +823,9 @@ const S = {
   "ln.about": { ru: "О приложении", uk: "Про застосунок", en: "About the app" },
   "pv.title": { ru: "Конфиденциальность", uk: "Конфіденційність", en: "Privacy" },
   "pv.lead": {
-    ru: "Коротко: всё остаётся в твоём браузере. У English Daily нет сервера, аккаунтов, аналитики и cookies.",
-    uk: "Коротко: усе лишається у твоєму браузері. В English Daily немає сервера, акаунтів, аналітики й cookies.",
-    en: "In short: everything stays in your browser. English Daily has no server, no accounts, no analytics and no cookies.",
+    ru: "Коротко: всё остаётся в твоём браузере. Если захочешь, можно завести аккаунт: тогда копия данных хранится в облаке для синхронизации между устройствами. Аналитики, рекламы и cookies нет.",
+    uk: "Коротко: усе лишається у твоєму браузері. Якщо захочеш, можна завести акаунт: тоді копія даних зберігається в хмарі для синхронізації між пристроями. Аналітики, реклами й cookies немає.",
+    en: "In short: everything stays in your browser. If you want, you can create an account: then a copy of your data is kept in the cloud to sync your devices. No analytics, ads or cookies.",
   },
   "pv.what": { ru: "Что хранится", uk: "Що зберігається", en: "What is stored" },
   "pv.whatP": {
@@ -835,9 +835,9 @@ const S = {
   },
   "pv.where": { ru: "Где", uk: "Де", en: "Where" },
   "pv.whereP": {
-    ru: "В хранилище этого браузера (localStorage) на этом устройстве — и больше нигде. Файлы самого сайта браузер кеширует, чтобы он открывался без интернета. Стереть всё можно в настройках («Сбросить всё») или очисткой данных сайта в браузере.",
-    uk: "У сховищі цього браузера (localStorage) на цьому пристрої — і більше ніде. Файли самого сайту браузер кешує, щоб він відкривався без інтернету. Стерти все можна в налаштуваннях («Скинути все») або очищенням даних сайту в браузері.",
-    en: "In this browser's storage (localStorage) on this device, and nowhere else. The browser caches the site's own files so it opens offline. Erase everything in Settings («Reset everything») or by clearing the site's data in your browser.",
+    ru: "Без аккаунта — в хранилище этого браузера (localStorage) на этом устройстве, и больше нигде. С аккаунтом — ещё и в облаке, об этом ниже. Файлы самого сайта браузер кеширует, чтобы он открывался без интернета. Стереть всё на устройстве можно в настройках («Сбросить всё») или очисткой данных сайта в браузере.",
+    uk: "Без акаунта — у сховищі цього браузера (localStorage) на цьому пристрої, і більше ніде. З акаунтом — ще й у хмарі, про це нижче. Файли самого сайту браузер кешує, щоб він відкривався без інтернету. Стерти все на пристрої можна в налаштуваннях («Скинути все») або очищенням даних сайту в браузері.",
+    en: "Without an account: in this browser's storage (localStorage) on this device, and nowhere else. With an account: in the cloud too, see below. The browser caches the site's own files so it opens offline. Erase everything on the device in Settings («Reset everything») or by clearing the site's data in your browser.",
   },
   "pv.share": { ru: "Что уходит в ссылку «Поделиться»", uk: "Що потрапляє в посилання «Поділитися»", en: "What goes into a «Share» link" },
   "pv.shareP": {
@@ -851,6 +851,12 @@ const S = {
     uk: "Файл копії та посилання з QR-кодом створюються просто в браузері й містять усі твої дані. Нікуди не надсилаються, поки ти сам їх не передаси — передавай лише собі.",
     en: "The backup file and the QR link are made right in the browser and hold all your data. They go nowhere until you pass them on, so pass them only to yourself.",
   },
+  "pv.account": { ru: "Аккаунт и синхронизация", uk: "Акаунт і синхронізація", en: "Account and sync" },
+  "pv.accountP": {
+    ru: "Необязательно. Если ты входишь по почте, профиль, дни занятий с заметками и текстами письма, карточки фраз, награды и настройки колоды и проверки письма копируются в Supabase (сервер во Франкфурте, ЕС), чтобы появиться на других твоих устройствах. Твою почту Supabase хранит для входа. Ключ Claude, тема и напоминания остаются только на устройстве. Доступ к строкам есть только у тебя после входа. Удалить всё из облака: Настройки → «Аккаунт» → «Удалить аккаунт»: стираются все данные и сам аккаунт, на устройстве всё остаётся.",
+    uk: "Необов'язково. Якщо ти входиш через пошту, профіль, дні занять із нотатками й текстами письма, картки фраз, нагороди та налаштування колоди й перевірки письма копіюються в Supabase (сервер у Франкфурті, ЄС), щоб з'явитися на інших твоїх пристроях. Твою пошту Supabase зберігає для входу. Ключ Claude, тема й нагадування лишаються тільки на пристрої. Доступ до рядків є лише в тебе після входу. Видалити все з хмари: Налаштування → «Акаунт» → «Видалити акаунт»: стираються всі дані й сам акаунт, на пристрої все лишається.",
+    en: "Optional. When you sign in by email, your profile, study days with notes and writing, phrase cards, awards, and deck and writing-check settings are copied to Supabase (a server in Frankfurt, EU) so they show up on your other devices. Supabase keeps your email address for signing in. Your Claude key, theme and reminders stay on the device only. Only you can reach your rows, after signing in. To erase everything from the cloud: Settings → «Account» → «Delete account»: all data and the account itself are deleted, and everything on the device stays.",
+  },
   "pv.none": { ru: "Чего нет", uk: "Чого немає", en: "What there isn't" },
   "pv.noneP": {
     ru: "Нет аналитики, счётчиков, рекламы, cookies и сторонних скриптов. Шрифты лежат на этом же сайте.",
@@ -863,6 +869,11 @@ const S = {
     uk: "Сайт роздає GitHub Pages: як будь-який вебсервер, він бачить технічні дані запиту (IP-адресу, браузер) за своїми правилами, а English Daily до них доступу не має. Озвучення фраз — це голос браузера чи системи; деякі браузери для нього звертаються до своїх серверів.",
     en: "The site is hosted on GitHub Pages: like any web server it sees technical request data (IP address, browser) under its own rules, and English Daily has no access to it. Phrase audio is your browser's or system's voice; some browsers use their own servers for it.",
   },
+  "acc.have": { ru: "Уже занимаешься? Войти", uk: "Уже займаєшся? Увійти", en: "Already studying? Sign in" },
+  "nudge.title": { ru: "Сохрани прогресс в облаке", uk: "Збережи прогрес у хмарі", en: "Keep your progress in the cloud" },
+  "nudge.text": { ru: "Войди по почте, и дни занятий с карточками будут и на других устройствах. Это бесплатно и необязательно.", uk: "Увійди через пошту, і дні занять із картками будуть і на інших пристроях. Це безкоштовно й необов'язково.", en: "Sign in by email and your study days and cards will be on your other devices too. Free and optional." },
+  "nudge.go": { ru: "Сохранить", uk: "Зберегти", en: "Save it" },
+  "nudge.close": { ru: "Не сейчас", uk: "Не зараз", en: "Not now" },
   "pv.back": { ru: "Назад", uk: "Назад", en: "Back" },
   "pv.updated": { ru: "Обновлено в декабре 2026", uk: "Оновлено в грудні 2026", en: "Updated December 2026" },
   "wr.open": { ru: "Проверить письмо", uk: "Перевірити письмо", en: "Check my writing" },

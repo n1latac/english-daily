@@ -21,7 +21,7 @@
   // another language than the one prerendered here (the service worker answers /en/ with this page too).
   (function () { try { var d = document.documentElement, h = location.hash, ls = window.localStorage, m = /\/(en|uk)\/(index\.html)?$/.exec(location.pathname);
     var lang = (m && m[1]) || ls.getItem("english-daily:lang") || "ru";
-    if (ls.getItem("english-daily:profile") || h === "#start" || h === "#privacy" || h.indexOf("#/p/") === 0 || lang !== d.lang) d.classList.add("no-pre"); } catch (e) {} })();
+    if (ls.getItem("english-daily:profile") || h === "#start" || h === "#privacy" || h.indexOf("#/p/") === 0 || h === "#account" || /(^#|&)(access_token|error_code)=/.test(h) || lang !== d.lang) d.classList.add("no-pre"); } catch (e) {} })();
 </script>
 
 <!-- Self-hosted fonts: latin + cyrillic subset, variable weight (see app/brand/README.md). Preloaded because the first screen uses both. -->

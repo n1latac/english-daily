@@ -6,7 +6,7 @@ import { keyOf } from "../engine/date";
 import { consumeReturn, sendLink, supabase } from "./client";
 import { supabaseRemote } from "./remote";
 import { syncOnce, type ProfileChoice } from "./sync";
-import { getSyncStatus, resetSyncStatus, setSyncStatus } from "./status";
+import { resetSyncStatus, setSyncStatus } from "./status";
 import { SYNC_KEY } from "./config";
 
 /** Event the app listens to (state/useAppState.ts): stored data changed under it. */
@@ -32,6 +32,7 @@ export function onChoice(f: (c: ProfileChoice | null) => void) { listeners.add(f
 export function resolveChoice(x: "local" | "remote") { choose?.(x); }
 
 async function round() {
+  if (!started) return;
   if (offline()) { setSyncStatus({ state: "offline" }); return; }
   setSyncStatus({ state: "syncing" });
   try {
@@ -60,6 +61,7 @@ async function round() {
 /** Runs a sync now, or right after the one in flight. */
 export function syncNow(): Promise<void> {
   clearTimeout(timer);
+  timer = undefined;
   if (running) { again = true; return running; }
   running = round().finally(() => {
     running = null;
@@ -73,25 +75,40 @@ export function schedule(ms = DEBOUNCE_MS) {
   timer = setTimeout(() => void syncNow(), ms);
 }
 
-/** Starts the engine once per page: finishes a magic-link return, then syncs if there is a session. */
-export async function start(): Promise<{ error?: string }> {
+let starting: Promise<void> | null = null;
+/**
+ * Starts the engine once per page: finishes a magic-link return, then syncs if there is a session.
+ * A broken or expired link leaves its error in the status (state "off", `error`).
+ */
+export function start(): Promise<void> {
+  return (starting ??= boot().finally(() => { starting = null; }));
+}
+
+async function boot() {
   const ret = await consumeReturn().catch((e) => ({ ok: false as const, error: String(e?.message ?? e) }));
-  if (started) { if (ret?.ok) void syncNow(); return ret && !ret.ok ? { error: ret.error } : {}; }
+  if (ret && !ret.ok) setSyncStatus({ state: "off", error: `link:${ret.error}` });
+  if (started) { if (ret?.ok) await syncNow(); return; }
   const { data } = await supabase().auth.getSession();
-  if (!data.session) { resetSyncStatus(); return ret && !ret.ok ? { error: ret.error } : {}; }
+  if (!data.session) { if (!ret || ret.ok) resetSyncStatus(); return; }
   started = true;
-  setSyncStatus({ state: "syncing", email: data.session.user.email });
+  setSyncStatus({ state: "syncing", email: data.session.user.email, error: undefined });
   onLocalWrite(() => schedule());
-  addEventListener("online", () => void syncNow());
-  addEventListener("offline", () => setSyncStatus({ state: "offline" }));
+  if (!wired) wire();
+  await syncNow();
+}
+
+let wired = false;
+function wire() {
+  wired = true;
+  addEventListener("online", () => { if (started) void syncNow(); });
+  addEventListener("offline", () => { if (started) setSyncStatus({ state: "offline" }); });
   document.addEventListener("visibilitychange", () => {
+    if (!started) return;
     if (document.visibilityState === "visible") void syncNow();
     // leaving the tab: send what is waiting instead of waiting for the debounce
     else if (timer) void syncNow();
   });
-  supabase().auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") stop(); });
-  await syncNow();
-  return ret && !ret.ok ? { error: ret.error } : {};
+  supabase().auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" && started) stop(); });
 }
 
 function stop() {
@@ -104,11 +121,11 @@ function stop() {
 
 export { sendLink };
 
-/** Signs out on this device; the data on it stays. */
-export async function signOut() {
-  if (getSyncStatus().state !== "off" && !offline()) await syncNow().catch(() => {});
-  await supabase().auth.signOut({ scope: "local" });
+/** Signs out on this device; the data on it stays. `flush`: send what is waiting first. */
+export async function signOut(flush = true) {
+  if (flush && started && !offline() && !choice) await syncNow().catch(() => {});
   stop();
+  await supabase().auth.signOut({ scope: "local" });
 }
 
 /** Deletes the account and everything on the server; the data on this device stays. */

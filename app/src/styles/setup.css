@@ -209,3 +209,5 @@ body:has(.sheet.on) .toast-slot { bottom: auto; top: calc(14px + var(--safe-t));
 .set-links { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0 4px; }
 .set-links a { min-height: var(--tap); display: inline-flex; align-items: center; color: var(--c-ink-2); font-size: var(--fs-small); text-underline-offset: 3px; }
 @media (min-width: 900px) { .set-links { grid-column: 1 / -1; } }
+.acc-slot { display: grid; scroll-margin-top: 80px; animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 50ms); }
+.is-first .acc-slot { animation-name: first-rise; }

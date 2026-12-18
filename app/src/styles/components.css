@@ -271,3 +271,8 @@
 @keyframes seg-slide { from { transform: translateX(calc(var(--from, 0) * 100%)); } }
 .screen.is-first .plan-switch::before { animation: none; }
 @media (max-width: 599px) { .plan-switch a { min-width: 0; } }
+
+/* sync needs attention (P2-2): a dot on the settings button; colour lives on the dot only */
+.icon-btn[data-sync] { position: relative; }
+.icon-btn[data-sync]::after { content: ""; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-here); box-shadow: 0 0 0 2px var(--c-bg); animation: fade var(--t-mid) ease-out both; }
+.icon-btn[data-sync="offline"]::after { background: var(--c-ink-2); }

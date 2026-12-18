@@ -64,7 +64,7 @@ describe("landing", () => {
     location.hash = "#privacy";
     render(<App />);
     expect(screen.getByRole("heading", { level: 1, name: "Конфиденциальность" })).toBeTruthy();
-    expect(screen.getByText(/нет сервера, аккаунтов, аналитики и cookies/)).toBeTruthy();
+    expect(screen.getByText(/можно завести аккаунт/)).toBeTruthy();
     cleanup();
     profile("en");
     render(<App />);

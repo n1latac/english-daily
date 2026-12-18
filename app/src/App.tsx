@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import ThemeButton from "./components/ThemeButton";
-import Landing from "./landing/Landing";
+import Landing, { LangLinks, Logo } from "./landing/Landing";
+import { makeT } from "./i18n";
 import Privacy from "./landing/Privacy";
 import { useRawHash } from "./state/useHashView";
 import { KEYS } from "./storage";
-import { landingLang } from "./landing/lang";
+import { landingLang, langHref } from "./landing/lang";
 import { AppContext } from "./state/context";
 import { useAppState } from "./state/useAppState";
 import { SCREENS, useHashView, VIEWS } from "./state/useHashView";
@@ -21,6 +22,8 @@ import { ImportLink } from "./components/DataTransfer";
 import PwaLayer from "./pwa/PwaLayer";
 import { useFirstShow } from "./components/motion";
 import { useSnapshotRoute, pageMod } from "./share/route";
+import { SYNC_ENABLED } from "./sync/config";
+import { useSyncStatus } from "./sync/status";
 
 // Settings and the placement test are rarely opened: their own chunk, loaded when needed (or when
 // the pointer or focus reaches the settings link). Not React.lazy: a Suspense fallback is held on
@@ -30,6 +33,7 @@ let settingsMod: SettingsModule | null = null;
 let settingsChunk: Promise<SettingsModule> | undefined;
 const Recheck = lazy(() => import("./adapt/Recheck"));
 const WriteView = lazy(() => import("./screens/WriteView"));
+const AccountPage = lazy(() => import("./sync/AccountPage"));
 const loadSettings = () => (settingsChunk ??= import("./screens/Settings").then((m) => (settingsMod = m)));
 if (typeof location !== "undefined" && location.hash === "#settings") loadSettings();
 
@@ -50,6 +54,7 @@ function storedProfile(): boolean {
 
 export default function App() {
   const boot = useAppState();
+  const sync = useSyncStatus().state;
   const view = useHashView();
   const hash = useRawHash();
   const idx = SCREENS.indexOf(view);
@@ -86,7 +91,16 @@ export default function App() {
   if (hash === "#privacy") {
     return <Privacy lang={boot.phase === "ready" ? boot.state.profile.uiLang : landingLang()} hasProfile={hasProfile} Theme={ThemeButton} />;
   }
-  if (hasProfile ? hash === "#about" : hash !== "#start") {
+  if (hash === "#account" && SYNC_ENABLED && !hasProfile && boot.phase !== "loading") {
+    const lang = landingLang(), lt = makeT(lang);
+    return (
+      <div className="landing ln-privacy" data-testid="account-page" lang={lang}>
+        <header className="ln-top"><Logo href={langHref(lang)} /><LangLinks lang={lang} t={lt} hash="#account" /><ThemeButton label={lt.t("theme")} /></header>
+        <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><AccountPage lang={lang} /></Suspense>
+      </div>
+    );
+  }
+  if (hasProfile ? hash === "#about" : hash !== "#start" && !(SYNC_ENABLED && hash === "#account")) {
     return <Landing lang={boot.phase === "ready" ? boot.state.profile.uiLang : landingLang()} hasProfile={hasProfile} Theme={ThemeButton} />;
   }
   if (boot.phase === "loading") return <div className="loading" aria-busy="true"><i /></div>;
@@ -107,7 +121,7 @@ export default function App() {
             ))}
           </nav>
           <ThemeButton label={t.t("theme")} />
-          <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" data-testid="nav-settings" onPointerEnter={loadSettings} onFocus={loadSettings} aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
+          <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" data-sync={sync === "error" || sync === "offline" ? sync : undefined} data-testid="nav-settings" onPointerEnter={loadSettings} onFocus={loadSettings} aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
         </header>
         <main key={view} ref={main} tabIndex={-1} data-testid={`screen-${view}`} className={`screen${first ? " is-first" : ""}`} style={{ "--dir": dir } as CSSProperties}>
           {view === "today" && <Today />}

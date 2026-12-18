@@ -103,3 +103,12 @@
 .kv dd { margin: 0; font-weight: 600; }
 .note { font-size: 13px; color: var(--c-ink-2); margin: 0 0 12px; }
 @media (min-width: 900px) { .plan-screen { grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; } .plan-screen > .wide { grid-row: span 3; } }
+
+/* «Сохрани прогресс в облаке» (P2-2): rises in after the day's cards */
+.nudge { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--sp-3); align-items: start; animation: rise 420ms var(--ease-out) 240ms both; }
+.nudge h2 { margin: 0; }
+.nudge .sub { margin: 4px 0 var(--sp-3); }
+.nudge-ic { position: relative; width: 36px; height: 36px; border-radius: 50%; background: var(--c-accent-soft); }
+.nudge-ic::before { content: ""; position: absolute; left: 8px; top: 13px; width: 20px; height: 11px; border-radius: 6px; background: var(--c-accent); }
+.nudge-ic::after { content: ""; position: absolute; left: 13px; top: 8px; width: 11px; height: 11px; border-radius: 50%; background: var(--c-accent); }
+.is-first .nudge { animation-name: first-rise; }

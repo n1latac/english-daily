@@ -1,6 +1,6 @@
 // Settings (P1-5): every profile field. Each change goes through updateProfile, which
 // rebuilds the plan from today and keeps past days (engine/settings.ts).
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { Profile } from "../types";
 import { useApp } from "../state/context";
 import type { PlacementResult } from "../placement";
@@ -18,6 +18,9 @@ import { nextLevel } from "../options";
 import { LEVELS } from "../types";
 import { skillsFrom } from "../engine";
 import { THEMES, setTheme, themePref, type ThemePref } from "../components/theme";
+import { hasSession, SYNC_ENABLED } from "../sync/config";
+
+const AccountPanel = lazy(() => import("../sync/AccountPanel"));
 
 export default function Settings() {
   const { t, profile, updateProfile, notify, reset, todayKey } = useApp();
@@ -27,6 +30,12 @@ export default function Settings() {
   const onResult = useCallback((r: PlacementResult) => setRes(r), []);
 
   const save = (patch: Partial<Profile>, msg = t.t("set.saved")) => { updateProfile(patch); notify(msg); };
+  // opened as #account (sign-in link, «save to the cloud» card): bring the account section into view
+  useEffect(() => {
+    if (location.hash !== "#account") return;
+    const id = setTimeout(() => document.getElementById("account")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 120);
+    return () => clearTimeout(id);
+  }, []);
 
   if (testing) {
     return (
@@ -119,6 +128,12 @@ export default function Settings() {
 
         <InstallCard style={sec(7)} />
 
+        {SYNC_ENABLED && (
+          <div id="account" className="acc-slot" style={sec(8)}>
+            <Suspense fallback={<section className="card acc" aria-busy="true" />}><AccountPanel lang={profile.uiLang} notify={notify} /></Suspense>
+          </div>
+        )}
+
         <DataTransfer style={sec(8)} />
 
         <section className="card share-card" style={sec(9)}>
@@ -129,7 +144,12 @@ export default function Settings() {
           <Field label={t.t("set.reset")} hint={t.t("set.resetNote")} />
           {sure ? (
             <div className="row confirm">
-              <button type="button" className="pill is-danger" onClick={() => { clearReminders(); reset(); location.hash = "#start"; }}>{t.t("set.resetSure")}</button>
+              <button type="button" className="pill is-danger" onClick={async () => {
+                clearReminders();
+                // signed in: sign out first (without sending), or the next sync would bring the data back
+                if (hasSession()) await import("../sync/engine").then((m) => m.signOut(false)).catch(() => {});
+                reset(); location.hash = "#start";
+              }}>{t.t("set.resetSure")}</button>
               <button type="button" className="pill ghost" onClick={() => setSure(false)}>{t.t("set.cancel")}</button>
             </div>
           ) : <button type="button" className="pill" onClick={() => setSure(true)}>{t.t("set.reset")}</button>}

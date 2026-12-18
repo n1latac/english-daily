@@ -23,13 +23,13 @@ export const pendingReturn = () => SYNC_ENABLED && !!get(globalThis.sessionStora
 /**
  * A magic link brings the visitor back as …/#access_token=…&refresh_token=… (or #error=…).
  * The app routes by hash, so the tokens are moved to sessionStorage and the address becomes
- * #settings (or #account on a device without a profile) before anything reads it.
+ * #account (the account section of Settings, or the sign-in page on a device without a profile)
+ * before anything reads it.
  */
 export function captureAuthReturn(): void {
   if (!SYNC_ENABLED || typeof location === "undefined") return;
   const h = location.hash.slice(1);
   if (!/(^|&)(access_token|error_description|error_code)=/.test(h)) return;
   try { sessionStorage.setItem(RETURN_KEY, h); } catch { /* private mode: the sign-in just fails softly */ }
-  const target = get(globalThis.localStorage, "english-daily:profile") ? "#settings" : "#account";
-  history.replaceState(null, "", location.pathname + location.search + target);
+  history.replaceState(null, "", location.pathname + location.search + "#account");
 }

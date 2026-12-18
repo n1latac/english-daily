@@ -1,0 +1,51 @@
+/* ============ Account and sync (P2-2) ============ */
+
+.acc { display: grid; gap: var(--sp-3); }
+.acc h2 { margin: 0; }
+.acc .note { margin: 0; }
+.acc .field input { width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); font: 400 16px/1.4 var(--f-ui); color: var(--c-ink); background: var(--c-bg);
+  border: 0; border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--c-line); transition: box-shadow var(--t-fast); scroll-margin-block: 96px; }
+.acc .field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--c-accent); }
+.acc-form > .pill { justify-self: start; margin-top: var(--sp-1, 4px); }
+.acc-where a { color: var(--c-accent); font-weight: 600; }
+.acc-err { margin: 0; padding: 10px 14px; border-radius: var(--r-m); background: var(--c-accent-soft); color: var(--c-ink); font-size: var(--fs-small); animation: rise var(--t-mid) var(--ease-out) both; }
+
+/* «link sent»: the envelope drops in, the text rises after it */
+.acc-sent { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px var(--sp-3); align-items: start; }
+.acc-sent p { margin: 0; font-size: 15px; line-height: 1.45; animation: rise 420ms var(--ease-out) 80ms both; }
+.acc-sent .link { grid-column: 2; justify-self: start; padding: 0; }
+.acc-mail { position: relative; width: 40px; height: 40px; border-radius: var(--r-m); background: var(--c-accent-soft); animation: acc-drop 520ms var(--ease-pop) both; }
+.acc-mail::before { content: ""; position: absolute; left: 10px; right: 10px; top: 13px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--c-accent); }
+.acc-mail::after { content: ""; position: absolute; left: 14px; top: 9px; width: 12px; height: 12px; border-right: 2px solid var(--c-accent); border-bottom: 2px solid var(--c-accent); transform: scaleY(.55) rotate(45deg); }
+@keyframes acc-drop { from { opacity: 0; transform: translateY(-10px) scale(.8); } }
+
+/* status line: a dot that breathes while syncing; colour changes only on the dot */
+.acc-status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; font-size: 15px; }
+.acc-dot { position: relative; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c-accent); transition: background-color var(--t-mid); }
+.acc-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; opacity: 0; }
+.acc-status[data-state="syncing"] .acc-dot::after { animation: ping 1200ms var(--ease-out) infinite; }
+.acc-status[data-state="synced"] .acc-dot { animation: acc-pop 420ms var(--ease-pop) both; }
+.acc-status[data-state="offline"] .acc-dot { background: var(--c-ink-2); }
+.acc-status[data-state="error"] .acc-dot { background: var(--c-here); }
+.acc-status span { animation: fade var(--t-mid) ease-out both; }
+@keyframes acc-pop { from { transform: scale(.4); } }
+
+.acc-confirm { display: grid; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-m); background: var(--c-bg); animation: rise var(--t-mid) var(--ease-out) both; }
+.acc-confirm p { margin: 0; font-size: 15px; line-height: 1.45; }
+.acc-del { margin-left: auto; color: var(--c-ink-2); }
+
+/* which profile stays: two big options, rising one after the other */
+.acc-choice { display: grid; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-m); background: var(--c-bg); animation: rise var(--t-mid) var(--ease-out) both; }
+.acc-choice h3 { margin: 0; font-size: 17px; }
+.acc-opt { display: grid; gap: 2px; min-height: var(--tap); padding: 12px 14px; text-align: left; border-radius: var(--r-m); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line);
+  color: var(--c-ink); font: inherit; cursor: pointer; transition: transform var(--t-tap) var(--ease-out);
+  animation: rise 420ms var(--ease-out) both; animation-delay: calc(80ms + var(--i) * var(--stagger)); }
+.acc-opt span { font-size: var(--fs-small); color: var(--c-ink-2); }
+.acc-opt:active { transform: scale(.98); }
+@media (hover: hover) { .acc-opt:hover { box-shadow: inset 0 0 0 2px var(--c-accent); } }
+
+/* #account on a new device */
+.acc-page { display: grid; gap: var(--sp-4); max-width: 560px; }
+.acc.is-page { padding: var(--sp-5, 24px); }
+.acc-empty { display: grid; gap: var(--sp-3); justify-items: start; animation: rise 420ms var(--ease-out) both; }
+.acc-empty p { margin: 0; }
