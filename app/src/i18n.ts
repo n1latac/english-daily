@@ -135,7 +135,6 @@ const S = {
   "ob.s.level": { ru: "Уровень", uk: "Рівень", en: "Level" },
   "ob.s.time": { ru: "Время", uk: "Час", en: "Time" },
   "ob.s.interests": { ru: "Интересы", uk: "Інтереси", en: "Interests" },
-  "ob.s.start": { ru: "Старт", uk: "Старт", en: "Start" },
   "ob.s.preview": { ru: "Неделя", uk: "Тиждень", en: "Week" },
   "ob.lang.h": { ru: "Привет! На каком языке удобнее?", uk: "Привіт! Якою мовою зручніше?", en: "Hi! Which language suits you?" },
   "ob.lang.sub": {
@@ -210,6 +209,7 @@ const S = {
   "tool.series": { ru: "Сериалы", uk: "Серіали", en: "Series" },
   "ob.start.h": { ru: "Когда начинаем?", uk: "Коли починаємо?", en: "When do we start?" },
   "ob.start.sub": { ru: "С этого дня пойдёт счёт дней и серия.", uk: "З цього дня піде лік днів і серія.", en: "Day count and streak begin on this day." },
+  "ob.start.at": { ru: "Начинаем", uk: "Починаємо", en: "We start" },
   "ob.start.today": { ru: "Сегодня", uk: "Сьогодні", en: "Today" },
   "ob.start.tomorrow": { ru: "Завтра", uk: "Завтра", en: "Tomorrow" },
   "ob.start.monday": { ru: "С понедельника", uk: "З понеділка", en: "On Monday" },

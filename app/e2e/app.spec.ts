@@ -26,7 +26,6 @@ test.describe("reduced motion", () => {
 
   test("the interface works without animations", async ({ page }) => {
     await page.goto("./#start");
-    await page.getByTestId("ob-next").click();
     await page.getByTestId("goal-fun").click();
     await page.getByTestId("ob-next").click();
     await expect(page.getByTestId("onboarding")).toHaveAttribute("data-step", "level");

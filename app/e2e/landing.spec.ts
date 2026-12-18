@@ -10,7 +10,7 @@ test("a new visitor sees the landing; «Составить мой план» ope
 
   await page.getByTestId("landing-cta").first().click();
   await expect(page).toHaveURL(/#start$/);
-  await expect(page.getByTestId("onboarding")).toHaveAttribute("data-step", "lang");
+  await expect(page.getByTestId("onboarding")).toHaveAttribute("data-step", "goals");
   await expect(landing).toHaveCount(0);
   // back in history: the landing again
   await page.goBack();

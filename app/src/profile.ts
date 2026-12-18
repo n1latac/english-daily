@@ -11,6 +11,16 @@ export function newId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
+/**
+ * The interface language is already known: chosen on the landing, or the browser speaks one of
+ * ours. Then the onboarding skips its language step (UX audit, proposal 1); the switch stays in its header.
+ */
+export function langKnown(): boolean {
+  if (pathLang() ?? storedLang()) return true;
+  const l = (globalThis.navigator?.language ?? "").slice(0, 2);
+  return l === "ru" || l === "uk" || l === "en";
+}
+
 export function guessLang(): UiLang {
   // chosen on the landing (or its /en/, /uk/ address) before the onboarding
   const chosen = pathLang() ?? storedLang();

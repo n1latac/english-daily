@@ -16,9 +16,34 @@ describe("onboarding", () => {
   });
   afterEach(cleanup);
 
-  it("walks every step and saves the chosen profile", async () => {
+  it("with a ru/uk/en browser: 5 steps from the goals, the language in the header", async () => {
     render(<App />);
-    expect(await screen.findByText("Шаг 1 из 7")).toBeTruthy();
+    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
+    expect(document.querySelector("[data-step]")!.getAttribute("data-step")).toBe("goals");
+    expect(document.querySelectorAll(".route li")).toHaveLength(5);
+    fireEvent.click(btn("EN"));
+    expect(screen.getByText("Step 1 of 5")).toBeTruthy();
+    expect(pressed("EN")).toBe("true");
+    fireEvent.click(btn(/Travel/));
+    fireEvent.click(btn("Next"));
+    fireEvent.click(btn(/I'll choose/));
+    fireEvent.click(btn(/^A2/));
+    fireEvent.click(btn("Next"));
+    fireEvent.click(btn("Next"));
+    fireEvent.click(btn("Next"));
+    // the last step: the first week with «we start today», nothing else to choose
+    expect(await screen.findByText("Your first week")).toBeTruthy();
+    expect(screen.getByText("Step 5 of 5")).toBeTruthy();
+    expect(screen.getByTestId("start-when").getAttribute("data-date")).toBe(keyOf(new Date()));
+    fireEvent.click(btn("Start"));
+    expect(await screen.findByText("Today's plan")).toBeTruthy();
+    expect(saved()).toMatchObject({ uiLang: "en", level: "A2", startDate: keyOf(new Date()) });
+  });
+
+  it("walks every step (language asked: an unknown browser language) and saves the chosen profile", async () => {
+    Object.defineProperty(navigator, "language", { value: "de-DE", configurable: true });
+    render(<App />);
+    expect(await screen.findByText("Шаг 1 из 6")).toBeTruthy();
     expect(localStorage.getItem(KEYS.profile)).toBeNull();
 
     // language: the wizard switches at once
@@ -33,7 +58,7 @@ describe("onboarding", () => {
     fireEvent.click(btn("Next"));
 
     // level: pick it yourself, target is one level up
-    expect(screen.getByText("Step 3 of 7")).toBeTruthy();
+    expect(screen.getByText("Step 3 of 6")).toBeTruthy();
     fireEvent.click(btn(/I'll choose/));
     fireEvent.click(btn(/^B1/));
     expect(pressed("B2")).toBe("true");
@@ -53,12 +78,12 @@ describe("onboarding", () => {
     fireEvent.click(btn("AI chat"));
     fireEvent.click(btn("Next"));
 
-    // start: tomorrow
-    fireEvent.click(btn(/Tomorrow/));
-    fireEvent.click(btn("Next"));
-
-    // preview: the first week from content, 7 stops
+    // preview: the first week from content, 7 stops; the start moves to tomorrow by «another date»
     expect(await screen.findByText("Your first week")).toBeTruthy();
+    expect(screen.getByText("Step 6 of 6")).toBeTruthy();
+    fireEvent.click(btn("another date"));
+    fireEvent.click(btn(/Tomorrow/));
+    expect(document.querySelector(".pv-day")!.getAttribute("data-date")).toBe(addDays(keyOf(new Date()), 1));
     const days = document.querySelectorAll(".pv-day");
     expect(days).toHaveLength(7);
     expect(screen.getByText(/B1 → B2 by about/)).toBeTruthy();
@@ -78,12 +103,11 @@ describe("onboarding", () => {
 
   it("Back returns to the previous step and keeps the answers", async () => {
     render(<App />);
-    await screen.findByText("Шаг 1 из 7");
-    fireEvent.click(btn("Дальше"));
+    await screen.findByText("Шаг 1 из 5");
     fireEvent.click(btn(/Путешествия/));
     fireEvent.click(btn("Дальше"));
     fireEvent.click(btn("Назад"));
-    expect(screen.getByText("Шаг 2 из 7")).toBeTruthy();
+    expect(screen.getByText("Шаг 1 из 5")).toBeTruthy();
     expect(pressed(/Путешествия/)).toBe("true");
   });
 
@@ -96,8 +120,7 @@ describe("onboarding", () => {
 
   it("runs the placement test (no speech in jsdom: no listening) and takes its level", async () => {
     render(<App />);
-    await screen.findByText("Шаг 1 из 7");
-    fireEvent.click(btn("Дальше"));
+    await screen.findByText("Шаг 1 из 5");
     fireEvent.click(btn(/Свободно говорить/));
     fireEvent.click(btn("Дальше"));
     fireEvent.click(btn(/Пройти тест/));

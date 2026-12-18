@@ -92,5 +92,6 @@ export async function stored(page: Page) {
   return page.evaluate(() => ({
     profile: JSON.parse(localStorage.getItem("english-daily:profile") ?? "null"),
     history: JSON.parse(localStorage.getItem("english-daily:history") ?? "null"),
+    phrases: JSON.parse(localStorage.getItem("english-daily:phrases") ?? "null"),
   }));
 }
