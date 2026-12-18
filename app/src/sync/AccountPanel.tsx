@@ -205,7 +205,11 @@ export default function AccountPanel({ lang, notify, style, standalone, focus }:
     return () => { alive = false; off(); removeEventListener("storage", onStorage); };
   }, [arrived]);
   // signed out or deleted here: back to the sign-in form, without the welcome
-  useEffect(() => { if (arrived && status.state === "off" && !hasSession()) setArrived(false); }, [arrived, status.state]);
+  const wasOn = useRef(false);
+  useEffect(() => {
+    if (status.state !== "off") wasOn.current = true;
+    else if (wasOn.current) { wasOn.current = false; setArrived(false); }
+  }, [status.state]);
 
   const linkError = status.state === "off" && !!status.error?.startsWith("link:");
   // with a stored session the engine is starting: no sign-in form flashing meanwhile

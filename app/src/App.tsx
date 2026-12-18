@@ -77,7 +77,12 @@ export default function App() {
   const wasOnboarding = useRef(false);
   useEffect(() => {
     if (boot.phase === "onboarding") wasOnboarding.current = true;
-    else if (boot.phase === "ready" && wasOnboarding.current) { wasOnboarding.current = false; main.current?.focus({ preventScroll: true }); }
+    else if (boot.phase === "ready" && wasOnboarding.current) {
+      wasOnboarding.current = false;
+      // signed in on a new device (#account page): the cloud's profile arrived, open today's plan
+      if (location.hash === "#account") location.hash = "#today";
+      main.current?.focus({ preventScroll: true });
+    }
   }, [boot.phase]);
 
   // a shared progress snapshot (#/p/…) is shown with or without a profile, never under the onboarding

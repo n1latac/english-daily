@@ -14,7 +14,7 @@ const DIST = resolve(process.argv[2] ?? join(here, "..", "dist"));
 const BASE = normalizeBase(process.env.BASE_PATH ?? "/");
 const SITE = (process.env.SITE_URL ?? "").trim().replace(/\/+$/, "");
 // Hash screens of the app: keep in step with SCREENS (src/state/useHashView.ts) and the pages in src/App.tsx.
-const ROUTES = new Set(["today", "phrases", "calendar", "plan", "stats", "settings", "recheck", "write", "start", "privacy", "about"]);
+const ROUTES = new Set(["today", "phrases", "calendar", "plan", "stats", "settings", "recheck", "write", "start", "privacy", "about", "account"]);
 
 function normalizeBase(p) {
   const t = p.trim().replace(/^\/+|\/+$/g, "");

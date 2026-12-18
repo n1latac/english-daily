@@ -35,9 +35,9 @@
 - Site URL: `https://n1latac.github.io/english-daily/`
 - Redirect URLs: `https://n1latac.github.io/english-daily/**` и `http://localhost:5173/**`
 
-Письмо со ссылкой можно перевести на русский в **Authentication → Emails → Magic Link** (необязательно). Ссылка в шаблоне — `{{ .ConfirmationURL }}`, её не меняй.
-
 Бесплатный почтовый сервер Supabase отправляет всего несколько писем в час. Для друзей этого хватит; если письма перестанут приходить, подключи свой SMTP в **Authentication → Emails → SMTP Settings**.
+
+**Authentication → Sign In / Providers → Email**: проверь, что **Email OTP Length** = `6` (приложение ждёт ровно 6 цифр), **Email OTP Expiration** = `3600` секунд (1 час).
 
 ## Шаг 3. Проверить
 
@@ -123,7 +123,57 @@ curl -s "https://crrtlvzrtfxsnejbbftv.supabase.co/rest/v1/days?select=*" \
 
 ### В приложении
 
-Настройки → «Аккаунт» → ввести почту → «Прислать ссылку» → открыть письмо → ссылка вернёт в приложение, вверху раздела появится «Синхронизировано». В Supabase → **Table Editor** → `days` появятся строки с твоим `user_id`.
+Настройки → «Аккаунт» (первый раздел) → ввести почту → «Получить код» → вписать 6 цифр из письма → «Ты на маршруте!», затем «Всё сохранено в облаке». В Supabase → **Table Editor** → `days` появятся строки с твоим `user_id`.
+
+## Шаг 4. Письма с кодом (шаблоны)
+
+Приложение входит по 6-значному коду из письма: ссылка в установленном на iPhone приложении открывается в Safari, а код вписывается прямо там, где человек. Ссылка в письме остаётся запасным вариантом, старые ссылки тоже работают.
+
+Готовые шаблоны лежат в `supabase/templates/`: `magic-link.html` (вход) и `confirm-signup.html` (первый вход новой почты). Код крупно, ссылка ниже мелко, ru/uk/en в одном письме, без картинок и внешних шрифтов.
+
+1. **Authentication → Emails → Templates** → вкладка **Magic Link**.
+   - **Subject**: `English Daily: код для входа · Your sign-in code`
+   - **Body** (переключатель **Source**, если есть): удали всё и вставь целиком содержимое `supabase/templates/magic-link.html`.
+   - **Save changes**.
+2. Там же вкладка **Confirm signup**.
+   - **Subject**: `English Daily: код для первого входа · Your code to get started`
+   - **Body**: содержимое `supabase/templates/confirm-signup.html`.
+   - **Save changes**.
+3. Проверь: в приложении введи свою почту → «Получить код». В письме крупно 6 цифр, ниже ссылка «Войти по ссылке». Если пришла только ссылка без цифр — шаблон не сохранился или сохранён не в той вкладке.
+
+`{{ .Token }}` и `{{ .ConfirmationURL }}` в шаблонах — переменные Supabase, их не меняй.
+
+## Шаг 5. Вход через Google (когда захочешь)
+
+Кнопка «Войти через Google» в приложении скрыта, пока в `app/.env.production` стоит `VITE_AUTH_GOOGLE=0`. Сначала настрой Google и Supabase, потом флаг переключим на `1`.
+
+**Client Secret вставляется только в Supabase.** Не присылай его никому, в том числе в чат, и не клади в репозиторий. Client ID не секретный, но и он нужен только Supabase.
+
+### В Google Cloud Console
+
+1. Открой [console.cloud.google.com](https://console.cloud.google.com/) и войди своим Google-аккаунтом.
+2. Вверху слева выбор проекта → **New project** → имя `English Daily` → **Create**. Убедись, что выбран именно этот проект.
+3. Меню ☰ → **APIs & Services** → **OAuth consent screen** (в новом интерфейсе — **Google Auth Platform** → **Branding**) → **Get started**.
+   - App name: `English Daily`, User support email: твоя почта.
+   - Audience: **External**.
+   - Contact information: твоя почта → согласись с правилами → **Create**.
+4. **Data Access** (или **Scopes**) → **Add or remove scopes** → отметь только `.../auth/userinfo.email`, `.../auth/userinfo.profile` и `openid` → **Update** → **Save**. Больше ничего не добавляй: тогда Google не требует проверки приложения.
+5. **Audience** → **Publish app** (Publishing status: **In production**), чтобы входить мог любой, а не только тестовые пользователи.
+6. **Clients** (или **APIs & Services → Credentials → Create credentials → OAuth client ID**):
+   - Application type: **Web application**, имя `English Daily (Supabase)`.
+   - **Authorized JavaScript origins**: `https://n1latac.github.io`
+   - **Authorized redirect URIs**: `https://crrtlvzrtfxsnejbbftv.supabase.co/auth/v1/callback`
+   - **Create**. Появится окно с **Client ID** и **Client Secret** — оставь его открытым (или скачай JSON себе на компьютер).
+
+### В Supabase
+
+7. **Authentication → Sign In / Providers → Google** → включи **Enable Sign in with Google**.
+8. Вставь **Client ID** и **Client Secret** из шага 6 → **Save**.
+9. Проверь **Authentication → URL Configuration**: в Redirect URLs есть `https://n1latac.github.io/english-daily/**` (шаг 2). Google вернёт человека именно туда.
+
+### Включить кнопку
+
+10. Напиши, что Google настроен: в `app/.env.production` поставим `VITE_AUTH_GOOGLE=1`, после деплоя кнопка появится в разделе «Аккаунт». Проверка: «Войти через Google» → выбор аккаунта Google → возврат в приложение → «Всё сохранено в облаке».
 
 ## Удаление аккаунта
 

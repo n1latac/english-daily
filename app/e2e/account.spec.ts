@@ -14,10 +14,12 @@ const jwt = () => [b64({ alg: "HS256", typ: "JWT" }), b64({
   exp: Math.floor(at(TODAY).getTime() / 1000) + 3600, iat: Math.floor(at(TODAY).getTime() / 1000),
 }), "sig"].join(".");
 
-interface Fake { otp: Record<string, unknown>[]; upserts: Record<string, Record<string, unknown>[]>; logout: number }
+interface Fake { otp: Record<string, unknown>[]; verify: Record<string, unknown>[]; upserts: Record<string, Record<string, unknown>[]>; logout: number; otpStatus?: number }
+const CODE = "482913";
+const userJson = { id: USER, email: "learner@example.com", aud: "authenticated", role: "authenticated", app_metadata: { provider: "email" }, user_metadata: {}, created_at: "2026-12-01T00:00:00Z" };
 
 async function fakeSupabase(page: Page): Promise<Fake> {
-  const fake: Fake = { otp: [], upserts: {}, logout: 0 };
+  const fake: Fake = { otp: [], verify: [], upserts: {}, logout: 0 };
   const cloud: Record<string, Record<string, unknown>[]> = {
     profiles: [{ user_id: USER, data: { version: 1, id: "cloud-profile", uiLang: "ru", level: "B1", targetLevel: "B2", goals: [], interests: [], minutesPerDay: 30, schedule: [1, 2, 3, 4, 5], weekendStyle: "off", startDate: "2026-11-01", tools: [] }, updated_at: "2026-12-10T10:00:00Z", server_at: "2026-12-10T10:00:00Z" }],
     days: [{ user_id: USER, day: "2026-12-15", data: { done: { "from-cloud": true }, minutes: 20, updatedAt: "2026-12-15T10:00:00Z" }, updated_at: "2026-12-15T10:00:00Z", server_at: "2026-12-15T10:00:00Z" }],
@@ -27,8 +29,19 @@ async function fakeSupabase(page: Page): Promise<Fake> {
   await page.route(`${SUPABASE}/**`, async (route, req: Request) => {
     const url = new URL(req.url());
     const path = url.pathname;
-    if (path === "/auth/v1/otp") { fake.otp.push(req.postDataJSON()); return route.fulfill(json({})); }
-    if (path === "/auth/v1/user") return route.fulfill(json({ id: USER, email: "learner@example.com", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-12-01T00:00:00Z" }));
+    if (path === "/auth/v1/otp") {
+      fake.otp.push(req.postDataJSON());
+      if (fake.otpStatus === 429) return route.fulfill(json({ code: "over_email_send_rate_limit", msg: "email rate limit exceeded" }, 429));
+      return route.fulfill(json({}));
+    }
+    if (path === "/auth/v1/verify") {
+      const body = req.postDataJSON() as { token?: string; type?: string; email?: string };
+      fake.verify.push(body);
+      if (body.type !== "email" || body.token !== CODE) return route.fulfill(json({ code: "otp_expired", msg: "Token has expired or is invalid" }, 403));
+      const now = Math.floor(at(TODAY).getTime() / 1000);
+      return route.fulfill(json({ access_token: jwt(), refresh_token: "refresh-1", token_type: "bearer", expires_in: 3600, expires_at: now + 3600, user: userJson }));
+    }
+    if (path === "/auth/v1/user") return route.fulfill(json(userJson));
     if (path === "/auth/v1/logout") { fake.logout++; return route.fulfill({ status: 204 }); }
     const table = /^\/rest\/v1\/(\w+)$/.exec(path)?.[1];
     if (table && req.method() === "GET") return route.fulfill(json(cloud[table] ?? []));
@@ -42,34 +55,47 @@ async function fakeSupabase(page: Page): Promise<Fake> {
   return fake;
 }
 
-test("sign in by email link, merge with the cloud, keep the Claude key at home, sign out", async ({ page }) => {
+test("sign in with the code from the email, merge with the cloud, keep the Claude key at home, sign out", async ({ page }) => {
   const fake = await fakeSupabase(page);
   await skipOnboarding(page);
   await dayPlan(page).getByTestId("task").first().getByRole("checkbox").check();
   await page.evaluate((k) => localStorage.setItem("english-daily:claude-key", k), CLAUDE_KEY);
   const localId = (await stored(page)).profile.id as string;
 
-  // the account section: a sign-in form, no supabase-js loaded yet
+  // the account is the first section of Settings: one line on why, the email field, no jargon, no Google yet
   await open(page, "settings");
   const acc = page.getByTestId("account");
   await expect(acc).toBeVisible({ timeout: 5000 });
+  await expect(acc).toContainText("Аккаунт нужен, только чтобы прогресс был на всех устройствах");
+  await expect(acc).toContainText("только на этом устройстве");
+  await expect(acc).not.toContainText(/Supabase|magic|OTP/i);
+  await expect(acc.getByTestId("acc-google")).toHaveCount(0);
+
   await acc.getByTestId("acc-email").fill("learner@example.com");
   await acc.getByTestId("acc-send").click();
-  await expect(acc.getByTestId("acc-sent")).toContainText("learner@example.com");
+  await expect(acc.getByTestId("acc-sent")).toContainText("Код отправлен на learner@example.com");
   expect(fake.otp[0]).toMatchObject({ email: "learner@example.com", create_user: true });
+  await expect(acc.getByTestId("acc-wait")).toContainText("60");
 
-  // the link from the email: tokens in the #hash, as Supabase sends them
-  await page.goto("about:blank");
-  await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer&type=magiclink`);
-  // the router never sees the tokens: the address becomes #account = the account section
-  await expect(page).toHaveURL(/#account$/);
-  await expect(page.getByTestId("screen-settings")).toBeVisible();
+  // a wrong code: said plainly, the field is cleared for another try
+  const code = acc.getByTestId("acc-code");
+  await expect(code).toHaveAttribute("autocomplete", "one-time-code");
+  await expect(code).toHaveAttribute("inputmode", "numeric");
+  await code.fill("000000");
+  await expect(acc.getByTestId("acc-err")).toContainText("Код не подходит");
+  await expect(code).toHaveValue("");
+
+  // the right one, pasted whole: it sends itself
+  await code.fill(`${CODE.slice(0, 3)} ${CODE.slice(3)}`);
+  await expect(acc.getByTestId("acc-arrived")).toContainText("Ты на маршруте!");
+  expect(fake.verify.at(-1)).toMatchObject({ email: "learner@example.com", token: CODE, type: "email" });
 
   // the cloud holds another learner's profile: the app asks which one stays
   const choice = page.getByTestId("acc-choice");
   await expect(choice).toBeVisible({ timeout: 5000 });
   await choice.getByTestId("acc-choice-local").click();
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
+  await expect(page.getByTestId("sync-status")).toContainText("Всё сохранено в облаке");
   await expect(page.getByTestId("account")).toContainText("learner@example.com");
 
   // merged: the cloud's day came down, this device's day and profile went up
@@ -88,4 +114,43 @@ test("sign in by email link, merge with the cloud, keep the Claude key at home, 
   await expect(page.getByTestId("acc-email")).toBeVisible();
   expect(Object.keys((await stored(page)).history)).toContain("2026-12-15");
   expect(await page.evaluate(() => localStorage.getItem("english-daily:auth"))).toBeNull();
+});
+
+test("a new device: «Войти» on the landing → email → code → the cloud's progress opens on today", async ({ page }) => {
+  await fakeSupabase(page);
+  await page.goto("./");
+  await page.getByTestId("landing-signin").click();
+  await expect(page.getByTestId("account-page")).toBeVisible();
+  // straight to typing the email
+  await expect(page.getByTestId("acc-email")).toBeFocused({ timeout: 5000 });
+  await page.keyboard.type("learner@example.com");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("acc-code")).toBeFocused({ timeout: 5000 });
+  await page.keyboard.type(CODE);
+  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  await expect.poll(async () => (await stored(page)).profile?.id).toBe("cloud-profile");
+});
+
+test("too many emails: a plain message with the wait; the onboarding has a visible way in", async ({ page }) => {
+  const fake = await fakeSupabase(page);
+  fake.otpStatus = 429;
+  await page.goto("./#start");
+  await page.getByTestId("ob-signin").click();
+  await page.getByTestId("acc-email").fill("learner@example.com");
+  await page.getByTestId("acc-send").click();
+  await expect(page.getByTestId("acc-err")).toHaveText("Слишком много попыток. Попробуй через 60 мин.");
+  await expect(page.getByTestId("acc-email")).toBeVisible();
+});
+
+test("an old link from the email still signs in", async ({ page }) => {
+  await fakeSupabase(page);
+  await skipOnboarding(page);
+  await page.goto("about:blank");
+  await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer&type=magiclink`);
+  // the router never sees the tokens: the address becomes #account = the account section
+  await expect(page).toHaveURL(/#account$/);
+  await expect(page.getByTestId("screen-settings")).toBeVisible();
+  await expect(page.getByTestId("acc-choice")).toBeVisible({ timeout: 5000 });
+  await page.getByTestId("acc-choice-remote").click();
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
 });
