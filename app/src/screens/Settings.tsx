@@ -22,6 +22,13 @@ import { hasSession, SYNC_ENABLED } from "../sync/config";
 
 const AccountPanel = lazy(() => import("../sync/AccountPanel"));
 
+const JUMPS = [["set.j.level", "set-level"], ["set.j.time", "set-time"], ["set.j.topics", "set-topics"], ["set.j.look", "set-look"],
+  ["set.j.writing", "wr-settings"], ["set.j.account", "account"], ["set.j.data", "set-data"]] as const;
+function jump(id: string) {
+  const el = document.getElementById(id) ?? document.querySelector(`[data-testid="${id}"]`);
+  el?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
 export default function Settings() {
   const { t, profile, updateProfile, notify, reset, todayKey } = useApp();
   const [testing, setTesting] = useState(0);
@@ -58,8 +65,14 @@ export default function Settings() {
           <p className="sub">{t.t("set.note")}</p>
         </div>
       </div>
+      {/* a long page on the phone: jump straight to a group instead of scrolling six screens */}
+      <nav className="set-jump" aria-label={t.t("set.jump")}>
+        {JUMPS.filter(([, id]) => id !== "account" || SYNC_ENABLED).map(([key, id]) => (
+          <button key={id} type="button" className="pill sm" onClick={() => jump(id)}>{t.t(key)}</button>
+        ))}
+      </nav>
       <div className="settings">
-        <section className="card" style={sec(0)}>
+        <section className="card" id="set-level" style={sec(0)}>
           <Field label={t.t("set.level")}>
             <LevelPicker compact t={t} value={profile.level} label={t.t("p.level")}
               onChange={(l) => save({ level: l, ...(LEVELS.indexOf(profile.targetLevel) <= LEVELS.indexOf(l) ? { targetLevel: nextLevel(l) } : {}) }, t.t("set.levelSaved", { level: l }))} />
@@ -70,7 +83,7 @@ export default function Settings() {
           <button type="button" className="pill" onClick={() => { setRes(null); setTesting(1); }}>{t.t("set.retake")}</button>
         </section>
 
-        <section className="card" style={sec(1)}>
+        <section className="card" id="set-time" style={sec(1)}>
           <Field label={t.t("set.time")}>
             <MinutesPicker t={t} value={profile.minutesPerDay} onChange={(m) => save({ minutesPerDay: m })} />
           </Field>
@@ -100,7 +113,7 @@ export default function Settings() {
           </Field>
         </section>
 
-        <section className="card" style={sec(5)}>
+        <section className="card" id="set-topics" style={sec(5)}>
           <Field label={t.t("set.interests")} hint={t.t("ob.interests.sub")}>
             <Chips items={TOPIC_TAGS} value={profile.interests} onChange={(x) => save({ interests: x })} label={t.t("set.interests")} name={tagName(t)} />
           </Field>
@@ -109,7 +122,7 @@ export default function Settings() {
           </Field>
         </section>
 
-        <section className="card" style={sec(6)}>
+        <section className="card" id="set-look" style={sec(6)}>
           <Field label={t.t("set.lang")}>
             <LangPicker value={profile.uiLang} onChange={(l) => updateProfile({ uiLang: l })} label={t.t("set.lang")} />
           </Field>
@@ -134,7 +147,7 @@ export default function Settings() {
           </div>
         )}
 
-        <DataTransfer style={sec(8)} />
+        <div id="set-data" className="set-slot"><DataTransfer style={sec(8)} /></div>
 
         <section className="card share-card" style={sec(9)}>
           <Field label={t.t("sh.button")} hint={t.t("sh.lead")}><ShareButton /></Field>

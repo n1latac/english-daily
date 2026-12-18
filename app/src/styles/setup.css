@@ -141,6 +141,12 @@
 
 /* ============ Настройки ============ */
 .settings { display: grid; gap: 16px; }
+.set-slot { display: grid; }
+.settings > :is(.card, .set-slot, .acc-slot) { scroll-margin-top: 80px; }
+.set-jump { display: flex; gap: 8px; margin: -4px 0 16px; padding: 2px 0 6px; overflow-x: auto; scrollbar-width: none; }
+.set-jump::-webkit-scrollbar { display: none; }
+.set-jump .pill { flex: none; }
+@media (min-width: 900px) { .set-jump { flex-wrap: wrap; overflow: visible; } }
 .settings > .card { display: grid; gap: var(--sp-5); align-content: start; animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 50ms); }
 .settings > .card > .pill { justify-self: start; }
 .settings .card h2 { margin: 0; }
