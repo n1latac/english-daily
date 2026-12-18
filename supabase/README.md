@@ -125,6 +125,25 @@ curl -s "https://crrtlvzrtfxsnejbbftv.supabase.co/rest/v1/days?select=*" \
 
 Настройки → «Аккаунт» (первый раздел) → ввести почту → «Получить код» → вписать 6 цифр из письма → «Ты на маршруте!», затем «Всё сохранено в облаке». В Supabase → **Table Editor** → `days` появятся строки с твоим `user_id`.
 
+## Шаг 3½. Своя почта: Resend + домен englishdaily.help
+
+Нужна, чтобы письма шли от `English Daily <login@englishdaily.help>` и можно было менять шаблоны. Resend бесплатно: 3000 писем в месяц, 100 в день.
+
+1. **Resend** (resend.com) → зарегистрируйся → **Domains → Add Domain** → `englishdaily.help`, регион **Ireland (eu-west-1)**, ближе к нашей базе в ЕС.
+2. Resend покажет 3–4 DNS-записи. Добавь их в **Porkbun → Domain Management → englishdaily.help → DNS**. В поле **Host** пиши только начало (`send`, `resend._domainkey`, `_dmarc`), домен Porkbun допишет сам:
+   - **MX**, host `send`, значение из Resend (`feedback-smtp.eu-west-1.amazonses.com`), priority `10`;
+   - **TXT**, host `send`, `v=spf1 include:amazonses.com ~all`;
+   - **TXT**, host `resend._domainkey`, длинный ключ из Resend (копируй целиком);
+   - **TXT**, host `_dmarc`, `v=DMARC1; p=none;` (если Resend её предлагает).
+   Записи парковки Porkbun (ALIAS/CNAME на `pixie.porkbun.com`) можно удалить, они не нужны.
+3. В Resend нажми **Verify DNS Records**. Обычно домен становится **Verified** за 5–30 минут, иногда до нескольких часов.
+4. **Resend → API Keys → Create API Key**: имя `supabase`, права **Sending access**, домен `englishdaily.help`. Ключ показывается один раз. Скопируй его сразу в Supabase (следующий пункт) и никуда больше не вставляй, никому не пересылай, в репозиторий не клади.
+5. **Supabase → Authentication → Emails → SMTP Settings → Enable custom SMTP**:
+   - Sender email: `login@englishdaily.help`, Sender name: `English Daily`;
+   - Host `smtp.resend.com`, Port `465`, Username `resend`, Password — ключ из пункта 4 → Save.
+6. **Authentication → Rate Limits**: после своего SMTP можно поднять «emails per hour» (например, до 100).
+7. Дальше шаг 4: шаблоны теперь редактируются.
+
 ## Шаг 4. Письма с кодом (шаблоны)
 
 Приложение входит по 6-значному коду из письма: ссылка в установленном на iPhone приложении открывается в Safari, а код вписывается прямо там, где человек. Ссылка в письме остаётся запасным вариантом, старые ссылки тоже работают.
