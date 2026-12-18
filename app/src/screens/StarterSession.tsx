@@ -5,16 +5,25 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useApp } from "../state/context";
 import { loadPhrases } from "../content";
-import { STARTER_ID } from "../engine";
 import { splitStarter, starterEntries, type StarterEntry, type StarterSets } from "../srs";
-import { useSpeaker } from "../components/speech";
+import { canSpeak, useSpeaker } from "../components/speech";
 import Bar from "../components/Bar";
 import Icon from "../components/Icon";
 import { vibrate } from "../components/motion";
 import { announce } from "../components/announce";
-import { SpeakBtn } from "./PhrasesView";
 
 export const SESSION_SIZE = 5;
+
+/** «Listen»: the same round button as on the Phrases cards. */
+function SpeakBtn({ text, speaker, label }: { text: string; speaker: ReturnType<typeof useSpeaker>; label: string }) {
+  if (!canSpeak()) return null;
+  return (
+    <button type="button" className={`speak${speaker.speaking === text ? " is-on" : ""}`} aria-label={label} aria-pressed={speaker.speaking === text}
+      onClick={(e) => { e.stopPropagation(); speaker.say(text); }}>
+      <Icon name="sound" />
+    </button>
+  );
+}
 
 type Item = StarterEntry & { example: string; tr: string };
 
@@ -25,7 +34,9 @@ export default function StarterSession() {
   const [at, setAt] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const speaker = useSpeaker(deck.prefs.voice, deck.prefs.slow);
-  const act = content.activities.find((a) => a.id === STARTER_ID);
+  // the in-app starter activity (engine/day.ts places it); found by its rule, so this chunk needs no engine
+  const act = content.activities.find((a) => a.inApp === "starter");
+  const STARTER_ID = act?.id ?? "vocab-starter";
 
   // the five are picked once, when the session opens: cards added on the way do not shift the list
   useEffect(() => {
