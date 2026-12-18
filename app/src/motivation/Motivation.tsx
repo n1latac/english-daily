@@ -1,6 +1,8 @@
 // App-level motivation layer (P2-5): the weekly report on the first open of a week and the
-// «station lights up» celebration for new achievements. One sheet at a time: the report first.
-import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+// «station lights up» celebration for new achievements. At most one of them per open of the app
+// (state/sheets.ts has the queue and its priority); an award that has to wait is announced by a
+// quiet toast and celebrated on a later open.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { addDays } from "../engine";
 import type { AchievementId } from "../engine";
 import { useApp } from "../state/context";
@@ -9,6 +11,7 @@ import Sheet from "../components/Sheet";
 import { announce } from "../components/announce";
 import { EASE, play, sparks, vibrate } from "../components/motion";
 import Station from "./Station";
+import { nextSheet, sheetOpen, type AutoSheet } from "../state/sheets";
 
 /** Ask the layer to open a week's report (the «Last week» button on Today). */
 export const REPORT_EVENT = "english-daily:report";
@@ -17,13 +20,14 @@ export function openReport(weekStart: string) {
 }
 
 export default function Motivation() {
-  const { todayKey, profile, status } = useApp();
+  const { todayKey, profile, status, notify, t } = useApp();
   const { list } = useAwards();
-  const { fresh, clear } = useFreshAwards(list, todayKey, profile.placedAt);
+  const { fresh, added, clear } = useFreshAwards(list, todayKey, profile.placedAt);
   const rep = useWeekReport();
   // the level-test station is earned in the onboarding: it waits for the first tick of the day, so the
   // first plan is not covered by a sheet, and then lights up together with «First step»
   const hold = fresh.length > 0 && fresh.every((id) => id === "placement") && status(todayKey) === "none";
+  const [sheet, setSheet] = useState<AutoSheet | null>(sheetOpen.get);
 
   useEffect(() => {
     const on = (e: Event) => rep.open((e as CustomEvent<string>).detail);
@@ -31,9 +35,27 @@ export default function Motivation() {
     return () => removeEventListener(REPORT_EVENT, on);
   }, [rep]);
 
+  // the queue: one auto sheet per open, by priority
+  const due: AutoSheet[] = [...(rep.due ? ["report" as const] : []), ...(fresh.length && !hold ? ["award" as const] : [])];
+  const pick = nextSheet(due, sheetOpen.get() !== null);
+  useEffect(() => {
+    if (!pick) return;
+    sheetOpen.take(pick);
+    setSheet(pick);
+    if (pick === "report" && rep.due) rep.open(rep.due);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pick]);
+
+  // an award earned after this open's sheet: a quiet toast now, the celebration next time
+  useEffect(() => {
+    if (!added.length || hold || pick === "award" || sheet === "award" || sheetOpen.get() === null) return;
+    notify(t.t("mo.announce", { x: added.map((id) => t.any(`aw.${id}`)).join(", ") }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [added]);
+
   return <>
     <ReportSheet rep={rep} />
-    <AwardSheet ids={rep.report || hold ? [] : fresh} onClose={clear} />
+    <AwardSheet ids={sheet === "award" ? fresh : []} onClose={() => { clear(); setSheet(null); }} />
   </>;
 }
 

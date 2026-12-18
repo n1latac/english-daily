@@ -7,6 +7,7 @@ import {
 } from "../engine";
 import { KEYS, readKey, writeKey } from "../storage";
 import { useApp } from "./context";
+import { addPending, loadPending, savePending } from "./sheets";
 
 export type AwardDates = Partial<Record<AchievementId, DateKey>>;
 export interface AwardRow extends Achievement { title: string; desc: string; date?: DateKey; dateLabel: string; progressLabel: string }
@@ -54,35 +55,47 @@ export function settleAwards(list: Achievement[], dates: AwardDates, todayKey: D
 }
 
 /**
- * Achievements earned since the last look: stores their date and returns them once
- * for the celebration. An achievement that is lost (a mark undone) and earned again is not celebrated twice.
+ * Achievements earned since the last look: stores their date at once and adds them to the list
+ * waiting for a celebration (kept on the device: one sheet per open may put it off to the next
+ * open, state/sheets.ts). An achievement that is lost (a mark undone) and earned again is not
+ * celebrated twice. `added` tells which ones came during this open, for a quiet toast.
  */
 export function useFreshAwards(list: Achievement[], todayKey: DateKey, placedAt?: DateKey) {
-  const [fresh, setFresh] = useState<AchievementId[]>([]);
+  const [fresh, setFresh] = useState<AchievementId[]>(loadPending);
+  const [added, setAdded] = useState<AchievementId[]>([]);
   const key = list.filter((a) => a.earned).map((a) => a.id).join();
   useEffect(() => {
     const before = loadAwardDates();
     const { dates, fresh: add } = settleAwards(list, before, todayKey, placedAt);
     if (JSON.stringify(dates) === JSON.stringify(before)) return;
     writeKey(KEYS.awards, dates);
-    if (add.length) setFresh((f) => [...f, ...add.filter((id) => !f.includes(id))]);
+    if (!add.length) return;
+    const next = addPending(loadPending(), add);
+    savePending(next);
+    setFresh(next);
+    setAdded(add);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, todayKey, placedAt]);
-  return { fresh, clear: () => setFresh([]) };
+  return { fresh, added, clear: () => { savePending([]); setFresh([]); } };
 }
 
-/** The weekly report due on this open (once a week), plus a way to open last week's again. */
+/**
+ * The weekly report: `due` is the week whose report waits for this open (once a week; shown only
+ * when the sheet queue lets it, state/sheets.ts), `open` shows a week's report (also «Last week»).
+ * The week counts as seen only once its report was really shown.
+ */
 export function useWeekReport() {
   const { history, profile, content, todayKey } = useApp();
   // an empty week is not shown by itself: after a break the soft return speaks first, not a sheet of zeros
-  const [week, setWeek] = useState<DateKey | null>(() => {
-    const due = reportDue(profile, todayKey, readKey<DateKey>(KEYS.weekSeen));
-    return due && weekReport(history, profile, content, due).activeDays > 0 ? due : null;
+  const [due] = useState<DateKey | null>(() => {
+    const w = reportDue(profile, todayKey, readKey<DateKey>(KEYS.weekSeen));
+    return w && weekReport(history, profile, content, w).activeDays > 0 ? w : null;
   });
+  const [week, setWeek] = useState<DateKey | null>(null);
   useEffect(() => { if (week) writeKey(KEYS.weekSeen, mondayOf(todayKey)); }, [week, todayKey]);
   const report: WeekReport | null = useMemo(() => (week ? weekReport(history, profile, content, week) : null), [week, history, profile, content]);
   const days = useMemo(() => (week ? weekProgress(history, profile, content, addDays(week, 6)).days : []), [week, history, profile, content]);
-  return { report, days, open: (w: DateKey) => setWeek(w), close: () => setWeek(null) };
+  return { due, report, days, open: (w: DateKey) => setWeek(w), close: () => setWeek(null) };
 }
 
 export function useWeekGoal() {

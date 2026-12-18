@@ -32,6 +32,8 @@ export const KEYS = {
   awards: "english-daily:awards",
   /** Monday of the week the weekly report was last shown in. */
   weekSeen: "english-daily:week-seen",
+  /** New achievements whose celebration sheet was put off to a later open (one sheet per open). This device only. */
+  awardsPending: "english-daily:awards-pending",
   /** Day the «you do less than planned» note was closed (P3-2). */
   adaptHint: "english-daily:adapt-hint",
   /** Writing check settings (P3-3): provider, model, LanguageTool consent. No secrets here. */
@@ -169,6 +171,7 @@ export class LocalStorage implements Storage {
     this.kv.removeItem(KEYS.phrases);
     this.kv.removeItem(KEYS.awards);
     this.kv.removeItem(KEYS.weekSeen);
+    this.kv.removeItem(KEYS.awardsPending);
     this.kv.removeItem(KEYS.writingPrefs);
     this.kv.removeItem(KEYS.claudeKey);
     this.kv.removeItem(SYNC_KEY);

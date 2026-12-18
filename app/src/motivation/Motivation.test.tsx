@@ -4,12 +4,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import App from "../App";
 import { KEYS } from "../storage";
 import { addDays, keyOf, mondayOf } from "../engine";
+import { sheetOpen } from "../state/sheets";
 
 const today = keyOf(new Date());
 const lastMon = addDays(mondayOf(today), -7);
 
 describe("motivation layer", () => {
   beforeEach(() => {
+    sheetOpen.reset(); // every render below is a new open of the app
     localStorage.clear(); location.hash = "#start";
     localStorage.setItem(KEYS.profile, JSON.stringify({
       version: 1, id: "m", uiLang: "en", level: "A2", targetLevel: "B1", goals: ["speaking"], interests: [],
@@ -22,20 +24,35 @@ describe("motivation layer", () => {
   afterEach(cleanup);
 
   // lazy chunks (report, stations) can take over a second under a full parallel run
-  it("shows last week's report once, then the new stations", { timeout: 20000 }, async () => {
+  it("one sheet per open: last week's report now, the new stations next time (a toast meanwhile)", { timeout: 20000 }, async () => {
     render(<App />);
     expect(await screen.findByRole("dialog", { name: "Your week" }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText("150")).toBeTruthy();
     expect(screen.getByText("Week goal reached")).toBeTruthy();
     // the "seen" mark is saved right after the sheet opens, not in the same tick
     await waitFor(() => expect(localStorage.getItem(KEYS.weekSeen)).toBe(JSON.stringify(mondayOf(today))));
-    fireEvent.click(screen.getByRole("button", { name: "Let's go" }));
-    expect(await screen.findByRole("dialog", { name: /New stations/ }, { timeout: 5000 })).toBeTruthy();
+    // the stations are saved at once, and wait for their own sheet
     await waitFor(() => expect(JSON.parse(localStorage.getItem(KEYS.awards) ?? "{}")).toMatchObject({ "first-day": today, "clean-week": today }));
+    expect(JSON.parse(localStorage.getItem(KEYS.awardsPending)!)).toEqual(expect.arrayContaining(["first-day", "clean-week"]));
+    expect(await screen.findByText(/^New station: /)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Let's go" }));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByRole("dialog", { name: /New station/ })).toBeNull();
     cleanup();
-    // next open: nothing pops up again
+
+    // next open: the stations' celebration
+    sheetOpen.reset();
+    render(<App />);
+    expect(await screen.findByRole("dialog", { name: /New stations/ }, { timeout: 5000 })).toBeTruthy();
+    fireEvent.click(screen.getByTestId("award-ok"));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(KEYS.awardsPending) ?? "null") ?? []).toEqual([]));
+    cleanup();
+
+    // and the one after: nothing pops up again
+    sheetOpen.reset();
     render(<App />);
     await screen.findByText("Today's plan", undefined, { timeout: 5000 });
+    await new Promise((r) => setTimeout(r, 300));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("region", { name: "Week goal" })).toBeTruthy();
   });
