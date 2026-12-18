@@ -28,7 +28,7 @@ describe("landing", () => {
     fireEvent.click(cta);
     expect(localStorage.getItem(LANG_KEY)).toBe("ru");
     await go("#start");
-    expect(await screen.findByText("Шаг 1 из 7", {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText("Шаг 1 из 5", {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.queryByTestId("landing")).toBeNull();
   });
 
@@ -37,7 +37,7 @@ describe("landing", () => {
     render(<App />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/Англійська/);
     await go("#start");
-    expect(await screen.findByText("Крок 1 з 7", {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText("Крок 1 з 5", {}, { timeout: 5000 })).toBeTruthy();
   });
 
   it("the demo day counts when every task is ticked", () => {

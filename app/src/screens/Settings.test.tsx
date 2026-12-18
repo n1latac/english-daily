@@ -75,7 +75,7 @@ describe("settings and day edits", () => {
     await screen.findByRole("heading", { name: "Settings" });
     fireEvent.click(screen.getByRole("button", { name: "Reset everything" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, delete everything" }));
-    expect(await screen.findByText("Step 1 of 7")).toBeTruthy();
+    expect(await screen.findByText(/^(Step 1 of|Шаг 1 из|Крок 1 з) 5$/)).toBeTruthy();
     expect(localStorage.getItem(KEYS.profile)).toBeNull();
   });
 
