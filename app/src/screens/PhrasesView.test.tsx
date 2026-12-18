@@ -46,6 +46,27 @@ describe("Phrases screen", () => {
     expect(deck.log[today]).toEqual({ reviews: 3, fresh: 2 });
   });
 
+  it("shows a soft dot on the Phrases tab while cards wait, with the count in its name", async () => {
+    render(<App />);
+    const tab = await screen.findByTestId("nav-phrases", {}, { timeout: 5000 });
+    await waitFor(() => expect(tab.getAttribute("aria-label")).toBe("Фразы: ждут повторения — 2"));
+    expect(tab.getAttribute("title")).toBe("Фразы: ждут повторения — 2");
+    expect(screen.getByTestId("phrases-dot")).toBeTruthy();
+    // no number on the tab itself, and no dot while the tab is open
+    expect(tab.textContent).toBe("Фразы");
+    await go("#phrases");
+    await waitFor(() => expect(screen.queryByTestId("phrases-dot")).toBeNull());
+    expect(screen.getByTestId("nav-phrases").getAttribute("aria-label")).toBeNull();
+  });
+
+  it("has no dot when nothing waits", async () => {
+    localStorage.setItem(KEYS.history, JSON.stringify({}));
+    render(<App />);
+    const tab = await screen.findByTestId("nav-phrases", {}, { timeout: 5000 });
+    expect(tab.getAttribute("aria-label")).toBeNull();
+    expect(screen.queryByTestId("phrases-dot")).toBeNull();
+  });
+
   it("lists, searches, edits and deletes phrases", async () => {
     render(<App />);
     await go("#phrases");

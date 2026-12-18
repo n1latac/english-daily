@@ -24,6 +24,7 @@ import { useFirstShow } from "./components/motion";
 import { useSnapshotRoute, pageMod } from "./share/route";
 import { SYNC_ENABLED } from "./sync/config";
 import { useSyncStatus } from "./sync/status";
+import { queueInfo } from "./srs";
 
 // Settings and the placement test are rarely opened: their own chunk, loaded when needed (or when
 // the pointer or focus reaches the settings link). Not React.lazy: a Suspense fallback is held on
@@ -108,6 +109,7 @@ export default function App() {
   if (boot.phase === "onboarding") return <Onboarding first={first} content={boot.content} todayKey={boot.todayKey} onFinish={boot.finish} />;
   const state = boot.state;
   const { t } = state;
+  const waiting = queueInfo(state.deck, state.todayKey).total;
   return (
     <AppContext.Provider value={state}>
       <div className="app">
@@ -117,9 +119,15 @@ export default function App() {
             English Daily
           </a>
           <nav className={`tabs${view === "settings" || view === "recheck" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.max(0, VIEWS.indexOf(tab as (typeof VIEWS)[number])), "--n": VIEWS.length } as CSSProperties}>
-            {VIEWS.map((v) => (
-              <a key={v} href={`#${v}`} data-testid={`nav-${v}`} aria-current={view === v ? "page" : tab === v ? "true" : undefined}><Icon name={v} />{t.t(`tab.${v}`)}</a>
-            ))}
+            {VIEWS.map((v) => {
+              // a soft dot, not a red number (UX audit, proposal 5): cards wait for review; the count is in the name and the tooltip
+              const dot = v === "phrases" && tab !== v && waiting > 0 ? t.t("tab.due", { n: waiting }) : undefined;
+              return (
+                <a key={v} href={`#${v}`} data-testid={`nav-${v}`} aria-current={view === v ? "page" : tab === v ? "true" : undefined} aria-label={dot} title={dot}>
+                  <span className="tab-ic"><Icon name={v} />{dot && <i className="tab-dot" data-testid="phrases-dot" aria-hidden="true" />}</span>{t.t(`tab.${v}`)}
+                </a>
+              );
+            })}
           </nav>
           <ThemeButton label={t.t("theme")} />
           <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" data-sync={sync === "error" || sync === "offline" ? sync : undefined} data-testid="nav-settings" onPointerEnter={loadSettings} onFocus={loadSettings} aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>

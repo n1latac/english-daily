@@ -59,6 +59,10 @@
 .tabs a { height: 62px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: var(--fs-caption); font-weight: 600; color: var(--c-ink-2); text-decoration: none; transition: color var(--t-mid); }
 .tabs a svg { width: 26px; height: 26px; transition: transform var(--t-mid) var(--ease-pop); }
 .tabs a[aria-current] { color: var(--c-ink); }
+/* «cards wait» on Phrases: a quiet accent dot on the icon, no number (UX audit, proposal 5) */
+.tab-ic { position: relative; display: grid; }
+.tab-dot { position: absolute; top: -1px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-surface);
+  animation: pop 420ms var(--ease-pop) both; }
 .tabs a[aria-current] svg { transform: translateY(-1px) scale(1.06); }
 .tabs a:active svg { transform: scale(.9); }
 @media (min-width: 900px) {
@@ -66,6 +70,7 @@
   .tabs::before { top: auto; bottom: 0; left: 0; width: calc(100% / var(--n, 4)); }
   .tabs a { height: 48px; display: flex; justify-content: center; gap: var(--sp-2); font-size: 15px; }
   .tabs a svg { width: 20px; height: 20px; }
+  .tab-dot { width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--c-bg); }
 }
 
 .seg-ctl { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }

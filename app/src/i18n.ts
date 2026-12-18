@@ -680,6 +680,7 @@ const S = {
   "aw.own-task": { ru: "Свой маршрут", uk: "Свій маршрут", en: "Your own route" },
   "aw.own-task.d": { ru: "Выполнить своё задание", uk: "Виконати власне завдання", en: "Finish a task of your own" },
   // ---- phrase cards (P2-3) ----
+  "tab.due": { ru: "Фразы: ждут повторения — {n}", uk: "Фрази: чекають повторення — {n}", en: "Phrases: {n} waiting for review" },
   "tab.phrases": { ru: "Фразы", uk: "Фрази", en: "Phrases" },
   "ph.sub": { ru: "{n} на сегодня · всего {total}", uk: "{n} на сьогодні · усього {total}", en: "{n} for today · {total} in all" },
   "ph.review": { ru: "Повторение", uk: "Повторення", en: "Review" },
