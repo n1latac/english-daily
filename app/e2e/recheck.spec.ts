@@ -11,6 +11,8 @@ test.beforeEach(async ({ page }) => {
       minutesPerDay: 30, schedule: [0, 1, 2, 3, 4, 5, 6], weekendStyle: "same", startDate: "2026-10-01", tools: [],
       adaptSince: "2026-10-01",
     }));
+    // practised yesterday: a soft-return day would hold the offer back and show the plan alone
+    localStorage.setItem("english-daily:history", JSON.stringify({ "2026-12-15": { done: { x: true }, minutes: 10, phrases: "" } }));
   });
 });
 
