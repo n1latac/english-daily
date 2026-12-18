@@ -66,5 +66,5 @@ export function excuse(plan: DayPlan, reason: ExcuseReason | null): DayPlan {
 /** Activities that could take a slot in this plan: right level, not in the day yet. */
 export function libraryFor(profile: Profile, plan: DayPlan, content: Content, level = profile.level): Activity[] {
   const used = new Set(plan.items.map((i) => i.activityId));
-  return content.activities.filter((a) => !used.has(a.id) && a.levels.includes(level) && (!a.needsTool || profile.tools.includes(a.needsTool)));
+  return content.activities.filter((a) => !a.inApp && !used.has(a.id) && a.levels.includes(level) && (!a.needsTool || profile.tools.includes(a.needsTool)));
 }

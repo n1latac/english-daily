@@ -1,5 +1,16 @@
 [
   {
+    "id": "vocab-starter",
+    "kind": "vocab",
+    "inApp": "starter",
+    "title": { "ru": "5 фраз из стартового набора", "uk": "5 фраз зі стартового набору", "en": "5 phrases from the starter set" },
+    "desc": { "ru": "Прямо здесь, без других сайтов: пять частых фраз твоего уровня. Послушай, переверни карточку, и фраза попадёт в твою колоду. Завтра ты её повторишь.", "uk": "Просто тут, без інших сайтів: п'ять частих фраз твого рівня. Послухай, переверни картку, і фраза потрапить у твою колоду. Завтра ти її повториш.", "en": "Right here, no other sites: five common phrases for your level. Listen, flip the card, and the phrase goes into your deck. Tomorrow you review it." },
+    "minutes": { "min": 5, "default": 5, "max": 5 },
+    "levels": ["A1", "A2", "B1", "B2", "C1"],
+    "goals": ["*"],
+    "weight": 1
+  },
+  {
     "id": "vocab-anki",
     "kind": "vocab",
     "title": { "ru": "Повторить фразы", "uk": "Повторити фрази", "en": "Review your phrases" },

@@ -242,7 +242,8 @@ for (const level of LEVELS) {
   const row = { level, topics: lt.length, cells: {} };
   for (const goal of GOALS) {
     const gt = lt.filter((t) => topicForGoal(t, goal));
-    const all = activities.filter((a) => a.levels.includes(level) && goalOk(a, goal));
+    // in-app activities are placed by their own rule, never picked to fill a day
+    const all = activities.filter((a) => !a.inApp && a.levels.includes(level) && goalOk(a, goal));
     const noTools = all.filter((a) => !a.needsTool);
     const kinds = new Set(noTools.map((a) => a.kind));
     const short = noTools.filter((a) => a.minutes.min <= SHORT_DAY_MAX_MIN);

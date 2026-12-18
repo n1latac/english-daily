@@ -145,6 +145,7 @@ export function sanitizeProfile(raw: unknown): Profile | null {
   // adaptive plan (P3-2)
   if (typeof p.adapt === "boolean") out.adapt = p.adapt;
   if (isKey(p.adaptSince)) out.adaptSince = p.adaptSince;
+  if (isKey(p.starterUntil)) out.starterUntil = p.starterUntil;
   if (isObj(p.skills) && isKey(p.skills.at)) {
     const sk = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is SkillId => SKILL_IDS.includes(x as SkillId)) : []);
     out.skills = { at: p.skills.at, weak: sk(p.skills.weak), strong: sk(p.skills.strong), ...(p.skills.backlog === true ? { backlog: true } : {}) };

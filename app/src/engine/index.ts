@@ -1,5 +1,5 @@
 export * from "./date";
-export { buildDay, dayKind, eligible, fillBudget, planMinutes, softBudget, SOFT_AFTER } from "./day";
+export { buildDay, dayKind, eligible, fillBudget, planMinutes, softBudget, SOFT_AFTER, STARTER_DAYS, STARTER_DECK_MAX, STARTER_ID, withStarter } from "./day";
 export { budgetFor, kindOfWeekday } from "./schedule";
 export { stageFor, stageTimeline, weeklyMinutes, BASELINE_WEEKLY_MINUTES } from "./stage";
 export type { StageInfo, StageSpan } from "./stage";

@@ -1,5 +1,5 @@
 import type { Activity, ActivityKind, Content, DateKey, DayItem, DayKind, DayPlan, History, Level, Profile } from "../types";
-import { daysBetween, dowOf, toKey } from "./date";
+import { addDays, daysBetween, dowOf, toKey } from "./date";
 import { rng } from "./rng";
 import { budgetFor, kindOfWeekday } from "./schedule";
 import { stageFor } from "./stage";
@@ -30,6 +30,7 @@ export function dayKind(profile: Profile, date: Date | DateKey): DayKind {
 export function eligible(profile: Profile, content: Content, level: Level): Activity[] {
   return content.activities.filter(
     (a) =>
+      !a.inApp &&
       a.levels.includes(level) &&
       (!a.needsTool || profile.tools.includes(a.needsTool)) &&
       ((a.goals as string[]).includes("*") || a.goals.some((g) => profile.goals.includes(g as never))),
@@ -92,6 +93,31 @@ export function fillBudget(acts: Activity[], budget: number, kind: DayKind, seed
     .map(({ a, minutes }) => ({ activityId: a.id, minutes }));
 }
 
+// ---------- first phrases (UX audit, proposal 2) ----------
+
+/** The in-app task that opens the first days: five cards of the level's starter set. */
+export const STARTER_ID = "vocab-starter";
+/** How many calendar days from the start the task stays (rest days in it just have no plan). */
+export const STARTER_DAYS = 3;
+/** A deck with fewer cards than this when the profile is made counts as «almost empty». */
+export const STARTER_DECK_MAX = 10;
+
+/**
+ * Marks a new profile for the first-phrases window when its deck is (almost) empty. Decided once,
+ * at creation, and stored: the plan of a day never depends on how the deck changes later, so
+ * days stay deterministic and the task does not vanish after it was done.
+ */
+export function withStarter(p: Profile, deckCards: number): Profile {
+  if (p.starterUntil || deckCards >= STARTER_DECK_MAX) return p;
+  return { ...p, starterUntil: addDays(p.startDate, STARTER_DAYS - 1) };
+}
+
+/** The starter task of day `k`, if `k` is in the window (and the content has the activity). */
+function starterOn(current: Profile, profile: Profile, k: DateKey, content: Content): Activity | undefined {
+  if (!current.starterUntil || k > current.starterUntil || k < profile.startDate) return undefined;
+  return content.activities.find((a) => a.id === STARTER_ID);
+}
+
 /** After this many missed study days in a row the next day is a soft return. */
 export const SOFT_AFTER = 2;
 
@@ -104,6 +130,9 @@ export const softBudget = (budget: number) => Math.max(10, Math.round(budget / 2
  * With `history`, a study day after 2+ missed study days is a soft return (P2-5):
  * about half the minutes, picked like a light day, and `soft: true` so the screen
  * can welcome the learner back.
+ * In the first-phrases window (profile.starterUntil) a study day starts with the in-app starter task;
+ * the rest of the budget is filled as usual, without other tasks of its kind (no «review your
+ * phrases» on an empty deck).
  */
 export function buildDay(current: Profile, date: Date | DateKey, content: Content, history?: History): DayPlan {
   const k = toKey(date);
@@ -115,8 +144,12 @@ export function buildDay(current: Profile, date: Date | DateKey, content: Conten
   const kind = dayKind(profile, k);
   if (kind === "rest") return { date: k, kind, topicId: topic?.id ?? "", items: [] };
   const level = stageFor(profile, k, content).level;
-  const acts = eligible(profile, content, level);
+  const starter = starterOn(current, profile, k, content);
+  const all = eligible(profile, content, level);
+  const acts = starter ? all.filter((a) => a.kind !== starter.kind) : all;
   const ad = adaptationFor(current, k, content, history);
+  const first = (items: DayItem[]) => (starter ? [{ activityId: starter.id, minutes: starter.minutes.default }, ...items] : items);
+  const less = (budget: number) => (starter ? Math.max(0, budget - starter.minutes.default) : budget);
   const tagged = (items: DayItem[]) => {
     if (!Object.keys(ad.tags).length) return items;
     return items.map((it) => {
@@ -125,10 +158,10 @@ export function buildDay(current: Profile, date: Date | DateKey, content: Conten
     });
   };
   if (history && missedBefore(current, k, history, SOFT_AFTER) >= SOFT_AFTER) {
-    const items = tagged(fillBudget(acts, softBudget(budgetFor(profile, kind)), "light", `${profile.id}:${k}:soft`, ad.mult));
+    const items = first(tagged(fillBudget(acts, less(softBudget(budgetFor(profile, kind))), "light", `${profile.id}:${k}:soft`, ad.mult)));
     return { date: k, kind, topicId: topic?.id ?? "", items, soft: true };
   }
-  const items = tagged(fillBudget(acts, scaleBudget(budgetFor(profile, kind), ad.scale), kind, `${profile.id}:${k}`, ad.mult));
+  const items = first(tagged(fillBudget(acts, less(scaleBudget(budgetFor(profile, kind), ad.scale)), kind, `${profile.id}:${k}`, ad.mult)));
   return { date: k, kind, topicId: topic?.id ?? "", items };
 }
 

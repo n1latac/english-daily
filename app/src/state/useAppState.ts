@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Content, DateKey, DayPlan, ExcuseReason, History, Profile } from "../types";
 import {
   applySettings, autoDay, buildDay, dayStatus, doneMinutes, editDay as engineEditDay, excuse, keyOf,
-  resetDay as engineResetDay, stats as calcStats,
+  resetDay as engineResetDay, stats as calcStats, withStarter,
 } from "../engine";
 import { loadContent } from "../content";
 import { LocalStorage, type Storage } from "../storage";
@@ -87,10 +87,12 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
     });
   }, [storage]);
 
-  const finish = useCallback((p: Profile) => {
+  // a new profile with an (almost) empty deck starts with in-app starter phrases (engine/day.ts)
+  const finish = useCallback((made: Profile) => {
+    const p = withStarter(made, deck.cards.length);
     void storage.saveProfile(p);
     setProfile(p);
-  }, [storage]);
+  }, [storage, deck]);
 
   useEffect(() => {
     if (profile) document.documentElement.lang = profile.uiLang;

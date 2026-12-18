@@ -60,6 +60,12 @@ export interface Profile {
   adapt?: boolean;
   /** Adaptation only touches days from this date on; set once for profiles that already had history. */
   adaptSince?: DateKey;
+  /**
+   * Last day of the «first phrases» window (P4, UX audit proposal 2): set once when the profile is
+   * created with an empty or tiny phrase deck. Study days from startDate through this day open with
+   * the in-app task «5 phrases from the starter set». Not a plan setting: it never changes later.
+   */
+  starterUntil?: DateKey;
   /** Skills from the last level test and the phrase queue; the plan leans on them (engine/adapt.ts). */
   skills?: SkillSnapshot;
   /** Monthly level re-check (P3-2): last test date, snooze, and how many times the level went up. */
@@ -130,6 +136,8 @@ export interface Activity {
   goals: GoalId[] | ["*"];
   weight: number;
   needsTool?: string;
+  /** Done inside the app (no external site). Never picked at random: the engine places it by its own rule. */
+  inApp?: "starter";
   resources?: Resource[];
 }
 

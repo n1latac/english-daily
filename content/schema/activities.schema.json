@@ -30,6 +30,10 @@
       },
       "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 },
       "needsTool": { "$ref": "common.schema.json#/$defs/tool" },
+      "inApp": {
+        "description": "Done inside the app, not on another site. Never picked at random: the plan engine places it by its own rule (starter: the first days while the phrase deck is small).",
+        "enum": ["starter"]
+      },
       "resources": {
         "type": "array",
         "items": { "$ref": "resource.schema.json" },
