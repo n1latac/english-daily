@@ -130,11 +130,12 @@ curl -s "https://crrtlvzrtfxsnejbbftv.supabase.co/rest/v1/days?select=*" \
 Нужна, чтобы письма шли от `English Daily <login@englishdaily.help>` и можно было менять шаблоны. Resend бесплатно: 3000 писем в месяц, 100 в день.
 
 1. **Resend** (resend.com) → зарегистрируйся → **Domains → Add Domain** → `englishdaily.help`, регион **Ireland (eu-west-1)**, ближе к нашей базе в ЕС.
-2. Resend покажет 3–4 DNS-записи. Добавь их в **Porkbun → Domain Management → englishdaily.help → DNS**. В поле **Host** пиши только начало (`send`, `resend._domainkey`, `_dmarc`), домен Porkbun допишет сам:
-   - **MX**, host `send`, значение из Resend (`feedback-smtp.eu-west-1.amazonses.com`), priority `10`;
-   - **TXT**, host `send`, `v=spf1 include:amazonses.com ~all`;
-   - **TXT**, host `resend._domainkey`, длинный ключ из Resend (копируй целиком);
-   - **TXT**, host `_dmarc`, `v=DMARC1; p=none;` (если Resend её предлагает).
+2. Resend покажет DNS-записи. Добавь их в **Porkbun → Domain Management → englishdaily.help → DNS**. В поле **Host** пиши только начало, домен Porkbun допишет сам. Значения копируй из Resend кнопкой копирования: на экране они обрезаны `[…]`. Сейчас (декабрь 2026) Resend просит:
+   - **TXT**, host `resend._domainkey`: длинный ключ `p=MIGf…QIDAQAB` (DKIM);
+   - **CNAME**, host `rsend`: `rsend-eu…mta.net`;
+   - **CNAME**, host `send`: `send.for…mta.net`;
+   - **TXT**, host `_dmarc`: `v=DMARC1; p=none;` (рекомендуется).
+   У CNAME не может быть соседей с тем же host: если на `send` уже есть MX или TXT, удали их.
    Записи парковки Porkbun (ALIAS/CNAME на `pixie.porkbun.com`) можно удалить, они не нужны.
 3. В Resend нажми **Verify DNS Records**. Обычно домен становится **Verified** за 5–30 минут, иногда до нескольких часов.
 4. **Resend → API Keys → Create API Key**: имя `supabase`, права **Sending access**, домен `englishdaily.help`. Ключ показывается один раз. Скопируй его сразу в Supabase (следующий пункт) и никуда больше не вставляй, никому не пересылай, в репозиторий не клади.
