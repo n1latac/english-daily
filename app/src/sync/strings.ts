@@ -22,9 +22,9 @@ const S = {
   google: { ru: "Войти через Google", uk: "Увійти через Google", en: "Continue with Google" },
   sent: { ru: "Код отправлен на {email}", uk: "Код надіслано на {email}", en: "We sent a code to {email}" },
   sentHint: {
-    ru: "Впиши 6 цифр из письма. Письма нет пару минут — загляни в «Спам».",
-    uk: "Впиши 6 цифр із листа. Листа немає кілька хвилин — заглянь у «Спам».",
-    en: "Type the 6 digits from the email. Nothing after a couple of minutes? Check your spam folder.",
+    ru: "Впиши 6 цифр из письма или нажми в нём на ссылку. Письма нет пару минут — загляни в «Спам».",
+    uk: "Впиши 6 цифр із листа або натисни в ньому на посилання. Листа немає кілька хвилин — заглянь у «Спам».",
+    en: "Type the 6 digits from the email, or tap the link in it. Nothing after a couple of minutes? Check your spam folder.",
   },
   change: { ru: "Изменить почту", uk: "Змінити пошту", en: "Change email" },
   code: { ru: "Код из письма", uk: "Код із листа", en: "Code from the email" },
