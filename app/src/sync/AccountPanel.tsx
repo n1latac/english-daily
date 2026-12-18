@@ -189,21 +189,28 @@ export default function AccountPanel({ lang, notify, style, standalone, focus }:
   const [choice, setChoice] = useState<ProfileChoice | null>(null);
 
   useEffect(() => {
-    let off = () => {};
     let alive = true;
-    const run = () => engine().then((m) => {
-      if (!alive) return;
-      off();
-      off = m.onChoice(setChoice);
-      setChoice(m.currentChoice());
-      return m.start();
-    });
+    const run = () => engine().then((m) => (alive ? m.start() : undefined));
     if (arrived || hasSession() || pendingReturn()) void run();
     // the link was opened in another tab of this browser: that tab signed in, this one follows
     const onStorage = (e: StorageEvent) => { if (e.key === AUTH_KEY && e.newValue) void run(); };
     addEventListener("storage", onStorage);
-    return () => { alive = false; off(); removeEventListener("storage", onStorage); };
+    return () => { alive = false; removeEventListener("storage", onStorage); };
   }, [arrived]);
+  // Listen for the «which profile stays» question whenever the engine runs, whoever started it: on the
+  // way back from Google main.tsx has taken the tokens, and the session is not stored yet at this point.
+  const on = status.state !== "off";
+  useEffect(() => {
+    if (!on) { setChoice(null); return; }
+    let off = () => {};
+    let alive = true;
+    void engine().then((m) => {
+      if (!alive) return;
+      off = m.onChoice(setChoice);
+      setChoice(m.currentChoice());
+    });
+    return () => { alive = false; off(); };
+  }, [on]);
   // signed out or deleted here: back to the sign-in form, without the welcome
   const wasOn = useRef(false);
   useEffect(() => {
