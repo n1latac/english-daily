@@ -110,8 +110,11 @@ test("sign in with the code from the email, merge with the cloud, keep the Claud
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
   await expect(page.getByTestId("sync-status")).toContainText("Всё сохранено в облаке");
 
-  // the app opens by itself; the status, sign out and delete stay in Settings
-  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  // the arrival stays until the learner presses the button; the status, sign out and delete are in Settings
+  await page.waitForTimeout(4000);
+  await expect(page.getByTestId("acc-arrived")).toBeVisible();
+  await page.getByTestId("acc-go").click({ timeout: 7000 });
+  await expect(page.getByTestId("screen-today")).toBeVisible();
   await open(page, "settings");
   await expect(page.getByTestId("account")).toContainText("learner@example.com");
 
@@ -145,7 +148,8 @@ test("a new device: «Войти» on the landing → email → code → the clo
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("acc-code")).toBeFocused({ timeout: 5000 });
   await page.keyboard.type(CODE);
-  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  await page.getByTestId("acc-go").click({ timeout: 7000 });
+  await expect(page.getByTestId("screen-today")).toBeVisible();
   await expect.poll(async () => (await stored(page)).profile?.id).toBe("cloud-profile");
 });
 
@@ -197,14 +201,16 @@ test("back from Google or a link on a slow network: the question about the two p
   await expect(page.getByTestId("acc-email")).toHaveCount(0);
   await page.getByTestId("acc-choice-remote").click({ timeout: 7000 });
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
-  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  await page.getByTestId("acc-go").click({ timeout: 7000 });
+  await expect(page.getByTestId("screen-today")).toBeVisible();
 });
 
 test("back from Google on a new device: the cloud's progress opens on today", async ({ page }) => {
   await fakeSupabase(page);
   await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer`);
   await expect(page.getByTestId("acc-arrived")).toBeVisible();
-  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  await page.getByTestId("acc-go").click({ timeout: 7000 });
+  await expect(page.getByTestId("screen-today")).toBeVisible();
   expect((await stored(page)).profile?.id).toBe("cloud-profile");
 });
 
@@ -224,7 +230,8 @@ test("already signed in: #account is the account in Settings", async ({ page }) 
   await page.goto("about:blank");
   await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer`);
   await page.getByTestId("acc-choice-local").click();
-  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  await page.getByTestId("acc-go").click({ timeout: 7000 });
+  await expect(page.getByTestId("screen-today")).toBeVisible();
   await page.goto("./#account");
   await expect(page.getByTestId("screen-settings")).toBeVisible();
   await expect(page.getByTestId("acc-signout")).toBeVisible();

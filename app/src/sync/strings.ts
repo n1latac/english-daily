@@ -66,7 +66,6 @@ const S = {
   "choice.side": { ru: "{level} → {target}, с {date}, дней занятий: {days}", uk: "{level} → {target}, від {date}, днів занять: {days}", en: "{level} → {target}, since {date}, study days: {days}" },
   where: { ru: "Данные хранятся на серверах в ЕС (Германия).", uk: "Дані зберігаються на серверах у ЄС (Німеччина).", en: "Data is kept on servers in the EU (Germany)." },
   privacy: { ru: "Что хранится и как удалить", uk: "Що зберігається і як видалити", en: "What is stored and how to delete it" },
-  "cap.hello": { ru: "hello — привет", uk: "hello — привіт", en: "hello, it's you" },
   "cap.code": { ru: "каждая цифра пишет букву", uk: "кожна цифра пише літеру", en: "every digit writes a letter" },
   "page.title": { ru: "Вход", uk: "Вхід", en: "Sign in" },
   "page.back": { ru: "Назад", uk: "Назад", en: "Back" },

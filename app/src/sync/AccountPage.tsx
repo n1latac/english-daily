@@ -17,8 +17,6 @@ import { accT } from "./strings";
 import "../styles/account.css";
 import "../styles/signin.css";
 
-/** How long the arrival stays before the app opens by itself. */
-const ARRIVAL_MS = 3200;
 const WIDE = "(min-width: 900px)";
 const media = () => (typeof matchMedia === "function" ? matchMedia(WIDE) : null);
 const useWide = () => useSyncExternalStore((f) => { const m = media(); m?.addEventListener("change", f); return () => m?.removeEventListener("change", f); }, () => !!media()?.matches);
@@ -59,18 +57,13 @@ export default function AccountPage({ lang, hasProfile, back, Theme }: Props) {
   useEffect(() => { page.current?.querySelector<HTMLElement>(".si-h")?.focus({ preventScroll: true }); }, []);
   useEffect(() => { if (party) { vibrate(12); announce(t("welcome")); } }, [party]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // everything is here: today's plan opens by itself, after a look at the arrival
-  const since = useRef(0);
-  useEffect(() => { if (isIn) since.current = performance.now(); }, [isIn]);
-  const ready = synced && hasProfile && !choice;
-  useEffect(() => {
-    if (!ready || toSettings) return;
-    const id = setTimeout(() => { location.hash = "#today"; }, quiet ? 0 : Math.max(900, since.current + ARRIVAL_MS - performance.now()));
-    return () => clearTimeout(id);
-  }, [ready, quiet, toSettings]);
+  // just signed in: the arrival waits for the button, nobody is moved on by a timer.
+  // Already signed in before the page opened: there is nothing to read here, so today opens at once.
+  const skip = quiet && !toSettings && synced && hasProfile && !choice;
+  useEffect(() => { if (skip) location.hash = "#today"; }, [skip]);
 
   const at = signedIn ? 6 : view.step === "email" ? 6 : view.digits;
-  const caption = isIn ? "" : view.step === "code" ? t("cap.code") : t("cap.hello");
+  const caption = !isIn && view.step === "code" ? t("cap.code") : "";
   return (
     <div className="si" ref={page} data-testid="account-page" lang={lang}>
       <header className="ln-top">
