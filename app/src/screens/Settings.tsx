@@ -36,14 +36,7 @@ export default function Settings() {
   const [sure, setSure] = useState(false);
   const onResult = useCallback((r: PlacementResult) => setRes(r), []);
 
-  const [atAccount] = useState(() => location.hash === "#account");
   const save = (patch: Partial<Profile>, msg = t.t("set.saved")) => { updateProfile(patch); notify(msg); };
-  // opened as #account (sign-in link, «save to the cloud» card): bring the account section into view
-  useEffect(() => {
-    if (location.hash !== "#account") return;
-    const id = setTimeout(() => document.getElementById("account")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 120);
-    return () => clearTimeout(id);
-  }, []);
 
   if (testing) {
     return (
@@ -73,10 +66,10 @@ export default function Settings() {
         ))}
       </nav>
       <div className="settings">
-        {/* the account first (UX audit): sign in on a new device, or see that everything is saved */}
+        {/* the account first (UX audit): the way to the sign-in page, or that everything is saved. A full-width strip, so the pairs of cards below stay level */}
         {SYNC_ENABLED && (
           <div id="account" className="acc-slot" style={sec(0)}>
-            <Suspense fallback={<section className="card acc" aria-busy="true" />}><AccountPanel lang={profile.uiLang} notify={notify} focus={atAccount} /></Suspense>
+            <Suspense fallback={<section className="card acc is-out" aria-busy="true" />}><AccountPanel lang={profile.uiLang} notify={notify} /></Suspense>
           </div>
         )}
 
@@ -106,7 +99,7 @@ export default function Settings() {
           <p className="ob-total">{weeklyHours(t, profile.minutesPerDay, profile.schedule, profile.weekendStyle)}</p>
         </section>
 
-        <section className="card" style={sec(2)}>
+        <section className="card is-wide" style={sec(2)}>
           <button type="button" role="switch" aria-checked={profile.adapt !== false} className="switch" data-testid="adapt-switch"
             onClick={() => save({ adapt: profile.adapt === false }, t.t(profile.adapt === false ? "ad.set.on" : "ad.set.off"))}>
             <span>{t.t("ad.set")}<small className="switch-hint">{t.t("ad.set.hint")}</small></span><i aria-hidden="true" />

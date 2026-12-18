@@ -1,11 +1,10 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import ThemeButton from "./components/ThemeButton";
-import Landing, { LangLinks, Logo } from "./landing/Landing";
-import { makeT } from "./i18n";
+import Landing from "./landing/Landing";
 import Privacy from "./landing/Privacy";
 import { useRawHash } from "./state/useHashView";
 import { KEYS } from "./storage";
-import { landingLang, langHref } from "./landing/lang";
+import { landingLang } from "./landing/lang";
 import { AppContext } from "./state/context";
 import { useAppState } from "./state/useAppState";
 import { SCREENS, useHashView, VIEWS } from "./state/useHashView";
@@ -77,13 +76,15 @@ export default function App() {
   const wasOnboarding = useRef(false);
   useEffect(() => {
     if (boot.phase === "onboarding") wasOnboarding.current = true;
-    else if (boot.phase === "ready" && wasOnboarding.current) {
+    // (signed in on a new device: the cloud's profile arrives under the sign-in page, which then opens #today)
+    else if (boot.phase === "ready" && wasOnboarding.current && hash !== "#account") {
       wasOnboarding.current = false;
-      // signed in on a new device (#account page): the cloud's profile arrived, open today's plan
-      if (location.hash === "#account") location.hash = "#today";
       main.current?.focus({ preventScroll: true });
     }
-  }, [boot.phase]);
+  }, [boot.phase, hash]);
+  // «back» on the sign-in page: the screen it was opened from
+  const before = useRef("#");
+  useEffect(() => { if (hash !== "#account" && hash !== "#privacy") before.current = hash || "#"; }, [hash]);
 
   // a shared progress snapshot (#/p/…) is shown with or without a profile, never under the onboarding
   const snapshot = useSnapshotRoute();
@@ -98,13 +99,11 @@ export default function App() {
   if (hash === "#privacy") {
     return <Privacy lang={boot.phase === "ready" ? boot.state.profile.uiLang : landingLang()} hasProfile={hasProfile} Theme={ThemeButton} />;
   }
-  if (hash === "#account" && SYNC_ENABLED && !hasProfile && boot.phase !== "loading") {
-    const lang = landingLang(), lt = makeT(lang);
+  if (hash === "#account" && SYNC_ENABLED && boot.phase !== "loading") {
     return (
-      <div className="landing ln-privacy" data-testid="account-page" lang={lang}>
-        <header className="ln-top"><Logo href={langHref(lang)} /><LangLinks lang={lang} t={lt} hash="#account" /><ThemeButton label={lt.t("theme")} /></header>
-        <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><AccountPage lang={lang} /></Suspense>
-      </div>
+      <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}>
+        <AccountPage lang={boot.phase === "ready" ? boot.state.profile.uiLang : landingLang()} hasProfile={hasProfile} back={before.current} Theme={ThemeButton} />
+      </Suspense>
     );
   }
   if (hasProfile ? hash === "#about" : hash !== "#start" && !(SYNC_ENABLED && hash === "#account")) {

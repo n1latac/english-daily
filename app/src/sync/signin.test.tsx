@@ -21,7 +21,12 @@ vi.mock("./engine", () => ({
   currentChoice: () => null,
 }));
 
+const { default: AccountPage } = await import("./AccountPage");
 const { default: AccountPanel } = await import("./AccountPanel");
+const { helloLine } = await import("./hello");
+const Page = ({ lang, hasProfile = false }: { lang: "ru" | "uk" | "en"; hasProfile?: boolean }) =>
+  <AccountPage lang={lang} hasProfile={hasProfile} back="#plan" Theme={() => null} />;
+const lineAt = () => screen.getByTestId("hello-line").getAttribute("data-at");
 
 beforeEach(() => {
   flags.google = false;
@@ -71,8 +76,10 @@ describe("sign-in steps", () => {
   const email = () => screen.getByTestId("acc-email") as HTMLInputElement;
 
   it("email → code sent → code → on board", async () => {
-    render(<AccountPanel lang="ru" />);
-    expect(screen.getByText(/Аккаунт нужен, только чтобы прогресс был на всех устройствах/)).toBeTruthy();
+    render(<Page lang="ru" />);
+    expect(screen.getByText(/твой прогресс появится на этом устройстве/)).toBeTruthy();
+    expect(screen.getByTestId("acc-free").getAttribute("href")).toBe("#start");
+    expect(lineAt()).toBe("6");
     expect(document.body.textContent).not.toMatch(/Supabase|magic|OTP/i);
 
     // an empty field explains itself instead of a dead grey button
@@ -90,6 +97,10 @@ describe("sign-in steps", () => {
     expect(screen.getByTestId("acc-wait").textContent).toMatch(/через 60 с/);
     expect(screen.queryByTestId("acc-resend")).toBeNull();
 
+    // the word is only planned now, and every digit writes one more stretch of it
+    await waitFor(() => expect(lineAt()).toBe("0"));
+    fireEvent.change(screen.getByTestId("acc-code"), { target: { value: "123" } });
+    await waitFor(() => expect(lineAt()).toBe("3"));
     fireEvent.change(screen.getByTestId("acc-code"), { target: { value: "123456" } });
     await waitFor(() => expect(eng.verifyCode).toHaveBeenCalledWith("me@example.com", "123456"));
     expect(await screen.findByTestId("acc-arrived", {}, { timeout: 5000 })).toBeTruthy();
@@ -98,20 +109,21 @@ describe("sign-in steps", () => {
 
   it("a wrong code is cleared and explained; «change email» goes back", async () => {
     eng.verifyCode.mockResolvedValue({ kind: "bad" });
-    render(<AccountPanel lang="ru" />);
+    render(<Page lang="ru" />);
     fireEvent.change(email(), { target: { value: "me@example.com" } });
     fireEvent.click(screen.getByTestId("acc-send"));
     const code = await screen.findByTestId("acc-code", {}, { timeout: 5000 }) as HTMLInputElement;
     fireEvent.change(code, { target: { value: "000000" } });
     expect((await screen.findByTestId("acc-err", {}, { timeout: 5000 })).textContent).toMatch(/Код не подходит/);
     expect(code.value).toBe("");
+    await waitFor(() => expect(lineAt()).toBe("0"));
     fireEvent.click(screen.getByTestId("acc-change"));
     expect(email().value).toBe("me@example.com");
   });
 
   it("too many emails: says for how long; no network: says so", async () => {
     eng.sendCode.mockResolvedValueOnce({ kind: "rate", minutes: 45 }).mockResolvedValueOnce({ kind: "net" });
-    render(<AccountPanel lang="ru" />);
+    render(<Page lang="ru" />);
     fireEvent.change(email(), { target: { value: "me@example.com" } });
     fireEvent.click(screen.getByTestId("acc-send"));
     expect((await screen.findByTestId("acc-err", {}, { timeout: 5000 })).textContent).toBe("Слишком много попыток. Попробуй через 45 мин.");
@@ -121,7 +133,7 @@ describe("sign-in steps", () => {
 
   it("the resend link comes back after 60 seconds and sends a new code", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "Date"] });
-    render(<AccountPanel lang="en" />);
+    render(<Page lang="en" />);
     fireEvent.change(email(), { target: { value: "me@example.com" } });
     fireEvent.click(screen.getByTestId("acc-send"));
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
@@ -133,17 +145,48 @@ describe("sign-in steps", () => {
   });
 });
 
+describe("who opens the page", () => {
+  it("with a profile on the device: its own words, the way back, no «start without an account»", () => {
+    render(<Page lang="ru" hasProfile />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Прогресс с собой");
+    expect(screen.getByText(/Аккаунт не обязателен/)).toBeTruthy();
+    expect(screen.getByTestId("acc-back").getAttribute("href")).toBe("#plan");
+    expect(screen.queryByTestId("acc-free")).toBeNull();
+  });
+
+  it("Settings, signed out: a short card that leads here, without the form", () => {
+    render(<AccountPanel lang="ru" />);
+    expect(screen.getByTestId("account").textContent).toMatch(/только на этом устройстве/);
+    expect(screen.getByTestId("acc-open").getAttribute("href")).toBe("#account");
+    expect(screen.queryByTestId("acc-email")).toBeNull();
+  });
+});
+
+describe("the line that writes «hello»", () => {
+  it.each(["side", "top"] as const)("has a stretch for each digit and no holes (%s)", (to) => {
+    const line = helloLine(to);
+    expect(line.segs).toHaveLength(6);
+    expect(line.stops).toHaveLength(7);
+    expect(line.at.at(-1)).toBe(line.pts.length - 1);
+    for (let i = 1; i < line.pts.length; i++) {
+      expect(Math.hypot(line.pts[i][0] - line.pts[i - 1][0], line.pts[i][1] - line.pts[i - 1][1])).toBeLessThan(22);
+    }
+  });
+});
+
 describe("Google", () => {
   it("is hidden until VITE_AUTH_GOOGLE=1", () => {
-    render(<AccountPanel lang="ru" />);
+    render(<Page lang="ru" />);
     expect(screen.queryByTestId("acc-google")).toBeNull();
   });
 
   it("shows with the flag and leaves for Google", async () => {
     flags.google = true;
-    render(<AccountPanel lang="uk" />);
+    render(<Page lang="uk" />);
+    expect(screen.getByTestId("acc-google").textContent).toBe("Увійти через Google");
+    // first in the card, before the email
+    expect(screen.getByTestId("acc-google").compareDocumentPosition(screen.getByTestId("acc-email")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(screen.getByTestId("acc-google"));
     await waitFor(() => expect(eng.signInGoogle).toHaveBeenCalled());
-    expect(screen.getByTestId("acc-google").textContent).toBe("Увійти через Google");
   });
 });

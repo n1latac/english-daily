@@ -62,14 +62,23 @@ test("sign in with the code from the email, merge with the cloud, keep the Claud
   await page.evaluate((k) => localStorage.setItem("english-daily:claude-key", k), CLAUDE_KEY);
   const localId = (await stored(page)).profile.id as string;
 
-  // the account is the first section of Settings: one line on why, the email field and Google, no jargon
+  // Settings hold a short card, the form is on its own page: Google first, then the email, no jargon
   await open(page, "settings");
+  const card = page.getByTestId("account");
+  await expect(card).toContainText("только на этом устройстве", { timeout: 5000 });
+  await expect(card.getByTestId("acc-email")).toHaveCount(0);
+  await card.getByTestId("acc-open").click();
+  await expect(page.getByTestId("account-page")).toBeVisible();
+  await expect(page.getByTestId("acc-back")).toHaveAttribute("href", "#settings");
   const acc = page.getByTestId("account");
-  await expect(acc).toBeVisible({ timeout: 5000 });
-  await expect(acc).toContainText("Аккаунт нужен, только чтобы прогресс был на всех устройствах");
-  await expect(acc).toContainText("только на этом устройстве");
-  await expect(acc).not.toContainText(/Supabase|magic|OTP/i);
-  await expect(acc.getByTestId("acc-google")).toBeVisible();
+  await expect(page.getByTestId("account-page")).toContainText("Аккаунт не обязателен");
+  await expect(page.getByTestId("account-page")).not.toContainText(/Supabase|magic|OTP/i);
+  const [g, e] = [await acc.getByTestId("acc-google").boundingBox(), await acc.getByTestId("acc-send").boundingBox()];
+  expect(g!.y).toBeLessThan(e!.y);
+  expect(g!.width).toBeCloseTo(e!.width, 0);
+  expect(g!.height).toBeGreaterThanOrEqual(44);
+  const line = page.getByTestId("hello-line");
+  await expect(line).toHaveAttribute("data-at", "6");
 
   await acc.getByTestId("acc-email").fill("learner@example.com");
   await acc.getByTestId("acc-send").click();
@@ -81,9 +90,13 @@ test("sign in with the code from the email, merge with the cloud, keep the Claud
   const code = acc.getByTestId("acc-code");
   await expect(code).toHaveAttribute("autocomplete", "one-time-code");
   await expect(code).toHaveAttribute("inputmode", "numeric");
+  await expect(line).toHaveAttribute("data-at", "0");
+  await code.pressSequentially("00");
+  await expect(line).toHaveAttribute("data-at", "2");
   await code.fill("000000");
   await expect(acc.getByTestId("acc-err")).toContainText("Код не подходит");
   await expect(code).toHaveValue("");
+  await expect(line).toHaveAttribute("data-at", "0");
 
   // the right one, pasted whole: it sends itself
   await code.fill(`${CODE.slice(0, 3)} ${CODE.slice(3)}`);
@@ -96,6 +109,10 @@ test("sign in with the code from the email, merge with the cloud, keep the Claud
   await choice.getByTestId("acc-choice-local").click();
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
   await expect(page.getByTestId("sync-status")).toContainText("Всё сохранено в облаке");
+
+  // the app opens by itself; the status, sign out and delete stay in Settings
+  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  await open(page, "settings");
   await expect(page.getByTestId("account")).toContainText("learner@example.com");
 
   // merged: the cloud's day came down, this device's day and profile went up
@@ -111,7 +128,7 @@ test("sign in with the code from the email, merge with the cloud, keep the Claud
   // sign out asks first; the data stays on the device
   await page.getByTestId("acc-signout").click();
   await page.getByTestId("acc-signout-yes").click();
-  await expect(page.getByTestId("acc-email")).toBeVisible();
+  await expect(page.getByTestId("acc-open")).toBeVisible();
   expect(Object.keys((await stored(page)).history)).toContain("2026-12-15");
   expect(await page.evaluate(() => localStorage.getItem("english-daily:auth"))).toBeNull();
 });
@@ -119,10 +136,11 @@ test("sign in with the code from the email, merge with the cloud, keep the Claud
 test("a new device: «Войти» on the landing → email → code → the cloud's progress opens on today", async ({ page }) => {
   await fakeSupabase(page);
   await page.goto("./");
-  await page.getByTestId("landing-signin").click();
+  await page.getByTestId("landing-login").click();
   await expect(page.getByTestId("account-page")).toBeVisible();
-  // straight to typing the email
-  await expect(page.getByTestId("acc-email")).toBeFocused({ timeout: 5000 });
+  // the keyboard starts from the heading; nothing pops up over Google on a phone
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused({ timeout: 5000 });
+  await page.getByTestId("acc-email").focus();
   await page.keyboard.type("learner@example.com");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("acc-code")).toBeFocused({ timeout: 5000 });
@@ -147,9 +165,9 @@ test("an old link from the email still signs in", async ({ page }) => {
   await skipOnboarding(page);
   await page.goto("about:blank");
   await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer&type=magiclink`);
-  // the router never sees the tokens: the address becomes #account = the account section
+  // the router never sees the tokens: the address becomes #account = the sign-in page
   await expect(page).toHaveURL(/#account$/);
-  await expect(page.getByTestId("screen-settings")).toBeVisible();
+  await expect(page.getByTestId("account-page")).toBeVisible();
   await expect(page.getByTestId("acc-choice")).toBeVisible({ timeout: 5000 });
   await page.getByTestId("acc-choice-remote").click();
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
@@ -159,7 +177,7 @@ test("the Google button leaves for Google through the sign-in server and comes b
   await fakeSupabase(page);
   await page.route("**/auth/v1/authorize**", (r) => r.fulfill({ contentType: "text/html", body: "<h1>Google</h1>" }));
   await skipOnboarding(page);
-  await open(page, "settings");
+  await page.goto("./#account");
   await page.getByTestId("acc-google").click();
   await page.waitForURL(/\/auth\/v1\/authorize/);
   const q = new URL(page.url()).searchParams;
@@ -174,7 +192,52 @@ test("back from Google or a link on a slow network: the question about the two p
   await skipOnboarding(page);
   await page.goto("about:blank");
   await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer`);
-  await expect(page.getByTestId("screen-settings")).toBeVisible();
+  await expect(page.getByTestId("account-page")).toBeVisible();
+  // the form does not flash while the session is being checked
+  await expect(page.getByTestId("acc-email")).toHaveCount(0);
   await page.getByTestId("acc-choice-remote").click({ timeout: 7000 });
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
+  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+});
+
+test("back from Google on a new device: the cloud's progress opens on today", async ({ page }) => {
+  await fakeSupabase(page);
+  await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer`);
+  await expect(page.getByTestId("acc-arrived")).toBeVisible();
+  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  expect((await stored(page)).profile?.id).toBe("cloud-profile");
+});
+
+test("Google said no or the link is old: the form with a plain message, not an endless wait", async ({ page }) => {
+  await fakeSupabase(page);
+  await page.goto("./#error=access_denied&error_description=The+user+denied+access");
+  await expect(page.getByTestId("acc-note")).toContainText("Вход не завершился");
+  await expect(page.getByTestId("acc-google")).toBeVisible();
+  await page.goto("about:blank");
+  await page.goto("./#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired");
+  await expect(page.getByTestId("acc-note")).toContainText("Ссылка из письма устарела");
+});
+
+test("already signed in: #account is the account in Settings", async ({ page }) => {
+  await fakeSupabase(page);
+  await skipOnboarding(page);
+  await page.goto("about:blank");
+  await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer`);
+  await page.getByTestId("acc-choice-local").click();
+  await expect(page.getByTestId("screen-today")).toBeVisible({ timeout: 7000 });
+  await page.goto("./#account");
+  await expect(page.getByTestId("screen-settings")).toBeVisible();
+  await expect(page.getByTestId("acc-signout")).toBeVisible();
+});
+
+test("a phone with the keyboard open: the code field and the first lines stay on screen", async ({ page }) => {
+  await fakeSupabase(page);
+  await page.setViewportSize({ width: 360, height: 400 });
+  await page.goto("./#account");
+  await page.getByTestId("acc-email").fill("learner@example.com");
+  await expect(page.getByTestId("acc-email")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("acc-code")).toBeFocused();
+  await expect(page.getByTestId("acc-code")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

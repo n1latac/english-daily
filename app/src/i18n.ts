@@ -892,7 +892,7 @@ const S = {
   "acc.have1": { ru: "Уже занимаешься?", uk: "Уже займаєшся?", en: "Already studying?" },
   "acc.have2": { ru: "Войти", uk: "Увійти", en: "Sign in" },
   "nudge.title": { ru: "Сохрани прогресс в облаке", uk: "Збережи прогрес у хмарі", en: "Keep your progress in the cloud" },
-  "nudge.text": { ru: "Впиши почту и код из письма, и дни занятий с карточками будут и на других устройствах. Бесплатно и необязательно.", uk: "Впиши пошту й код із листа, і дні занять із картками будуть і на інших пристроях. Безкоштовно й необов'язково.", en: "Type your email and the code we send, and your study days and cards will be on your other devices too. Free and optional." },
+  "nudge.text": { ru: "Войди, и дни занятий с карточками будут и на других устройствах. Бесплатно и необязательно.", uk: "Увійди, і дні занять із картками будуть і на інших пристроях. Безкоштовно й необов'язково.", en: "Sign in and your study days and cards will be on your other devices too. Free and optional." },
   "nudge.go": { ru: "Сохранить", uk: "Зберегти", en: "Save it" },
   "nudge.close": { ru: "Не сейчас", uk: "Не зараз", en: "Not now" },
   "pv.back": { ru: "Назад", uk: "Назад", en: "Back" },

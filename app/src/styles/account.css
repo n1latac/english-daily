@@ -1,80 +1,26 @@
-/* ============ Account and sync (P2-2) ============ */
+/* ============ Account: the card in Settings, and the parts the sign-in page shares with it (P2-2) ============ */
 
 .acc { display: grid; gap: var(--sp-3); }
-.acc h2 { margin: 0; }
-.acc .note { margin: 0; }
-.acc .field input { width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); font: 400 16px/1.4 var(--f-ui); color: var(--c-ink); background: var(--c-bg);
-  border: 0; border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--c-line); transition: box-shadow var(--t-fast); scroll-margin-block: 96px; }
-.acc .field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--c-accent); }
-.acc-form > .pill { justify-self: start; margin-top: var(--sp-1, 4px); }
-.acc-lead { margin: 0; font: 400 17px/1.45 var(--f-serif); color: var(--c-ink); text-wrap: pretty; }
-
-/* boarding the route: three stations, the line fills up to the current one (same look as the onboarding route) */
-.acc-route { position: relative; padding: 4px 0 2px; }
-.acc-track { position: absolute; left: 9px; right: 9px; top: 11px; height: 4px; border-radius: 4px; background: var(--c-track); overflow: hidden; }
-.acc-track > span { position: absolute; inset: 0; background: var(--c-accent); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform var(--t-line) var(--ease-line); }
-.acc-route ol { position: relative; display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
-.acc-route li { display: grid; justify-items: center; gap: 6px; min-width: 18px; }
-.acc-route li:first-child { justify-items: start; } .acc-route li:last-child { justify-items: end; }
-.acc-route li i { width: 18px; height: 18px; border-radius: 50%; background: var(--c-surface); box-shadow: inset 0 0 0 3.5px var(--c-track); transition: background-color var(--t-mid), box-shadow var(--t-mid); }
-.acc-route li.done i { background: var(--c-accent); box-shadow: none; animation: pop 420ms var(--ease-pop) both; }
-.acc-route li.now i { box-shadow: inset 0 0 0 3.5px var(--c-here), 0 0 0 4px color-mix(in srgb, var(--c-here) 20%, transparent); animation: acc-here 480ms var(--ease-pop) 200ms both; }
-.acc-route li span { font-size: var(--fs-overline); font-weight: 700; letter-spacing: var(--tracking-overline); text-transform: uppercase; color: var(--c-ink-2); white-space: nowrap; }
-.acc-route li.now span { color: var(--c-ink); }
-@keyframes acc-here { from { transform: scale(.5); } }
-
-/* each step comes in from the right, like the next station */
-.acc-step { display: grid; gap: var(--sp-3); animation: acc-in 380ms var(--ease-out) both; }
-@keyframes acc-in { from { opacity: 0; transform: translateX(24px); } }
-.acc-go { min-width: 11em; }
-.acc-go[aria-busy] { opacity: .8; }
-@media (max-width: 599px) { .acc-form > .acc-go, .acc-google { justify-self: stretch; } }
-
-.acc-or { display: flex; align-items: center; gap: var(--sp-3); margin: 0; color: var(--c-ink-2); font-size: var(--fs-small); }
-.acc-or::before, .acc-or::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
-.acc-google { justify-self: start; gap: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); }
-
-/* the code: one input over six cells; the cell where the next digit goes is marked */
-.acc-code { position: relative; width: min(100%, 336px); }
-.acc .acc-code input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; min-height: 0; padding: 0; color: transparent; caret-color: transparent; background: transparent; box-shadow: none !important; font-size: 16px; letter-spacing: 1em; }
-.acc .acc-code input::selection { background: transparent; }
-.acc-cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.acc-cells i { display: grid; place-items: center; height: 56px; border-radius: var(--r-m); background: var(--c-bg); box-shadow: inset 0 0 0 1.5px var(--c-line);
-  font: 600 26px/1 var(--f-serif); font-style: normal; color: var(--c-ink); font-variant-numeric: tabular-nums; transition: box-shadow var(--t-fast); }
-.acc-cells i.on { animation: acc-digit 260ms var(--ease-pop) both; }
-.acc-code:focus-within .acc-cells i.now { box-shadow: inset 0 0 0 2px var(--c-accent); }
-.acc-code:focus-within .acc-cells i.now::after { content: ""; width: 2px; height: 26px; border-radius: 1px; background: var(--c-accent); animation: acc-caret 1s steps(2, jump-none) infinite; }
-.acc-code[data-invalid] .acc-cells i { box-shadow: inset 0 0 0 1.5px var(--c-here); }
-.acc-cells.is-shake { animation: acc-shake 360ms var(--ease-out); }
-.acc-code input:disabled + .acc-cells { opacity: .6; }
-@keyframes acc-digit { from { transform: scale(.6); opacity: 0; } }
-@keyframes acc-caret { 50% { opacity: 0; } }
-@keyframes acc-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
-.acc-change, .acc-resend { justify-self: start; padding: 0; }
-.acc-wait, .acc-busy, .acc-info { margin: 0; }
-.acc-wait { font-variant-numeric: tabular-nums; }
-
-/* arrival: the last station lights up, sparks fly from it, the greeting rises */
-.acc-arrived { position: relative; display: grid; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-m); background: var(--c-accent-soft); }
-.acc-arrived .acc-route li span { color: var(--c-ink); }
-.acc-arrived .acc-route li.now i { background: var(--c-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-accent) 25%, transparent); animation: acc-land 560ms var(--ease-pop) 300ms both; }
-.acc-arrived .acc-track > span { animation: acc-fill var(--t-line) var(--ease-line) both; }
-.acc-arrived h3 { margin: var(--sp-1, 4px) 0 0; font: 600 22px/1.2 var(--f-serif); animation: rise 420ms var(--ease-out) 420ms both; }
-.acc-arrived .note { animation: rise 420ms var(--ease-out) 500ms both; }
-.acc-fx { position: absolute; inset: 0; pointer-events: none; }
-@keyframes acc-land { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } }
-@keyframes acc-fill { from { transform: scaleX(.5); } }
+.acc h2, .acc .note { margin: 0; }
 .acc-where a { color: var(--c-accent); font-weight: 600; }
 .acc-err { margin: 0; padding: 10px 14px; border-radius: var(--r-m); background: var(--c-accent-soft); color: var(--c-ink); font-size: var(--fs-small); animation: rise var(--t-mid) var(--ease-out) both; }
 
-/* «link sent»: the envelope drops in, the text rises after it */
-.acc-sent { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px var(--sp-3); align-items: start; }
-.acc-sent p { margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; animation: rise 420ms var(--ease-out) 80ms both; }
-.acc-sent .note { font-size: var(--fs-small); }
-.acc-mail { position: relative; width: 40px; height: 40px; border-radius: var(--r-m); background: var(--c-accent-soft); animation: acc-drop 520ms var(--ease-pop) both; }
-.acc-mail::before { content: ""; position: absolute; left: 10px; right: 10px; top: 13px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--c-accent); }
-.acc-mail::after { content: ""; position: absolute; left: 14px; top: 9px; width: 12px; height: 12px; border-right: 2px solid var(--c-accent); border-bottom: 2px solid var(--c-accent); transform: scaleY(.55) rotate(45deg); }
-@keyframes acc-drop { from { opacity: 0; transform: translateY(-10px) scale(.8); } }
+/* signed out: a strip with the way from this device to all of them, and one button */
+.settings .acc.is-out { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-5); min-height: 88px; }
+.acc-way { width: 92px; height: 44px; }
+.acc-way path { fill: none; stroke-width: 6; stroke-linecap: round; }
+.acc-way .w-plan { stroke: color-mix(in srgb, var(--c-accent) 26%, var(--c-surface)); stroke-dasharray: .1 11; }
+.acc-way .w-done { stroke: var(--c-accent); }
+.acc-way circle { fill: var(--c-surface); stroke-width: 5; }
+.acc-way .w-here { stroke: var(--c-here); }
+.acc-way .w-next { stroke: var(--c-accent); }
+.acc-out-t { display: grid; gap: 4px; }
+.acc.is-out .note { font-size: var(--fs-small); text-wrap: pretty; }
+@media (max-width: 599px) {
+  .settings .acc.is-out { grid-template-columns: minmax(0, 1fr); }
+  .acc-way { display: none; }
+  .acc.is-out .pill { justify-content: center; margin-top: var(--sp-1); }
+}
 
 /* status line: a dot that breathes while syncing; colour changes only on the dot */
 .acc-status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; font-size: 15px; }
@@ -102,9 +48,3 @@
 .acc-opt span { font-size: var(--fs-small); color: var(--c-ink-2); }
 .acc-opt:active { transform: scale(.98); }
 @media (hover: hover) { .acc-opt:hover { box-shadow: inset 0 0 0 2px var(--c-accent); } }
-
-/* #account on a new device */
-.acc-page { display: grid; gap: var(--sp-4); max-width: 560px; }
-.acc.is-page { padding: var(--sp-5, 24px); }
-.acc-empty { display: grid; gap: var(--sp-3); justify-items: start; animation: rise 420ms var(--ease-out) both; }
-.acc-empty p { margin: 0; }

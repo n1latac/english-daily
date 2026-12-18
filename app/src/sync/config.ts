@@ -22,16 +22,24 @@ const get = (s: Storage | undefined, k: string) => { try { return s?.getItem(k) 
 export const hasSession = () => SYNC_ENABLED && !!get(globalThis.localStorage, AUTH_KEY);
 export const pendingReturn = () => SYNC_ENABLED && !!get(globalThis.sessionStorage, RETURN_KEY);
 
+let back = false;
+/**
+ * This page was opened by a return from Google or an email link (until the visitor goes elsewhere).
+ * The sign-in page has to know: the engine takes the tokens at once, and the session is stored only later.
+ */
+export const cameBack = () => back;
+
 /**
  * An email link (or Google) brings the visitor back as …/#access_token=…&refresh_token=… (or #error=…).
  * The app routes by hash, so the tokens are moved to sessionStorage and the address becomes
- * #account (the account section of Settings, or the sign-in page on a device without a profile)
- * before anything reads it.
+ * #account (the sign-in page) before anything reads it.
  */
 export function captureAuthReturn(): void {
   if (!SYNC_ENABLED || typeof location === "undefined") return;
   const h = location.hash.slice(1);
   if (!/(^|&)(access_token|error_description|error_code)=/.test(h)) return;
+  back = true;
+  addEventListener("hashchange", () => { back = false; }, { once: true });
   try { sessionStorage.setItem(RETURN_KEY, h); } catch { /* private mode: the sign-in just fails softly */ }
   history.replaceState(null, "", location.pathname + location.search + "#account");
 }

@@ -8,7 +8,7 @@ export type View = (typeof SCREENS)[number];
 
 const read = (): View => {
   const v = location.hash.slice(1) as View;
-  // #account (sign-in link, «save to the cloud» card) is the account section of Settings
+  // #account is the sign-in page (App.tsx); in a build without accounts it falls back to Settings
   if ((v as string) === "account") return "settings";
   return SCREENS.includes(v) ? v : "today";
 };

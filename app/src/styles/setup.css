@@ -223,6 +223,8 @@ body:has(.sheet.on) .toast-slot { bottom: auto; top: calc(14px + var(--safe-t));
 @media (min-width: 900px) { .set-links { grid-column: 1 / -1; } }
 .acc-slot { display: grid; scroll-margin-top: 80px; animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 50ms); }
 .is-first .acc-slot { animation-name: first-rise; }
+/* low cards take the whole row: next to a tall one they would leave a hole */
+@media (min-width: 900px) { .acc-slot, .settings > .card.is-wide { grid-column: 1 / -1; } }
 
 /* header: the language switch stays at hand when the language step is skipped (UX audit, proposal 1) */
 .ob-top-end { display: flex; align-items: center; gap: 12px; }
