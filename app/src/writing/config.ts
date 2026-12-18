@@ -1,6 +1,6 @@
 // Settings of the writing check. The Claude key sits under its own localStorage key: the export,
 // the QR transfer and the share link are built from profile / history / phrases only, so it never leaves.
-import { browserKeyValue, KEYS, type KeyValue } from "../storage";
+import { browserKeyValue, KEYS, touched, type KeyValue } from "../storage";
 import { createClaude, DEFAULT_MODEL, CLAUDE_MODELS } from "./claude";
 import { createLanguageTool } from "./languagetool";
 import { createProxy } from "./proxy";
@@ -33,7 +33,7 @@ export function loadPrefs(): WritingPrefs {
 
 export function savePrefs(patch: Partial<WritingPrefs>): WritingPrefs {
   const next = { ...loadPrefs(), ...patch };
-  try { store().setItem(KEYS.writingPrefs, JSON.stringify(next)); } catch { /* blocked storage: lives until reload */ }
+  try { store().setItem(KEYS.writingPrefs, JSON.stringify(next)); touched(); } catch { /* blocked storage: lives until reload */ }
   return next;
 }
 

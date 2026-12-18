@@ -41,7 +41,7 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
     let alive = true;
     // content is a separate chunk: the onboarding starts without waiting for it
     loadContent().then((c) => { if (alive) setContent(c); }, (e) => console.error("english-daily: content", e));
-    Promise.all([storage.loadProfile(), storage.loadHistory(), storage.loadPhrases()]).then(([p, h, d]) => {
+    const load = () => Promise.all([storage.loadProfile(), storage.loadHistory(), storage.loadPhrases()]).then(([p, h, d]) => {
       if (!alive) return;
       // phrases written before the cards existed (or on another device) become cards
       const synced = syncHistory(d, h, new Date().toISOString());
@@ -50,7 +50,11 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
       setHistory(h);
       setDeck(synced);
     });
-    return () => { alive = false; };
+    void load();
+    // sync (P2-2) wrote data from another device: read it again
+    const onSynced = () => void load();
+    addEventListener("english-daily:synced", onSynced);
+    return () => { alive = false; removeEventListener("english-daily:synced", onSynced); };
   }, [storage]);
 
   const saveProfile = useCallback((fn: (p: Profile) => Profile) => {
@@ -64,8 +68,13 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
 
   const updateHistory = useCallback((fn: (h: History) => History) => {
     setHistory((prev) => {
-      const next = fn(prev);
-      if (next !== prev) void storage.saveHistory(next);
+      let next = fn(prev);
+      if (next !== prev) {
+        // every changed day gets the time of the change: sync and imports keep the newer copy
+        const at = new Date().toISOString();
+        for (const k of Object.keys(next)) if (next[k] !== prev[k] && next[k]) next = { ...next, [k]: { ...next[k], updatedAt: at } };
+        void storage.saveHistory(next);
+      }
       return next;
     });
   }, [storage]);

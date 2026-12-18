@@ -3,6 +3,7 @@ import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
 import { keyOf } from "../engine/date";
 import { cleanWriting } from "../writing/record";
 import { emptyDeck, migrateDeck, type Deck } from "../srs";
+import { AUTH_KEY, SYNC_KEY } from "../sync/config";
 
 /** Persistence boundary. Async so a server-backed version (P2-2) can drop in. */
 export interface Storage {
@@ -103,9 +104,16 @@ export function browserKeyValue(): KeyValue {
   }
 }
 
+/** Sync (P2-2) listens here to send changes; null when signed out. Writes of the sync itself go around it. */
+let localWrite: (() => void) | null = null;
+export function onLocalWrite(fn: (() => void) | null) { localWrite = fn; }
+/** For code that writes localStorage on its own (writing prefs): tell sync something changed. */
+export function touched() { localWrite?.(); }
+
 function write(kv: KeyValue, key: string, value: unknown) {
   try {
     kv.setItem(key, JSON.stringify(value));
+    localWrite?.();
   } catch (e) {
     console.warn("english-daily: could not save", key, e); // quota or blocked storage: keep working in memory
   }
@@ -163,6 +171,8 @@ export class LocalStorage implements Storage {
     this.kv.removeItem(KEYS.weekSeen);
     this.kv.removeItem(KEYS.writingPrefs);
     this.kv.removeItem(KEYS.claudeKey);
+    this.kv.removeItem(SYNC_KEY);
+    this.kv.removeItem(AUTH_KEY);
   }
 }
 
