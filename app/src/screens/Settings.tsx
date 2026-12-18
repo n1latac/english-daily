@@ -22,8 +22,8 @@ import { hasSession, SYNC_ENABLED } from "../sync/config";
 
 const AccountPanel = lazy(() => import("../sync/AccountPanel"));
 
-const JUMPS = [["set.j.level", "set-level"], ["set.j.time", "set-time"], ["set.j.topics", "set-topics"], ["set.j.look", "set-look"],
-  ["set.j.writing", "wr-settings"], ["set.j.account", "account"], ["set.j.data", "set-data"]] as const;
+const JUMPS = [["set.j.account", "account"], ["set.j.level", "set-level"], ["set.j.time", "set-time"], ["set.j.topics", "set-topics"], ["set.j.look", "set-look"],
+  ["set.j.writing", "wr-settings"], ["set.j.data", "set-data"]] as const;
 function jump(id: string) {
   const el = document.getElementById(id) ?? document.querySelector(`[data-testid="${id}"]`);
   el?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -36,6 +36,7 @@ export default function Settings() {
   const [sure, setSure] = useState(false);
   const onResult = useCallback((r: PlacementResult) => setRes(r), []);
 
+  const [atAccount] = useState(() => location.hash === "#account");
   const save = (patch: Partial<Profile>, msg = t.t("set.saved")) => { updateProfile(patch); notify(msg); };
   // opened as #account (sign-in link, «save to the cloud» card): bring the account section into view
   useEffect(() => {
@@ -72,6 +73,13 @@ export default function Settings() {
         ))}
       </nav>
       <div className="settings">
+        {/* the account first (UX audit): sign in on a new device, or see that everything is saved */}
+        {SYNC_ENABLED && (
+          <div id="account" className="acc-slot" style={sec(0)}>
+            <Suspense fallback={<section className="card acc" aria-busy="true" />}><AccountPanel lang={profile.uiLang} notify={notify} focus={atAccount} /></Suspense>
+          </div>
+        )}
+
         <section className="card" id="set-level" style={sec(0)}>
           <Field label={t.t("set.level")}>
             <LevelPicker compact t={t} value={profile.level} label={t.t("p.level")}
@@ -140,12 +148,6 @@ export default function Settings() {
         <WritingSettings style={sec(7)} />
 
         <InstallCard style={sec(7)} />
-
-        {SYNC_ENABLED && (
-          <div id="account" className="acc-slot" style={sec(8)}>
-            <Suspense fallback={<section className="card acc" aria-busy="true" />}><AccountPanel lang={profile.uiLang} notify={notify} /></Suspense>
-          </div>
-        )}
 
         <div id="set-data" className="set-slot"><DataTransfer style={sec(8)} /></div>
 

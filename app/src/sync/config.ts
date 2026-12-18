@@ -6,12 +6,14 @@ export const SUPABASE_URL = env.VITE_SUPABASE_URL ?? "";
 export const SUPABASE_KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
 /** Without the two variables (tests, forks) accounts are hidden and nothing about them runs. */
 export const SYNC_ENABLED = !!(SUPABASE_URL && SUPABASE_KEY);
+/** «Sign in with Google»: shown only once Google is set up in the dashboard (VITE_AUTH_GOOGLE=1). */
+export const GOOGLE_ENABLED = SYNC_ENABLED && env.VITE_AUTH_GOOGLE === "1";
 
 /** Where supabase-js keeps the session (our own name, so the app can tell without loading it). */
 export const AUTH_KEY = "english-daily:auth";
 /** Sync bookkeeping: user, last pull, what the server has (see queue.ts). */
 export const SYNC_KEY = "english-daily:sync";
-/** Tokens from a magic link, moved out of the address before the router sees them. */
+/** Tokens from an email link or Google, moved out of the address before the router sees them. */
 export const RETURN_KEY = "english-daily:auth-return";
 /** Day the «save your progress» card was closed. */
 export const NUDGE_KEY = "english-daily:sync-nudge";
@@ -21,7 +23,7 @@ export const hasSession = () => SYNC_ENABLED && !!get(globalThis.localStorage, A
 export const pendingReturn = () => SYNC_ENABLED && !!get(globalThis.sessionStorage, RETURN_KEY);
 
 /**
- * A magic link brings the visitor back as …/#access_token=…&refresh_token=… (or #error=…).
+ * An email link (or Google) brings the visitor back as …/#access_token=…&refresh_token=… (or #error=…).
  * The app routes by hash, so the tokens are moved to sessionStorage and the address becomes
  * #account (the account section of Settings, or the sign-in page on a device without a profile)
  * before anything reads it.

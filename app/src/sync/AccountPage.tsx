@@ -17,7 +17,7 @@ export default function AccountPage({ lang }: { lang: UiLang }) {
   return (
     <main className="prv acc-page">
       <a className="prv-back" href="#start">← {a("page.back")}</a>
-      <AccountPanel lang={lang} standalone />
+      <AccountPanel lang={lang} standalone focus />
       {synced && !hasProfile && (
         <div className="acc-empty" role="status">
           <p>{a("page.empty")}</p>

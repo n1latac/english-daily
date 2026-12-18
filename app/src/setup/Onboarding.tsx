@@ -304,7 +304,7 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
       {!testView && (
         <footer className="ob-foot">
           {step > 0 ? <button type="button" className="icon-btn back" onClick={() => go(step - 1)} aria-label={t.t("ob.back")}><Icon name="left" /></button>
-            : SYNC_ENABLED ? <a className="link" href="#account" data-testid="ob-signin">{t.t("acc.have")}</a> : <span />}
+            : SYNC_ENABLED ? <a className="ob-signin" href="#account" data-testid="ob-signin" aria-label={t.t("acc.have")}><small>{t.t("acc.have1")}</small><b>{t.t("acc.have2")}</b></a> : <span />}
           {cur === "preview"
             ? <button type="button" className="pill is-primary go" disabled={!canNext} data-testid="ob-finish" onClick={finish}>{t.t("ob.go")}<Icon name="right" /></button>
             : <button type="button" className="pill is-primary go" disabled={!canNext} data-testid="ob-next" onClick={() => go(step + 1)}>{t.t("ob.next")}<Icon name="right" /></button>}

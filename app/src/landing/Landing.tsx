@@ -9,6 +9,7 @@ import { makeT, type T } from "../i18n";
 import { UI_LANGS } from "../options";
 import { play, sparks, EASE, vibrate } from "../components/motion";
 import { langHref, saveLang } from "./lang";
+import { SYNC_ENABLED } from "../sync/config";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
@@ -179,6 +180,7 @@ export default function Landing({ lang, hasProfile, Theme }: { lang: UiLang; has
             <div className="ln-cta-row">
               {cta}
               {!hasProfile && <span className="ln-note">{t.t("ln.ctaNote")}</span>}
+              {!hasProfile && SYNC_ENABLED && <a className="ln-signin" href="#account" data-testid="landing-signin" onClick={() => saveLang(lang)}>{t.t("acc.have1")} <b>{t.t("acc.have2")}</b></a>}
             </div>
           </div>
           <div className="ln-hero-art">

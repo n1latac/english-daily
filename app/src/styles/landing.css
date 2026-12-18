@@ -41,6 +41,10 @@
 .ln-arrow { width: 22px; height: 22px; flex: none; transition: transform var(--t-fast) var(--ease-out); }
 @media (hover: hover) { .ln-cta:hover { transform: translateY(-2px); } .ln-cta:hover .ln-arrow, .ln-more:hover .ln-arrow { transform: translateX(4px); } .ln-cta:active { transform: scale(.96); } }
 .ln-note { font-size: var(--fs-small); color: var(--c-ink-2); }
+/* a learner back on a new device: a visible way in, not a footnote */
+.ln-signin { flex-basis: 100%; font-size: 15px; color: var(--c-ink-2); text-decoration: none; }
+.ln-signin b { color: var(--c-accent); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+@media (hover: hover) { .ln-signin:hover b { text-decoration-thickness: 2.5px; } }
 
 /* линия уровней: пройдено — сплошная, план до цели — пунктир */
 .ln-hero-art { display: grid; gap: 26px; align-content: center; }

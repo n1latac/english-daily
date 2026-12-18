@@ -3,7 +3,7 @@
 // learner is signed in or opens the account section and signs in.
 import { browserKeyValue, onLocalWrite } from "../storage";
 import { keyOf } from "../engine/date";
-import { consumeReturn, sendLink, supabase } from "./client";
+import { consumeReturn, sendCode, signInGoogle, supabase, verifyCode as verify, type AuthFail } from "./client";
 import { supabaseRemote } from "./remote";
 import { syncOnce, type ProfileChoice } from "./sync";
 import { resetSyncStatus, setSyncStatus } from "./status";
@@ -119,7 +119,14 @@ function stop() {
   resetSyncStatus();
 }
 
-export { sendLink };
+export { sendCode, signInGoogle };
+
+/** Checks the code and, when it fits, starts syncing (the screen shows the arrival meanwhile). */
+export async function verifyCode(email: string, token: string): Promise<AuthFail | null> {
+  const fail = await verify(email, token);
+  if (!fail) void start();
+  return fail;
+}
 
 /** Signs out on this device; the data on it stays. `flush`: send what is waiting first. */
 export async function signOut(flush = true) {

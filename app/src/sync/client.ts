@@ -33,10 +33,49 @@ export async function consumeReturn(): Promise<{ ok: true } | { ok: false; error
   return { ok: false, error: p.get("error_code") ?? p.get("error_description") ?? "unknown" };
 }
 
-/** The address a magic link brings back to: this page, without hash or query. */
+/** The address a link from the email (or Google) brings back to: this page, without hash or query. */
 export const returnUrl = () => location.origin + location.pathname;
 
-export async function sendLink(email: string): Promise<string | null> {
-  const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: returnUrl(), shouldCreateUser: true } });
-  return error ? (error.status === 429 ? "rate" : error.message) : null;
+/**
+ * Why a request failed, in the words the screen needs: too many tries (and for how long), no network,
+ * a code that is wrong or old, or something else (kept for the details line).
+ */
+export type AuthFail = { kind: "rate"; minutes: number } | { kind: "net" } | { kind: "bad" } | { kind: "other"; detail: string };
+
+export function authFail(e: { status?: number; code?: string; message?: string; name?: string } | null | undefined): AuthFail | null {
+  if (!e) return null;
+  const msg = e.message ?? "";
+  if (e.name === "AuthRetryableFetchError" || e.name === "TypeError" || /fetch|network/i.test(msg) || e.status === 0) return { kind: "net" };
+  if (e.status === 429 || /rate.?limit|request this after/i.test(`${e.code} ${msg}`)) {
+    // «…you can only request this after 37 seconds» / the mail limit, which lasts up to an hour
+    const sec = Number(/after (\d+) second/i.exec(msg)?.[1]);
+    const minutes = sec ? Math.max(1, Math.ceil(sec / 60)) : /email/i.test(`${e.code} ${msg}`) ? 60 : 5;
+    return { kind: "rate", minutes };
+  }
+  if (e.code === "otp_expired" || e.code === "otp_disabled" || /token has expired|invalid/i.test(msg)) return { kind: "bad" };
+  return { kind: "other", detail: msg || e.code || "unknown" };
+}
+
+/** Sends the email with a 6-digit code (and the old-style link, which still works). */
+export async function sendCode(email: string): Promise<AuthFail | null> {
+  try {
+    const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: returnUrl(), shouldCreateUser: true } });
+    return authFail(error);
+  } catch (e) { return authFail(e as Error) ?? { kind: "net" }; }
+}
+
+/** Checks the code from the email; on success supabase-js stores the session. */
+export async function verifyCode(email: string, token: string): Promise<AuthFail | null> {
+  try {
+    const { error } = await supabase().auth.verifyOtp({ email, token, type: "email" });
+    return authFail(error);
+  } catch (e) { return authFail(e as Error) ?? { kind: "net" }; }
+}
+
+/** Leaves for Google; it comes back to returnUrl() with the tokens in the #hash, like the email link. */
+export async function signInGoogle(): Promise<AuthFail | null> {
+  try {
+    const { error } = await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnUrl() } });
+    return authFail(error);
+  } catch (e) { return authFail(e as Error) ?? { kind: "net" }; }
 }
