@@ -236,6 +236,7 @@ export function sanitizePrefs(raw: unknown): DeckPrefs {
     voice: p.voice === "en-GB" ? "en-GB" : "en-US",
     slow: p.slow === true,
     mode: p.mode === "say" ? "say" : "read",
+    autoSpeak: p.autoSpeak === true,
   };
 }
 

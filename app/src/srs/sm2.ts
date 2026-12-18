@@ -10,6 +10,8 @@ export const MAX_INTERVAL = 730;
 export const EASY_FIRST = 4;
 export const EASY_BONUS = 1.3;
 export const HARD_FACTOR = 1.2;
+/** «Hard» on a relearned card: this share of the interval it comes back with. */
+export const RELEARN_HARD = 0.8;
 /** A forgotten card comes back with this share of its old interval. */
 export const LAPSE_FACTOR = 0.5;
 
@@ -32,14 +34,19 @@ export function schedule(card: Card, grade: Grade, today: DateKey): Card {
 
   if (card.state !== "review") {
     // new or learning: "again" keeps it in today's session, anything else puts it on a schedule
-    const base = Math.max(1, card.interval || 1);
     if (grade === 1) return { ...c, state: "learning", due: today, interval: card.interval || 1 };
-    if (grade === 4) {
-      const ivl = clampIvl(Math.max(EASY_FIRST, base * EASY_BONUS));
-      return { ...c, state: "review", interval: ivl, due: addDays(today, ivl), ease: clampEase(card.ease + 0.15) };
+    const base = Math.max(1, card.interval || 1);
+    // a new card: hard 1 day, good 2, easy 4. A relearned one (after a lapse) keeps the halved interval for "good",
+    // "hard" is a bit shorter and "easy" longer, so the three buttons never promise the same day.
+    let ivl: number;
+    if (card.state === "new") ivl = grade === 2 ? 1 : grade === 3 ? 2 : EASY_FIRST;
+    else {
+      const hard = Math.min(base, clampIvl(base * RELEARN_HARD));
+      const good = Math.max(base, hard + 1);
+      ivl = grade === 2 ? hard : grade === 3 ? good : clampIvl(Math.max(EASY_FIRST, good + 1, base * EASY_BONUS));
     }
-    const ease = grade === 2 ? clampEase(card.ease - 0.15) : card.ease;
-    const ivl = clampIvl(base);
+    ivl = clampIvl(ivl);
+    const ease = grade === 4 ? clampEase(card.ease + 0.15) : grade === 2 ? clampEase(card.ease - 0.15) : card.ease;
     return { ...c, state: "review", interval: ivl, due: addDays(today, ivl), ease };
   }
 

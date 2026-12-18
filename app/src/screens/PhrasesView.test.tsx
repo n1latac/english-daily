@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "../App";
 import { KEYS } from "../storage";
@@ -44,6 +44,69 @@ describe("Phrases screen", () => {
     expect(h[today].done["vocab-anki"]).toBe(true);
     const deck = JSON.parse(localStorage.getItem(KEYS.phrases)!);
     expect(deck.log[today]).toEqual({ reviews: 3, fresh: 2 });
+  });
+
+  it("says when each grade comes back, with a question above the buttons", async () => {
+    render(<App />);
+    await go("#phrases");
+    fireEvent.click(await screen.findByRole("button", { name: "Показать ответ" }, { timeout: 5000 }));
+    expect(screen.getByText("Насколько легко вспомнилось?")).toBeTruthy();
+    const names = (["grade-1", "grade-2", "grade-3", "grade-4"]).map((id) => screen.getByTestId(id).getAttribute("aria-label"));
+    expect(names).toEqual(["Снова, повтор сейчас", "Трудно, повтор завтра", "Хорошо, повтор через 2 дня", "Легко, повтор через 4 дня"]);
+  });
+
+  describe("sound and modes", () => {
+    const speak = vi.fn();
+    beforeEach(() => {
+      speak.mockClear();
+      vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn(), getVoices: () => [], speaking: false });
+      vi.stubGlobal("SpeechSynthesisUtterance", class { text: string; constructor(t: string) { this.text = t; } });
+      Object.defineProperty(window, "speechSynthesis", { value: (globalThis as { speechSynthesis: unknown }).speechSynthesis, configurable: true });
+      Object.defineProperty(window, "SpeechSynthesisUtterance", { value: (globalThis as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance, configurable: true });
+    });
+    afterEach(() => { vi.unstubAllGlobals(); delete (window as unknown as Record<string, unknown>).speechSynthesis; delete (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance; });
+
+    it("switching US/UK is silent; the phrase is not spoken on flip until «Озвучивать сразу» is on", async () => {
+      render(<App />);
+      await go("#phrases");
+      await screen.findByRole("button", { name: "Показать ответ" }, { timeout: 5000 });
+      fireEvent.click(screen.getByRole("button", { name: "UK" }));
+      fireEvent.click(screen.getByRole("button", { name: "US" }));
+      expect(speak).not.toHaveBeenCalled();
+      expect(JSON.parse(localStorage.getItem(KEYS.phrases)!).prefs).toMatchObject({ voice: "en-US", autoSpeak: false });
+
+      fireEvent.click(screen.getByRole("button", { name: /Перевод → английский вслух/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Сказал — проверить" }));
+      expect(speak).not.toHaveBeenCalled();
+      // the speaker button on the card still works
+      fireEvent.click(screen.getAllByRole("button", { name: /Послушать/ })[0]);
+      expect(speak).toHaveBeenCalledTimes(1);
+    });
+
+    it("with «Озвучивать сразу» on, flipping in the say-aloud mode speaks the phrase", async () => {
+      render(<App />);
+      await go("#phrases");
+      await screen.findByRole("button", { name: "Показать ответ" }, { timeout: 5000 });
+      fireEvent.click(screen.getByRole("button", { name: /Перевод → английский вслух/ }));
+      fireEvent.click(screen.getByTestId("auto-speak"));
+      expect(JSON.parse(localStorage.getItem(KEYS.phrases)!).prefs.autoSpeak).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: "Сказал — проверить" }));
+      expect(speak).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("changing the mode puts the card back on its front, without an answer", async () => {
+    render(<App />);
+    await go("#phrases");
+    fireEvent.click(await screen.findByRole("button", { name: "Показать ответ" }, { timeout: 5000 }));
+    expect(screen.getByTestId("grade-3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Перевод → английский вслух/ }));
+    await waitFor(() => expect(screen.queryByTestId("grade-3")).toBeNull());
+    expect(screen.getByRole("button", { name: "Сказал — проверить" })).toBeTruthy();
+    expect(screen.getByTestId("mode-note").textContent).toMatch(/говоришь фразу/);
+    const deck = JSON.parse(localStorage.getItem(KEYS.phrases)!);
+    expect(deck.log[today]?.reviews ?? 0).toBe(0);
+    expect(deck.cards.every((c: { reps: number }) => c.reps === 0)).toBe(true);
   });
 
   it("shows a soft dot on the Phrases tab while cards wait, with the count in its name", async () => {

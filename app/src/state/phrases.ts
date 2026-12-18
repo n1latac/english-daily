@@ -13,8 +13,30 @@ export function ivlLabel(t: T, days: number): string {
   return t.t("ph.ivlY", { n: Math.round((days / 365) * 10) / 10 });
 }
 
-export function gradeLabels(t: T, card: Card): { grade: Grade; label: string; ivl: string }[] {
-  return ([1, 2, 3, 4] as Grade[]).map((g) => ({ grade: g, label: t.any(`ph.g${g}`), ivl: ivlLabel(t, nextInterval(card, g)) }));
+/** «сейчас», «завтра», «через 2 дня», «через 3 месяца»: the whole phrase, with the plural of the interface language. */
+export function ivlFull(t: T, days: number): string {
+  if (days <= 0) return t.t("ph.ivlNow");
+  if (days === 1) return t.t("ph.ivlTomorrow");
+  if (days < 30) return t.t("ph.ivlIn", { n: days, unit: t.days(days) });
+  if (days < 365) { const n = Math.round(days / 30); return t.t("ph.ivlIn", { n, unit: t.months(n) }); }
+  const n = Math.max(1, Math.round(days / 365));
+  return t.t("ph.ivlIn", { n, unit: t.years(n) });
+}
+
+/** The same in few letters for a narrow phone: «сейчас», «завтра», «2 д». */
+export function ivlCompact(t: T, days: number): string {
+  if (days <= 0) return t.t("ph.ivlNow");
+  if (days === 1) return t.t("ph.ivlTomorrow");
+  return ivlLabel(t, days);
+}
+
+export function gradeLabels(t: T, card: Card): { grade: Grade; label: string; ivl: string; short: string; aria: string }[] {
+  return ([1, 2, 3, 4] as Grade[]).map((g) => {
+    const days = nextInterval(card, g);
+    const label = t.any(`ph.g${g}`);
+    const ivl = ivlFull(t, days);
+    return { grade: g, label, ivl, short: ivlCompact(t, days), aria: t.t("ph.gradeAria", { g: label, when: ivl }) };
+  });
 }
 
 /** When a card is due, for the list. */

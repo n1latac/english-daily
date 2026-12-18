@@ -43,6 +43,8 @@ export interface DeckPrefs {
   voice: Voice;
   slow: boolean;
   mode: ReviewMode;
+  /** Say-aloud mode: speak the phrase by itself when the card is flipped. Off unless the learner turns it on. */
+  autoSpeak: boolean;
 }
 
 export interface DayLog {
@@ -62,7 +64,7 @@ export interface Deck {
 }
 
 export const DECK_VERSION = 1 as const;
-export const DEFAULT_PREFS: DeckPrefs = { newPerDay: 10, voice: "en-US", slow: false, mode: "read" };
+export const DEFAULT_PREFS: DeckPrefs = { newPerDay: 10, voice: "en-US", slow: false, mode: "read", autoSpeak: false };
 
 export function emptyDeck(): Deck {
   return { version: DECK_VERSION, cards: [], removed: [], log: {}, prefs: { ...DEFAULT_PREFS } };
