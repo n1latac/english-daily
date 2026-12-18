@@ -246,12 +246,13 @@ function EmptyDeck() {
   const { t } = useApp();
   return (
     <div className="review">
+      {/* the starter set is one tap to the first cards: it goes first, the how-to after it */}
+      <StarterPack />
       <div className="card ph-empty">
         <h2>{t.t("ph.emptyTitle")}</h2>
         <p className="sub">{t.t("ph.emptyText")}</p>
         <a className="pill" href="#today">{t.t("tab.today")}</a>
       </div>
-      <StarterPack />
       <AddForm />
     </div>
   );
