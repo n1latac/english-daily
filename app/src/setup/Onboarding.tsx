@@ -2,7 +2,7 @@
 // toward the next stop as they go, and the last step shows the first week laid on it.
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Content, DateKey, GoalId, Level, Profile, SkillSnapshot, UiLang, WeekendStyle } from "../types";
-import { addDays, buildDay, dowOf, planMinutes, skillsFrom, stageFor, topicFor } from "../engine";
+import { addDays, buildDay, dowOf, planMinutes, skillsFrom, stageFor, topicFor, withStarter } from "../engine";
 import { makeT, type T } from "../i18n";
 import { defaultProfile, guessLang, langKnown, newId, PROFILE_VERSION } from "../profile";
 import { GOAL_TAGS, nextLevel, RECOMMENDED, UI_LANGS } from "../options";
@@ -268,7 +268,8 @@ export default function Onboarding({ content, todayKey, onFinish, first = false 
       </>;
       break;
     case "preview": {
-      const p = profile();
+      // a new learner's deck is empty: the week shows the in-app starter phrases it will open with
+      const p = withStarter(profile(), 0);
       const st = content ? stageFor(p, p.startDate, content) : null;
       body = <>
         <Head t={t} step={step} total={STEPS.length} title={t.t("ob.preview.h")}

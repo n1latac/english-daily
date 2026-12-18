@@ -38,6 +38,8 @@ export default function StarterSession() {
   const act = content.activities.find((a) => a.inApp === "starter");
   const STARTER_ID = act?.id ?? "vocab-starter";
 
+  // opened from a task down the day: start at the top, where the way back is
+  useEffect(() => { scrollTo({ top: 0 }); }, []);
   // the five are picked once, when the session opens: cards added on the way do not shift the list
   useEffect(() => {
     let alive = true;
@@ -128,7 +130,7 @@ export default function StarterSession() {
         {!flipped
           ? <button type="button" className="pill is-primary big" data-testid="starter-show" onClick={() => setFlipped(true)}>{t.t("ph.show")}</button>
           : <button type="button" className="pill is-primary big" data-testid="starter-next" onClick={next}>{t.t(last ? "st.last" : "st.next")}<Icon name="right" /></button>}
-        <p className="hint">{t.t("ph.tapFlip")}</p>
+        {!flipped && <p className="hint">{t.t("ph.tapFlip")}</p>}
       </div>
     </div>
   );
