@@ -7,11 +7,26 @@ import { loadPhrases } from "../content";
 import { addDays } from "../engine";
 import Icon from "../components/Icon";
 import Bar from "../components/Bar";
-import { canSpeak, speak, useSpeaker } from "../components/speech";
+import { canSpeak, useSpeaker } from "../components/speech";
 import { EASE, play, reducedMotion, vibrate } from "../components/motion";
 import "../styles/phrases.css";
 
 type Tab = "review" | "all";
+
+/** A mouse and a keyboard (hover + fine pointer): the hints speak of keys, not swipes. */
+function useKeyboardDevice(): boolean {
+  const q = "(hover: hover) and (pointer: fine)";
+  const [on, setOn] = useState(() => typeof matchMedia === "function" && matchMedia(q).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const m = matchMedia(q);
+    const h = () => setOn(m.matches);
+    h();
+    m.addEventListener("change", h);
+    return () => m.removeEventListener("change", h);
+  }, []);
+  return on;
+}
 
 export default function PhrasesView() {
   const { t, deck, todayKey } = useApp();
@@ -53,6 +68,17 @@ function Review() {
   const { prefs } = deck;
   const say = prefs.mode === "say";
   const speaker = useSpeaker(prefs.voice, prefs.slow);
+  const keys = useKeyboardDevice();
+
+  // another mode shows another front: the card goes back to its front side, nothing is answered
+  const modeRef = useRef(prefs.mode);
+  useEffect(() => {
+    if (modeRef.current === prefs.mode) return;
+    modeRef.current = prefs.mode;
+    if (canSpeak()) speechSynthesis.cancel();
+    setFlipped(false);
+    setLeaving(false);
+  }, [prefs.mode]);
 
   const grade = (g: Grade) => {
     if (!card) return;
@@ -70,8 +96,8 @@ function Review() {
   const flip = () => {
     if (!card || flipped) return;
     setFlipped(true);
-    // say-aloud: after speaking, the learner hears the right phrase to compare
-    if (say && canSpeak()) speaker.say(card.front);
+    // say-aloud: if the learner asked for it, the right phrase sounds by itself to compare
+    if (say && prefs.autoSpeak && canSpeak()) speaker.say(card.front);
   };
 
   // keyboard: space flips, 1–4 or ← → answer
@@ -112,15 +138,20 @@ function Review() {
         {!flipped ? (
           <button type="button" className="pill is-primary big" data-testid="card-show" onClick={flip}>{t.t(say ? "ph.said" : "ph.show")}</button>
         ) : (
-          <div className="grades" role="group" aria-label={t.t("ph.review")}>
-            {labels.map((l) => (
-              <button key={l.grade} type="button" className={`grade g${l.grade}`} data-testid={`grade-${l.grade}`} onClick={() => { vibrate(); grade(l.grade); }} disabled={leaving}>
-                <b>{l.label}</b><small>{l.ivl}</small>
-              </button>
-            ))}
-          </div>
+          <>
+            <p className="ask" id="ph-ask">{t.t("ph.howEasy")}</p>
+            <div className="grades" role="group" aria-labelledby="ph-ask">
+              {labels.map((l) => (
+                <button key={l.grade} type="button" className={`grade g${l.grade}`} data-testid={`grade-${l.grade}`} aria-label={l.aria}
+                  onClick={() => { vibrate(); grade(l.grade); }} disabled={leaving}>
+                  {keys && <kbd aria-hidden="true">{l.grade}</kbd>}
+                  <b>{l.label}</b><small aria-hidden="true"><span className="f">{l.ivl}</span><span className="s">{l.short}</span></small>
+                </button>
+              ))}
+            </div>
+          </>
         )}
-        <p className="hint">{t.t(flipped ? "ph.swipeHint" : "ph.tapFlip")}</p>
+        <p className="hint" data-testid="review-hint">{t.t(keys ? (flipped ? "ph.keyGrade" : "ph.keyFlip") : flipped ? "ph.swipeHint" : "ph.tapFlip")}</p>
       </div>
       <ReviewSettings />
     </div>
@@ -265,18 +296,31 @@ function ReviewSettings() {
     <details className="card ph-settings">
       <summary>{t.t("ph.settings")}<Icon name="down" className="chev" /></summary>
       <div className="ph-settings-body">
-        <div className="seg-ctl" style={{ "--at": p.mode === "read" ? 0 : 1, "--n": 2 } as CSSProperties}>
-          <button type="button" aria-pressed={p.mode === "read"} onClick={() => cards.prefs({ mode: "read" })}>{t.t("ph.modeRead")}</button>
-          <button type="button" aria-pressed={p.mode === "say"} onClick={() => cards.prefs({ mode: "say" })}>{t.t("ph.modeSay")}</button>
+        <div className="seg-ctl fit" role="group" aria-label={t.t("ph.settings")} style={{ "--at": p.mode === "read" ? 0 : 1, "--n": 2 } as CSSProperties}>
+          <button type="button" aria-pressed={p.mode === "read"} aria-label={t.t("ph.modeRead")} onClick={() => cards.prefs({ mode: "read" })}>
+            <span className="f">{t.t("ph.modeRead")}</span><span className="s" aria-hidden="true">{t.t("ph.modeReadS")}</span>
+          </button>
+          <button type="button" aria-pressed={p.mode === "say"} aria-label={t.t("ph.modeSay")} onClick={() => cards.prefs({ mode: "say" })}>
+            <span className="f">{t.t("ph.modeSay")}</span><span className="s" aria-hidden="true">{t.t("ph.modeSayS")}</span>
+          </button>
         </div>
+        <p className="ph-note" data-testid="mode-note">{t.t(p.mode === "say" ? "ph.modeSayNote" : "ph.modeReadNote")}</p>
         {canSpeak() && (
           <div className="row">
             <span className="lbl">{t.t("ph.voice")}</span>
             <div className="seg-ctl sm" style={{ "--at": p.voice === "en-US" ? 0 : 1, "--n": 2 } as CSSProperties}>
-              <button type="button" aria-pressed={p.voice === "en-US"} onClick={() => { cards.prefs({ voice: "en-US" }); speak("Hello!", "en-US", p.slow); }}>US</button>
-              <button type="button" aria-pressed={p.voice === "en-GB"} onClick={() => { cards.prefs({ voice: "en-GB" }); speak("Hello!", "en-GB", p.slow); }}>UK</button>
+              <button type="button" aria-pressed={p.voice === "en-US"} onClick={() => cards.prefs({ voice: "en-US" })}>US</button>
+              <button type="button" aria-pressed={p.voice === "en-GB"} onClick={() => cards.prefs({ voice: "en-GB" })}>UK</button>
             </div>
             <button type="button" className={`pill sm${p.slow ? " is-primary" : ""}`} aria-pressed={p.slow} onClick={() => cards.prefs({ slow: !p.slow })}>{t.t("ph.slow")}</button>
+          </div>
+        )}
+        {canSpeak() && (
+          <div className="row">
+            <span className="lbl" id="ph-auto-l">{t.t("ph.autoSpeak")}</span>
+            <button type="button" className={`pill sm${p.autoSpeak ? " is-primary" : ""}`} data-testid="auto-speak" aria-pressed={p.autoSpeak} aria-labelledby="ph-auto-l"
+              onClick={() => cards.prefs({ autoSpeak: !p.autoSpeak })}>{t.t(p.autoSpeak ? "ph.on" : "ph.off")}</button>
+            <p className="ph-note grow">{t.t("ph.autoSpeakNote")}</p>
           </div>
         )}
         <label className="row">

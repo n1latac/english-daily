@@ -77,3 +77,22 @@ test("speech is stubbed: nothing is played, the request is recorded", async ({ p
   });
   expect(spoken).toEqual([["hello"], true]);
 });
+
+test("the review hints match the device: keys on a mouse, swipes on a touch screen; grades say when they come back", async ({ page, isMobile }) => {
+  await skipOnboarding(page);
+  await page.getByTestId("day-phrases").fill("to get the hang of it");
+  await open(page, "phrases");
+  const hint = page.getByTestId("review-hint");
+  await expect(hint).toContainText(isMobile ? "Нажми" : "Пробел");
+  await page.getByTestId("card-show").click();
+  await expect(page.getByText("Насколько легко вспомнилось?")).toBeVisible();
+  await expect(hint).toContainText(isMobile ? "Свайп" : "Клавиши 1–4");
+  await expect(page.getByTestId("grade-3")).toHaveAttribute("aria-label", "Хорошо, повтор через 2 дня");
+  await expect(page.locator(".grade kbd")).toHaveCount(isMobile ? 0 : 4);
+
+  // another mode: the card is back on its front, nothing answered
+  await page.locator(".ph-settings summary").click();
+  await page.getByRole("button", { name: /Перевод → английский вслух/ }).click();
+  await expect(page.getByTestId("grade-3")).toHaveCount(0);
+  await expect(page.getByTestId("card-show")).toBeVisible();
+});

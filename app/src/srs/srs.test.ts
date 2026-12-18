@@ -15,12 +15,12 @@ function card(p: Partial<Card> = {}): Card {
 const reviewCard = (interval: number, ease = 2.5) => card({ state: "review", interval, ease, reps: 3, due: D });
 
 describe("SM-2 intervals", () => {
-  it("new card: again stays today, hard/good tomorrow, easy in 4 days", () => {
+  it("new card: again stays today, hard 1 day, good 2, easy 4", () => {
     const c = card();
     expect(schedule(c, 1, D)).toMatchObject({ state: "learning", due: D, reps: 1 });
     expect(schedule(c, 2, D)).toMatchObject({ state: "review", interval: 1, due: "2027-01-05" });
     expect(schedule(c, 2, D).ease).toBeCloseTo(2.35);
-    expect(schedule(c, 3, D)).toMatchObject({ state: "review", interval: 1, due: "2027-01-05", ease: 2.5 });
+    expect(schedule(c, 3, D)).toMatchObject({ state: "review", interval: 2, due: "2027-01-06", ease: 2.5 });
     expect(schedule(c, 4, D)).toMatchObject({ state: "review", interval: 4, due: "2027-01-08", ease: 2.65 });
   });
 
@@ -47,6 +47,19 @@ describe("SM-2 intervals", () => {
     expect(schedule(lapsed, 3, D)).toMatchObject({ state: "review", interval: 10, due: "2027-01-14" });
   });
 
+  it("a relearned card: hard < good < easy, whatever the old interval", () => {
+    for (const old of [1, 2, 3, 6, 20, 90, 400]) {
+      const lapsed = schedule(reviewCard(old), 1, D);
+      expect(lapsed.state).toBe("learning");
+      const [h, g, e] = [2, 3, 4].map((x) => schedule(lapsed, x as Grade, D).interval);
+      expect(h).toBeLessThan(g);
+      expect(g).toBeLessThan(e);
+      expect(h).toBeGreaterThanOrEqual(1);
+    }
+    // 10 days after the lapse: hard 8, good 10, easy 13
+    expect([2, 3, 4].map((g) => nextInterval(schedule(reviewCard(20), 1, D), g as Grade))).toEqual([8, 10, 13]);
+  });
+
   it("ease never drops below the floor and intervals stay capped", () => {
     let c = reviewCard(5, 1.35);
     for (let i = 0; i < 5; i++) c = schedule(schedule(c, 1, D), 2, D);
@@ -55,7 +68,7 @@ describe("SM-2 intervals", () => {
   });
 
   it("nextInterval previews the buttons", () => {
-    expect([1, 2, 3, 4].map((g) => nextInterval(card(), g as Grade))).toEqual([0, 1, 1, 4]);
+    expect([1, 2, 3, 4].map((g) => nextInterval(card(), g as Grade))).toEqual([0, 1, 2, 4]);
     expect(nextInterval(reviewCard(10), 3)).toBe(25);
   });
 });
@@ -151,8 +164,9 @@ describe("today's queue", () => {
     // answering the learning card again does not count as new
     d = answer(d, d.cards[1].id, 3, D, NOW);
     expect(d.log[D].fresh).toBe(2);
-    // tomorrow the limit starts over and yesterday's good card is due
-    expect(buildQueue(d, "2027-01-05").map((c) => c.front)).toEqual(["phrase 0", "phrase 1", "phrase 2", "phrase 3", "phrase 4"]);
+    // tomorrow the limit starts over; "good" on a new card is 2 days, so those two come back the day after
+    expect(buildQueue(d, "2027-01-05").map((c) => c.front)).toEqual(["phrase 2", "phrase 3", "phrase 4"]);
+    expect(buildQueue(d, "2027-01-06").map((c) => c.front).slice(0, 2)).toEqual(["phrase 0", "phrase 1"]);
   });
 
   it("a limit of 0 shows only due cards", () => {
@@ -195,7 +209,20 @@ describe("storage shape", () => {
 
   it("cleans prefs", () => {
     expect(migrateDeck({ version: 1, prefs: { newPerDay: 900, voice: "fr", slow: "yes", mode: "say" } }, D)!.prefs)
-      .toEqual({ newPerDay: 100, voice: "en-US", slow: false, mode: "say" });
+      .toEqual({ newPerDay: 100, voice: "en-US", slow: false, mode: "say", autoSpeak: false });
+  });
+
+  it("autoSpeak is off for old data, survives a round trip and a sync row", () => {
+    expect(emptyDeck().prefs.autoSpeak).toBe(false);
+    // a deck saved before the setting existed
+    expect(migrateDeck({ version: 1, prefs: { newPerDay: 10, voice: "en-GB", slow: true, mode: "say" } }, D)!.prefs.autoSpeak).toBe(false);
+    expect(migrateDeck({ version: 1, prefs: { autoSpeak: "yes" } }, D)!.prefs.autoSpeak).toBe(false);
+    const on = setPrefs(emptyDeck(), { autoSpeak: true });
+    expect(on.prefs.autoSpeak).toBe(true);
+    expect(migrateDeck(JSON.parse(JSON.stringify(on)), D)!.prefs.autoSpeak).toBe(true);
+    // the deck row of account sync carries the prefs as they are
+    const { removed, log, prefs } = on;
+    expect(migrateDeck({ ...emptyDeck(), ...JSON.parse(JSON.stringify({ removed, log, prefs })) }, D)!.prefs.autoSpeak).toBe(true);
   });
 
   it("merge: newer copy wins, deletions stay deleted unless reviewed since", () => {

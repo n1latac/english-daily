@@ -1,6 +1,6 @@
 /* «Фразы» (P2-3): карточка с переворотом, свайпы, список. Только transform/opacity; правила — design/MOTION.md. */
 
-.phrases .screen-head .seg-ctl button { min-width: 0; padding: 0 16px; }
+.phrases .screen-head .seg-ctl button { min-width: 0; }
 .review { display: grid; gap: 16px; max-width: 560px; margin: 0 auto; }
 @media (min-width: 900px) { .review { padding-top: 8px; } }
 
@@ -50,6 +50,16 @@
 .grade { display: grid; justify-items: center; gap: 2px; padding: 9px 4px; border-radius: var(--r-m); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line);
   transition: transform var(--t-tap) var(--ease-out), background-color var(--t-fast); animation: rise var(--t-mid) var(--ease-out) both; animation-delay: calc((var(--g, 1) - 1) * 35ms); }
 .grade b { font-size: var(--fs-small); font-weight: 700; }
+.grade { position: relative; }
+.grade .s { display: none; }
+@media (max-width: 440px) { .grade .s { display: inline; } .grade .f { display: none; } .grade { padding: 9px 2px; } .grade b { font-size: 13px; } }
+.grade kbd { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .grade kbd { display: grid; place-items: center; min-width: 20px; height: 20px; margin-bottom: 2px; border-radius: 6px; font: 600 12px/1 var(--f-ui);
+    color: var(--c-ink-2); box-shadow: inset 0 0 0 1px var(--c-line); }
+  .grade.g3 kbd { color: inherit; box-shadow: inset 0 0 0 1px currentColor; opacity: .85; }
+}
+.review-actions .ask { margin: 4px 0 0; font: 600 15px/1.2 var(--f-serif); color: var(--c-ink); text-align: center; animation: rise var(--t-mid) var(--ease-out) both; }
 .grade small { font: 500 13px/1 var(--f-serif); color: var(--c-ink-2); }
 .grade:active { transform: scale(.94); }
 .grade:disabled { opacity: .5; }
@@ -79,9 +89,17 @@
 .ph-settings[open] .chev { transform: rotate(180deg); }
 .ph-settings-body { display: grid; gap: 14px; margin-top: 14px; animation: rise var(--t-mid) var(--ease-out) both; }
 .ph-settings .seg-ctl { justify-self: start; }
-.ph-settings .seg-ctl.sm button { min-width: 56px; height: 34px; }
+.ph-settings .seg-ctl.sm button { min-width: 56px; min-height: 34px; padding: 0 var(--sp-3); }
+.ph-settings .seg-ctl.fit { justify-self: stretch; max-width: none; }
+.ph-settings .seg-ctl .s { display: none; }
+@media (max-width: 440px) { .ph-settings .seg-ctl .s { display: inline; } .ph-settings .seg-ctl .f { display: none; } }
+.ph-note { margin: -6px 0 0; font-size: var(--fs-caption); color: var(--c-ink-2); }
+.ph-note.grow { flex-basis: 100%; margin: 0; }
 .ph-settings .lbl { font-size: var(--fs-small); color: var(--c-ink-2); margin-right: auto; }
-.ph-settings select { min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--r-m); background: var(--c-bg); color: var(--c-ink); font: 600 15px var(--f-ui); }
+.ph-settings select { min-height: 40px; padding: 0 36px 0 14px; border: 0; border-radius: var(--r-m); background-color: var(--c-bg); color: var(--c-ink); font: 600 15px var(--f-ui);
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%237a7a86' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 5 4.5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; }
 
 /* ---------- добавить / список ---------- */
 .ph-add { display: grid; gap: 10px; }

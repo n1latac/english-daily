@@ -693,6 +693,19 @@ const S = {
   "ph.noBack": { ru: "Перевода нет. Вспомни фразу по первым буквам", uk: "Перекладу немає. Пригадай фразу за першими літерами", en: "No translation. Recall the phrase from its first letters" },
   "ph.noBackRead": { ru: "Перевода пока нет: добавь его в списке фраз", uk: "Перекладу поки немає: додай його в списку фраз", en: "No translation yet: add one in the phrase list" },
   "ph.tapFlip": { ru: "Нажми, чтобы перевернуть", uk: "Натисни, щоб перевернути", en: "Tap to flip" },
+  "ph.keyFlip": { ru: "Пробел — показать ответ", uk: "Пробіл — показати відповідь", en: "Space: show the answer" },
+  "ph.keyGrade": { ru: "Клавиши 1–4 — оценка · ← снова · → хорошо", uk: "Клавіші 1–4 — оцінка · ← знову · → добре", en: "Keys 1–4 to grade · ← again · → good" },
+  "ph.howEasy": { ru: "Насколько легко вспомнилось?", uk: "Наскільки легко пригадалося?", en: "How easy was it to recall?" },
+  "ph.gradeAria": { ru: "{g}, повтор {when}", uk: "{g}, повтор {when}", en: "{g}, next {when}" },
+  "ph.ivlNow": { ru: "сейчас", uk: "зараз", en: "now" },
+  "ph.ivlTomorrow": { ru: "завтра", uk: "завтра", en: "tomorrow" },
+  "ph.ivlIn": { ru: "через {n} {unit}", uk: "через {n} {unit}", en: "in {n} {unit}" },
+  "ph.autoSpeak": { ru: "Озвучивать сразу", uk: "Озвучувати одразу", en: "Speak right away" },
+  "ph.autoSpeakNote": { ru: "В режиме «вслух» фраза звучит сама, когда карточка перевернулась", uk: "У режимі «вголос» фраза звучить сама, коли картка перевернулась", en: "In the say-aloud mode the phrase plays by itself when the card flips" },
+  "ph.modeReadNote": { ru: "Видишь английскую фразу и вспоминаешь перевод, потом переворачиваешь.", uk: "Бачиш англійську фразу й пригадуєш переклад, потім перевертаєш.", en: "You see the English phrase and recall its meaning, then flip." },
+  "ph.modeSayNote": { ru: "Видишь перевод и говоришь фразу по-английски вслух, потом сверяешься.", uk: "Бачиш переклад і кажеш фразу англійською вголос, потім звіряєшся.", en: "You see the translation and say the phrase in English out loud, then check." },
+  "ph.on": { ru: "Вкл", uk: "Увімк.", en: "On" },
+  "ph.off": { ru: "Выкл", uk: "Вимк.", en: "Off" },
   "ph.swipeHint": { ru: "Свайп влево — снова, вправо — хорошо", uk: "Свайп ліворуч — знову, праворуч — добре", en: "Swipe left: again · right: good" },
   "ph.g1": { ru: "Снова", uk: "Знову", en: "Again" },
   "ph.g2": { ru: "Трудно", uk: "Важко", en: "Hard" },
@@ -755,8 +768,10 @@ const S = {
   "ph.export": { ru: "Экспорт в Anki", uk: "Експорт в Anki", en: "Export to Anki" },
   "ph.exportHint": { ru: "CSV: фраза; перевод; теги. В Anki: Файл → Импорт.", uk: "CSV: фраза; переклад; теги. В Anki: Файл → Імпорт.", en: "CSV: phrase; translation; tags. In Anki: File → Import." },
   "ph.settings": { ru: "Как повторять", uk: "Як повторювати", en: "How to review" },
-  "ph.modeRead": { ru: "Фраза → перевод", uk: "Фраза → переклад", en: "Phrase → meaning" },
-  "ph.modeSay": { ru: "Скажи вслух", uk: "Скажи вголос", en: "Say it aloud" },
+  "ph.modeRead": { ru: "Английский → перевод", uk: "Англійська → переклад", en: "English → meaning" },
+  "ph.modeSay": { ru: "Перевод → английский вслух", uk: "Переклад → англійська вголос", en: "Meaning → English aloud" },
+  "ph.modeReadS": { ru: "Англ. → перевод", uk: "Англ. → переклад", en: "English → meaning" },
+  "ph.modeSayS": { ru: "Перевод → вслух", uk: "Переклад → вголос", en: "Meaning → aloud" },
   "ph.voice": { ru: "Произношение", uk: "Вимова", en: "Accent" },
   "ph.slow": { ru: "Медленно", uk: "Повільно", en: "Slow" },
   "ph.newPerDay": { ru: "Новых карточек в день", uk: "Нових карток на день", en: "New cards a day" },
@@ -978,6 +993,16 @@ const DAY_WORDS: Record<UiLang, Record<string, string>> = {
   uk: { one: "день", few: "дні", many: "днів", other: "дня" },
   en: { one: "day", other: "days" },
 };
+const MONTH_WORDS: Record<UiLang, Record<string, string>> = {
+  ru: { one: "месяц", few: "месяца", many: "месяцев", other: "месяца" },
+  uk: { one: "місяць", few: "місяці", many: "місяців", other: "місяця" },
+  en: { one: "month", other: "months" },
+};
+const YEAR_WORDS: Record<UiLang, Record<string, string>> = {
+  ru: { one: "год", few: "года", many: "лет", other: "года" },
+  uk: { one: "рік", few: "роки", many: "років", other: "року" },
+  en: { one: "year", other: "years" },
+};
 
 export function makeT(lang: UiLang) {
   const locale = LOCALE[lang];
@@ -985,6 +1010,8 @@ export function makeT(lang: UiLang) {
   const t = (key: MsgKey, vars: Record<string, string | number> = {}) =>
     S[key][lang].replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ""));
   const days = (n: number) => DAY_WORDS[lang][pr.select(n)] ?? DAY_WORDS[lang].other;
+  const months = (n: number) => MONTH_WORDS[lang][pr.select(n)] ?? MONTH_WORDS[lang].other;
+  const years = (n: number) => YEAR_WORDS[lang][pr.select(n)] ?? YEAR_WORDS[lang].other;
   const l = (x: L10n) => x[lang] || x.en || x.ru;
   const fmt = (k: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, opts).format(parseKey(k));
   const dayTitle = (k: string) => fmt(k, { day: "numeric", month: "long", weekday: "long" });
@@ -1007,7 +1034,7 @@ export function makeT(lang: UiLang) {
   const any = (key: string, vars?: Record<string, string | number>) => (key in S ? t(key as MsgKey, vars) : key.split(".").pop()!);
   const ws = (w: WeekendStyle) => t(`ws.${w}` as MsgKey);
   const hours = (min: number) => (Math.round(min / 6) / 10).toLocaleString(locale);
-  return { t, any, days, l, dayTitle, weekdayDay, weekdayShort, weekdayLong, dayMonth, monthLong, short, monthTitle, dows, monthShort, kind, ws, hours, locale };
+  return { t, any, days, months, years, l, dayTitle, weekdayDay, weekdayShort, weekdayLong, dayMonth, monthLong, short, monthTitle, dows, monthShort, kind, ws, hours, locale };
 }
 
 export type T = ReturnType<typeof makeT>;

@@ -76,11 +76,12 @@
 .seg-ctl { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
 .seg-ctl::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: var(--r-pill); background: var(--c-ink);
   transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 380ms var(--ease-line); }
-.seg-ctl button { position: relative; z-index: 1; min-width: 108px; height: var(--tap); border-radius: var(--r-pill); font-size: var(--fs-small); font-weight: 600; text-align: center; color: var(--c-ink-2); transition: color var(--t-mid); }
+.seg-ctl button { position: relative; z-index: 1; min-width: 108px; min-height: var(--tap); padding: 0 var(--sp-4); line-height: 1.2; border-radius: var(--r-pill); font-size: var(--fs-small); font-weight: 600; text-align: center; color: var(--c-ink-2); transition: color var(--t-mid); }
 .seg-ctl button[aria-pressed="true"] { color: var(--c-bg); }
 /* во всю ширину карточки: три варианта и больше на узком телефоне */
 .seg-ctl.fit { display: grid; width: 100%; max-width: 420px; }
-.seg-ctl.fit button { min-width: 0; padding: 0 var(--sp-2); }
+.seg-ctl.fit button { min-width: 0; padding: 0 var(--sp-3); }
+@media (max-width: 380px) { .seg-ctl.fit button { padding: 0 var(--sp-1); } }
 
 /* ============ Серия: перекидные цифры ============ */
 .streak { display: grid; justify-items: end; gap: 4px; }
