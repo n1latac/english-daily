@@ -62,14 +62,14 @@ test("sign in with the code from the email, merge with the cloud, keep the Claud
   await page.evaluate((k) => localStorage.setItem("english-daily:claude-key", k), CLAUDE_KEY);
   const localId = (await stored(page)).profile.id as string;
 
-  // the account is the first section of Settings: one line on why, the email field, no jargon, no Google yet
+  // the account is the first section of Settings: one line on why, the email field and Google, no jargon
   await open(page, "settings");
   const acc = page.getByTestId("account");
   await expect(acc).toBeVisible({ timeout: 5000 });
   await expect(acc).toContainText("Аккаунт нужен, только чтобы прогресс был на всех устройствах");
   await expect(acc).toContainText("только на этом устройстве");
   await expect(acc).not.toContainText(/Supabase|magic|OTP/i);
-  await expect(acc.getByTestId("acc-google")).toHaveCount(0);
+  await expect(acc.getByTestId("acc-google")).toBeVisible();
 
   await acc.getByTestId("acc-email").fill("learner@example.com");
   await acc.getByTestId("acc-send").click();
@@ -152,5 +152,29 @@ test("an old link from the email still signs in", async ({ page }) => {
   await expect(page.getByTestId("screen-settings")).toBeVisible();
   await expect(page.getByTestId("acc-choice")).toBeVisible({ timeout: 5000 });
   await page.getByTestId("acc-choice-remote").click();
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
+});
+
+test("the Google button leaves for Google through the sign-in server and comes back to the app", async ({ page }) => {
+  await fakeSupabase(page);
+  await page.route("**/auth/v1/authorize**", (r) => r.fulfill({ contentType: "text/html", body: "<h1>Google</h1>" }));
+  await skipOnboarding(page);
+  await open(page, "settings");
+  await page.getByTestId("acc-google").click();
+  await page.waitForURL(/\/auth\/v1\/authorize/);
+  const q = new URL(page.url()).searchParams;
+  expect(q.get("provider")).toBe("google");
+  expect(q.get("redirect_to")).toContain("/english-daily/");
+});
+
+test("back from Google or a link on a slow network: the question about the two profiles still shows", async ({ page }) => {
+  await fakeSupabase(page);
+  // the section opens while the session is still being checked: no tokens in the tab, no session stored yet
+  await page.route("**/auth/v1/user", async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.fallback(); });
+  await skipOnboarding(page);
+  await page.goto("about:blank");
+  await page.goto(`./#access_token=${jwt()}&expires_in=3600&refresh_token=refresh-1&token_type=bearer`);
+  await expect(page.getByTestId("screen-settings")).toBeVisible();
+  await page.getByTestId("acc-choice-remote").click({ timeout: 7000 });
   await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
 });
