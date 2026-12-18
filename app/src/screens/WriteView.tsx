@@ -89,16 +89,7 @@ export default function WriteView() {
         <a className="link" href="#today">{t.t("pv.back")}</a>
       </div>
       <div className="write">
-        <section className="card wr-prov" style={sec(0)}>
-          <span className="card-label" id="wr-prov-l">{t.t("wr.provider")}</span>
-          <div className="seg-ctl fit" role="group" aria-labelledby="wr-prov-l" style={{ "--at": Math.max(0, providers.indexOf(prefs.provider)), "--n": providers.length } as CSSProperties}>
-            {providers.map((p) => <button key={p} type="button" aria-pressed={prefs.provider === p} data-testid={`wr-prov-${p}`} onClick={() => pick(p)}>{t.t(`wr.p.${p}`)}</button>)}
-          </div>
-          <p className="note">{t.t(prefs.provider === "claude" ? "wr.hint.claude" : "wr.hint.languagetool")}</p>
-          {!hasKey && <p className="note wr-warn">{t.t("wr.needKey")} <a className="link" href="#settings">{t.t("wr.toSettings")}</a></p>}
-        </section>
-
-        <section className="card wr-body" style={sec(1)}>
+        <section className="card wr-body" style={sec(0)}>
           {showMarked ? (
             <>
               <div className="wr-text" data-testid="wr-marked" aria-label={t.t("wr.label")}>
@@ -132,6 +123,7 @@ export default function WriteView() {
           )}
           {error && <p className="wr-error" role="alert" data-testid="wr-error">{t.t(`wr.err.${error}`)}</p>}
           {stale && !error && <p className="note">{t.t("wr.stale")}</p>}
+          {!hasKey && <p className="note wr-warn">{t.t("wr.needKey")} <a className="link" href="#settings">{t.t("wr.toSettings")}</a></p>}
           <div className="row">
             <button type="button" className="pill is-primary" data-testid="wr-check" disabled={busy || !hasKey || !text.trim()} aria-busy={busy} onClick={() => void run()}>
               {busy ? t.t("wr.checking") : t.t("wr.check")}
@@ -139,8 +131,16 @@ export default function WriteView() {
           </div>
         </section>
 
-        {result && <Summary key={saved?.checkedAt} r={result} text={text} t={t} style={sec(2)}
+        {result && <Summary key={saved?.checkedAt} r={result} text={text} t={t} style={sec(1)}
           onUse={(c) => { setText(c); setWriting(todayKey, { text: c }); setEditing(true); }} onPhrases={() => addPhrases(result)} />}
+
+        <section className="card wr-prov" style={sec(2)}>
+          <span className="card-label" id="wr-prov-l">{t.t("wr.provider")}</span>
+          <div className="seg-ctl fit" role="group" aria-labelledby="wr-prov-l" style={{ "--at": Math.max(0, providers.indexOf(prefs.provider)), "--n": providers.length } as CSSProperties}>
+            {providers.map((p) => <button key={p} type="button" aria-pressed={prefs.provider === p} data-testid={`wr-prov-${p}`} onClick={() => pick(p)}>{t.t(`wr.p.${p}`)}</button>)}
+          </div>
+          <p className="note">{t.t(prefs.provider === "claude" ? "wr.hint.claude" : "wr.hint.languagetool")}</p>
+        </section>
       </div>
     </>
   );

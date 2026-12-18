@@ -37,12 +37,22 @@ describe("adaptive plan (P3-2)", () => {
 
   it("offers the monthly level check, and «Later» asks again in a week", async () => {
     seed({ placedAt: addDays(today, -40), startDate: addDays(today, -40) });
+    // practised yesterday: not a soft-return day (that one keeps the plan alone above the fold)
+    localStorage.setItem(KEYS.history, JSON.stringify({ [addDays(today, -1)]: { done: { x: true }, minutes: 10, phrases: "" } }));
     render(<App />);
     await screen.findByText("Today's plan");
     expect(await screen.findByTestId("recheck-offer")).toBeTruthy();
     fireEvent.click(screen.getByTestId("recheck-later"));
     await waitFor(() => expect(saved().recheck).toMatchObject({ snooze: addDays(today, 7) }));
     await waitFor(() => expect(screen.queryByTestId("recheck-offer")).toBeNull());
+  });
+
+  it("no offer on a soft-return day: the plan comes first", async () => {
+    seed({ placedAt: addDays(today, -40), startDate: addDays(today, -40) });
+    render(<App />);
+    await screen.findByText("Today's plan");
+    await screen.findByText("Welcome back!");
+    expect(screen.queryByTestId("recheck-offer")).toBeNull();
   });
 
   it("no offer within a month of the last check", async () => {

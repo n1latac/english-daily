@@ -44,7 +44,8 @@
 .daypane.swap .task { animation: none; } /* при смене дня едет вся панель, без второго каскада */
 .daypane.swap { animation: day-in 380ms var(--ease-out) backwards; }
 @keyframes day-in { from { opacity: 0; transform: translateX(calc(var(--dir, 0) * 60px)); } }
-@media (max-width: 899px) { .today > .col-a { display: contents; } .today .topic { order: 5; } .today .col-b { order: 4; margin-top: 6px; } }
+/* телефон: над планом дня — шапка, неделя и не больше одной карточки (проверка уровня); прочие советы — под планом */
+@media (max-width: 899px) { .today > .col-a { display: contents; } .today .col-b { order: 4; margin-top: 6px; } .today :is(.topic, [data-testid="ad-short"], .nudge) { order: 5; } }
 @media (min-width: 900px) {
   .today { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; padding-top: 18px; }
   .today .col-a { display: grid; gap: 16px; }

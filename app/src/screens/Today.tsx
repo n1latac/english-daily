@@ -82,7 +82,8 @@ export default function Today() {
         </div>
         <WeekStrip days={strip} sel={sel} onPick={pick} celebrate={celebrate} label={t.t("week")} />
         <WeekGoal />
-        <RecheckOffer />
+        {/* a day back after a break starts with the plan, the level check can wait a day */}
+        {!plan(todayKey).soft && <RecheckOffer />}
         <ShortHint />
         {d.topic && (
           <div className="card topic">

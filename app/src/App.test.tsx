@@ -35,7 +35,7 @@ describe("App", () => {
     expect(saved[today].minutes).toBeGreaterThan(0);
 
     for (const b of screen.getAllByRole("checkbox")) if (!(b as HTMLInputElement).checked) fireEvent.click(b);
-    expect(document.querySelector(".done-note")!.textContent).toMatch(/День засчитан/);
+    expect(document.querySelector(".done-note")!.textContent).toMatch(/Весь план сделан/);
     expect(document.querySelector(".week .wd.is-today")!.classList.contains("full")).toBe(true);
 
     await act(async () => { location.hash = "#calendar"; window.dispatchEvent(new HashChangeEvent("hashchange")); });

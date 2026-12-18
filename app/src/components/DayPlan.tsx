@@ -193,6 +193,7 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
         </div>
       ) : d.tasks.length === 0 && <p className="empty-state">{t.t("restText")}</p>}
       {future && d.tasks.length > 0 && <p className="sub">{t.t("futureDay")}</p>}
+      {d.isToday && !edit && d.status === "none" && stats.activeDays === 0 && d.tasks.length > 0 && <p className="sub first-hint" data-testid="first-hint">{t.t("firstHint")}</p>}
       {d.tasks.length > 0 && (
         <ol className="tasks" ref={list}>
           {d.tasks.map((it, i) => (
@@ -232,6 +233,7 @@ export default function DayPlan({ k, heading = true }: { k: DateKey; heading?: b
       {d.isToday && d.status === "full" && d.tasks.length > 0 && (
         <p className="done-note" data-testid="day-done">{t.t("dayDone", { n: stats.streak, days: t.days(stats.streak) })}</p>
       )}
+      {d.isToday && !edit && d.status === "part" && <p className="done-note is-part" data-testid="day-started">{t.t("dayStarted")}</p>}
       {d.editable && (
         <div className="fields">
           {d.isToday && <a className="pill wr-open" href="#write" data-testid="write-link">{t.t("wr.open")}</a>}

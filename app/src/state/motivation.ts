@@ -74,7 +74,11 @@ export function useFreshAwards(list: Achievement[], todayKey: DateKey, placedAt?
 /** The weekly report due on this open (once a week), plus a way to open last week's again. */
 export function useWeekReport() {
   const { history, profile, content, todayKey } = useApp();
-  const [week, setWeek] = useState<DateKey | null>(() => reportDue(profile, todayKey, readKey<DateKey>(KEYS.weekSeen)));
+  // an empty week is not shown by itself: after a break the soft return speaks first, not a sheet of zeros
+  const [week, setWeek] = useState<DateKey | null>(() => {
+    const due = reportDue(profile, todayKey, readKey<DateKey>(KEYS.weekSeen));
+    return due && weekReport(history, profile, content, due).activeDays > 0 ? due : null;
+  });
   useEffect(() => { if (week) writeKey(KEYS.weekSeen, mondayOf(todayKey)); }, [week, todayKey]);
   const report: WeekReport | null = useMemo(() => (week ? weekReport(history, profile, content, week) : null), [week, history, profile, content]);
   const days = useMemo(() => (week ? weekProgress(history, profile, content, addDays(week, 6)).days : []), [week, history, profile, content]);

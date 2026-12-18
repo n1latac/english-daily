@@ -17,10 +17,13 @@ export function openReport(weekStart: string) {
 }
 
 export default function Motivation() {
-  const { todayKey, profile } = useApp();
+  const { todayKey, profile, status } = useApp();
   const { list } = useAwards();
   const { fresh, clear } = useFreshAwards(list, todayKey, profile.placedAt);
   const rep = useWeekReport();
+  // the level-test station is earned in the onboarding: it waits for the first tick of the day, so the
+  // first plan is not covered by a sheet, and then lights up together with «First step»
+  const hold = fresh.length > 0 && fresh.every((id) => id === "placement") && status(todayKey) === "none";
 
   useEffect(() => {
     const on = (e: Event) => rep.open((e as CustomEvent<string>).detail);
@@ -30,7 +33,7 @@ export default function Motivation() {
 
   return <>
     <ReportSheet rep={rep} />
-    <AwardSheet ids={rep.report ? [] : fresh} onClose={clear} />
+    <AwardSheet ids={rep.report || hold ? [] : fresh} onClose={clear} />
   </>;
 }
 
