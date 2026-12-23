@@ -147,3 +147,13 @@ describe("an invite that waits", () => {
     expect(c.getPending()).toBeNull();
   });
 });
+
+describe("a pasted invite", () => {
+  it("is found in a whole message, whatever the site's address", async () => {
+    const { pastedInvite } = await import("./copy");
+    expect(pastedInvite("Давай! https://n1latac.github.io/english-daily/#/i/AbC-_0123456789xyz")).toBe("#/i/AbC-_0123456789xyz");
+    expect(pastedInvite("https://n1latac.github.io/english-daily/")).toBeNull();
+    expect(pastedInvite("#/i/short")).toBeNull();
+    expect(pastedInvite(`#/i/${"a".repeat(65)}`)).toBeNull();
+  });
+});

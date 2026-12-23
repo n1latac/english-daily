@@ -8,7 +8,7 @@ export const SUPABASE = "https://crrtlvzrtfxsnejbbftv.supabase.co";
 export const CODE = "482913";
 type Json = Record<string, unknown>;
 interface Person { name: string; streak: number; today: boolean; week: number; days: string[] }
-interface Invite { owner: string; group: string | null; state: "ok" | "expired" | "gone" }
+interface Invite { owner: string; group: string | null; state: "ok" | "expired" | "gone" | "full" | "mine_full" }
 interface Group { id: string; name: string; start: string; owner: string; members: string[] }
 
 const b64 = (x: object) => Buffer.from(JSON.stringify(x)).toString("base64url");
@@ -24,7 +24,9 @@ export class FriendsServer {
   reactions: { from: string; to: string; kind: string; seen: boolean; day: string }[] = [];
   profiles = new Map<string, Json>();
   days = new Map<string, Json[]>();
-  otp: { email: string; redirect: string | null }[] = [];
+  otp: { email: string; redirect: string; used: boolean }[] = [];
+  /** What Google answers next time: signed in, or the person pressed «Cancel». */
+  google: "ok" | "denied" = "ok";
   /** Function calls, for «nothing was sent» checks. */
   calls: { fn: string; user: string | null; body: Json }[] = [];
   /** The SQL has not been run: every function is unknown. */
@@ -45,6 +47,25 @@ export class FriendsServer {
     return { access_token: jwt, refresh_token: `r-${id}`, token_type: "bearer", expires_in: 36_000, expires_at: now() + 36_000, user: this.user(id) };
   }
 
+  /** The address in the last email: Supabase's own /verify, which redirects back to the app. */
+  emailLink() { const m = this.otp.at(-1)!; return `${SUPABASE}/auth/v1/verify?token=hash${this.otp.length}&type=magiclink&redirect_to=${encodeURIComponent(m.redirect)}`; }
+
+  /**
+   * Back to the app the way Supabase Auth does it: the query of redirect_to stays (?invite=…), the answer goes
+   * into the #hash; provider errors are repeated in the query. An address outside the allowed ones
+   * (…/english-daily/**) becomes the plain Site URL.
+   */
+  private back(req: Request, redirect: string | null, answer: Record<string, string>, alsoQuery = false) {
+    const to = new URL(redirect && /\/english-daily\//.test(redirect) ? redirect : new URL("/english-daily/", req.headers().referer ?? "http://localhost").href);
+    if (alsoQuery) Object.entries(answer).forEach(([k, v]) => to.searchParams.set(k, v));
+    to.hash = new URLSearchParams(answer).toString();
+    return { status: 303, headers: { location: to.href }, body: "" };
+  }
+  private tokens(id: string, more: Record<string, string>) {
+    const s = this.session(id);
+    return { access_token: s.access_token, expires_at: String(s.expires_at), expires_in: String(s.expires_in), refresh_token: s.refresh_token, token_type: "bearer", ...more };
+  }
+
   /** Answers the whole project for this browser. `login`: whose account the emailed code opens. */
   async serve(context: BrowserContext, login: string) {
     const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -54,8 +75,21 @@ export class FriendsServer {
       const token = req.headers().authorization?.split(".")[1];
       let me: string | null = null;
       try { me = JSON.parse(Buffer.from(token ?? "", "base64url").toString()).sub ?? null; } catch { /* the publishable key */ }
-      if (path === "/auth/v1/otp") { this.otp.push({ email: String(req.postDataJSON().email), redirect: url.searchParams.get("redirect_to") }); return route.fulfill(json({})); }
-      if (path === "/auth/v1/verify") return route.fulfill(req.postDataJSON().token === CODE ? json(this.session(login)) : json({ code: "otp_expired", msg: "expired" }, 403));
+      if (path === "/auth/v1/otp") { this.otp.push({ email: String(req.postDataJSON().email), redirect: url.searchParams.get("redirect_to") ?? "", used: false }); return route.fulfill(json({})); }
+      if (path === "/auth/v1/verify" && req.method() === "GET") {
+        const mail = this.otp[Number(url.searchParams.get("token")!.slice(4)) - 1], old = mail.used;
+        mail.used = true;
+        return route.fulfill(this.back(req, url.searchParams.get("redirect_to"), old ? { error: "access_denied", error_code: "otp_expired", error_description: "Email link is invalid or has expired" } : this.tokens(login, { type: "magiclink" })));
+      }
+      if (path === "/auth/v1/authorize") {
+        return route.fulfill(this.back(req, url.searchParams.get("redirect_to"), this.google === "ok" ? this.tokens(login, { provider_token: "ya29.fake" }) : { error: "access_denied", error_description: "The user denied access" }, this.google === "denied"));
+      }
+      if (path === "/auth/v1/verify") {
+        // the code and the link are one and the same: either works once
+        const mail = this.otp.at(-1), fits = req.postDataJSON().token === CODE && mail && !mail.used;
+        if (fits) mail.used = true;
+        return route.fulfill(fits ? json(this.session(login)) : json({ code: "otp_expired", msg: "Token has expired or is invalid" }, 403));
+      }
       if (path === "/auth/v1/user") return route.fulfill(json(this.user(me ?? login)));
       if (path === "/auth/v1/logout") return route.fulfill({ status: 204 });
       const fn = /^\/rest\/v1\/rpc\/friends_(\w+)$/.exec(path)?.[1];
@@ -89,7 +123,7 @@ export class FriendsServer {
     if (me && this.blocks.some((b) => b.by === i.owner && b.who === me)) return "gone";
     if (me && this.blocks.some((b) => b.by === me && b.who === i.owner)) return "blocked";
     if (me && (i.group ? this.groups.find((g) => g.id === i.group)?.members.includes(me) : this.linked(me, i.owner))) return "already";
-    return "ok";
+    return i.state;
   }
 
   private rpc(fn: string, me: string, b: Json): unknown {

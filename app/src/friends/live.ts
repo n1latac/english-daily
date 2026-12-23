@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { api, FriendsError, type Fail, type Kind, type Overview } from "./api";
 import { figures, type Source } from "./figures";
+import { getSyncStatus } from "../sync/status";
 import { FRIENDS_KEY, read, sessionUser, setDot, write } from "./config";
 
 /** The server keeps only a hash of a token, so the link itself can be shown again only from here. */
@@ -94,7 +95,23 @@ async function one(src: Source, force: boolean) {
       else save({ offAt: Date.now(), sent: undefined });
     } catch (e) { fail = reason(e); emit(); if (fail === "net" || fail === "missing") return; }
   }
+  const off = !!saved.offAt;
   if (force || sent || Date.now() - saved.at > FRESH_MS) await refresh();
+  // believed to be off, and the server says they are on (an invite just accepted, another device): now send
+  if (off && !sent && saved?.data?.me && !saved.offAt) await one(src, true);
+}
+
+/** Turns friends on. Waits its turn: a round that began earlier must not write «off» over it. The figures go
+    up before the first look at the list, unless the days of other devices are still coming down. */
+export function begin(name: string, src: () => Source): Promise<void> {
+  const job = rounds.then(async () => {
+    await api.saveName(name);
+    renew();
+    for (let i = 0; i < 30 && getSyncStatus().state === "syncing"; i++) await new Promise((r) => setTimeout(r, 100));
+    await (getSyncStatus().state === "synced" ? one(src(), true) : refresh());
+  });
+  rounds = job.catch(() => {});
+  return job;
 }
 
 /** An action, then the fresh picture. Throws the reason, for the screen to say. */

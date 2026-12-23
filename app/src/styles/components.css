@@ -68,7 +68,7 @@
 @media (min-width: 900px) {
   .tabs { position: relative; inset: auto; width: 520px; background: none; border: 0; padding: 0; margin-left: auto; }
   .tabs::before { top: auto; bottom: 0; left: 0; width: calc(100% / var(--n, 4)); }
-  .tabs a { height: 48px; display: flex; justify-content: center; gap: var(--sp-2); font-size: 15px; }
+  .tabs a { height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: 15px; }
   .tabs a svg { width: 20px; height: 20px; }
   .tab-dot { width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--c-bg); }
 }

@@ -40,8 +40,7 @@ export function useAccount(arrived: boolean) {
     let alive = true;
     const run = () => {
       setWaiting(true);
-      // a return that has already failed keeps its error: another start would wipe it
-      void engine().then((m) => (alive && !getSyncStatus().error?.startsWith("link:") ? m.start() : undefined)).catch(() => {}).finally(() => { if (alive) setWaiting(false); });
+      void engine().then((m) => (alive ? m.start() : undefined)).catch(() => {}).finally(() => { if (alive) setWaiting(false); });
     };
     if (arrived || hasSession() || pendingReturn() || cameBack()) run();
     // the link was opened in another tab of this browser: that tab signed in, this one follows

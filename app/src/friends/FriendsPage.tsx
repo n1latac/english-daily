@@ -8,7 +8,9 @@ import { hasSession } from "../sync/config";
 import { useSyncStatus } from "../sync/status";
 import { api, type Fail, type Friend, type Group, type Member, type Overview, type Received } from "./api";
 import { setPending } from "./config";
-import { act, refresh, renew, round, seen, useLive } from "./live";
+import { act, begin, refresh, renew, round, seen, useLive } from "./live";
+import { isIos, isStandalone } from "../pwa/register";
+import { pastedInvite } from "./copy";
 import GroupRoute from "./GroupRoute";
 import Meet from "./Meet";
 import { Face, failText, goodName, KindIcon, NameField, ReactButton, ReactTray, reasonOf, Sure, tidy, v, WeekDots } from "./parts";
@@ -129,7 +131,9 @@ function Sees({ t }: { t: FrT }) {
 
 /** Friends are off (or nobody is signed in): what this is, what others will see, and one step to begin. */
 function Intro({ t, days, signedIn, onDone }: { t: FrT; days(n: number): string; signedIn: boolean; onDone(next: "invite" | "group"): void }) {
-  const { profile, stats, status, todayKey } = useApp();
+  const app = useApp(), { profile, stats, status, todayKey } = app;
+  const latest = useRef(app);
+  latest.current = app;
   const here = status(todayKey), today = here === "full" || here === "part";
   const [name, setName] = useState((profile.name ?? "").slice(0, 24));
   const [bad, setBad] = useState(false);
@@ -139,7 +143,10 @@ function Intro({ t, days, signedIn, onDone }: { t: FrT; days(n: number): string;
     if (busy) return;
     if (!goodName(name)) { setBad(true); document.getElementById("fr-name")?.focus(); return; }
     setBusy(true); setFail(null);
-    try { await act(async () => { await api.saveName(tidy(name)); renew(); }); onDone(next); } catch (e) { setFail(reasonOf(e)); } finally { setBusy(false); }
+    try {
+      await begin(tidy(name), () => latest.current);
+      onDone(next);
+    } catch (e) { setFail(reasonOf(e)); } finally { setBusy(false); }
   };
   const shown = tidy(name);
   return (
@@ -246,6 +253,23 @@ function Rest({ c, data, notify }: { c: Ctx; data: Overview; notify(s: string): 
   );
 }
 
+/** The app on an iPhone's Home Screen: links from chats open in Safari, which knows nothing of it. */
+function Paste({ t }: { t: FrT }) {
+  const [text, setText] = useState("");
+  const [bad, setBad] = useState(false);
+  const go = () => { const to = pastedInvite(text); if (to) location.hash = to; else setBad(true); };
+  return (
+    <form className="card fr-paste" data-testid="fr-paste" onSubmit={(e) => { e.preventDefault(); go(); }}>
+      <h2>{t("paste.title")}</h2>
+      <label className="fr-field"><span>{t("paste.lead")}</span>
+        <input value={text} data-testid="fr-paste-in" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={bad || undefined} placeholder="https://…" onChange={(e) => { setText(e.target.value); setBad(false); }} />
+      </label>
+      {bad && <p className="fr-err" role="alert">{t("paste.bad")}</p>}
+      <button type="submit" className="pill">{t("paste.open")}</button>
+    </form>
+  );
+}
+
 export default function FriendsPage() {
   const app = useApp();
   const { t: ui, profile, notify, todayKey } = app;
@@ -320,6 +344,7 @@ export default function FriendsPage() {
               <Rest c={c} data={data} notify={notify} />
             </div>
           )}
+      {isIos() && isStandalone() && <Paste t={t} />}
       {signedIn && on && (
         <>
           <InviteSheet t={t} open={invite.open} group={invite.group} date={date} notify={notify} onClose={() => setInvite((x) => ({ ...x, open: false }))} />

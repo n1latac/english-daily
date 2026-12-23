@@ -12,6 +12,8 @@ import { hasSession } from "../sync/config";
 import { api, type Fail, type InviteStatus, type Preview } from "./api";
 import { getPending, setPending } from "./config";
 import { getLive, refresh, renew } from "./live";
+import { isIos, isStandalone } from "../pwa/register";
+import { copyText } from "./copy";
 import Meet from "./Meet";
 import { failText, goodName, NameField, reasonOf, tidy } from "./parts";
 import { frT, type FrKey } from "./strings";
@@ -19,7 +21,7 @@ import "./friends.css";
 
 /** What to say when there is nothing to accept. */
 const SAY: Record<Exclude<InviteStatus, "ok">, [FrKey, FrKey]> = {
-  own: ["p.own", "p.ownP"], already: ["p.already", "p.alreadyP"], full: ["p.full", "p.fullP"], mine_full: ["p.mineFull", "err.limit"],
+  own: ["p.own", "p.ownP"], already: ["p.already", "p.alreadyP"], full: ["p.full", "p.fullP"], mine_full: ["p.mineFull", "p.mineFullP"],
   blocked: ["p.blocked", "p.blockedP"], expired: ["p.expired", "p.expiredP"], gone: ["p.gone", "p.goneP"],
 };
 
@@ -33,6 +35,7 @@ export default function InvitePage({ token, lang, hasProfile, myName, Theme }: {
   const [name, setName] = useState((getLive().data?.me?.name ?? myName).slice(0, 24));
   const [bad, setBad] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [met, setMet] = useState(false);
   const h1 = useRef<HTMLHeadingElement>(null);
   const typed = useRef(false);
@@ -108,6 +111,12 @@ export default function InvitePage({ token, lang, hasProfile, myName, Theme }: {
                 <Sees2 title={t("in.see")} text={t("in.seeP")} never={t("in.never")} />
                 <a className="pill is-primary fr-wide" href="#account" data-testid="inv-signin" onClick={() => setPending(`#/i/${token}`)}>{t("p.signin")}</a>
                 <p className="note">{t("p.signinP")}</p>
+                {isIos() && !isStandalone() && (
+                  <div className="fr-app">
+                    <p className="note">{t("p.app")}</p>
+                    <button type="button" className="link" data-testid="inv-copy" onClick={() => void copyText(location.href).then((ok) => { setCopied(ok); if (ok) announce(t("inv.copied")); })}>{t(copied ? "inv.copied" : "inv.copy")}</button>
+                  </div>
+                )}
               </>
             )}
             <div className="fr-foot">

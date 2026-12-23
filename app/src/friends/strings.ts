@@ -19,7 +19,7 @@ const S = {
   "in.see": { ru: "Что увидят друзья", uk: "Що побачать друзі", en: "What friends will see" },
   "in.seeP": {
     ru: "Имя, серию, есть ли сегодня занятие и сколько дней на этой неделе. В группе вместо серии: сколько дней из 30 уже есть.",
-    uk: "Ім'я, серію, чи є сьогодні заняття і скільки днів цього тижня. У групі замість серії: скільки днів із 30 уже є.",
+    uk: "Ім'я, серію, чи є сьогодні заняття і скільки днів цього тижня. У групі замість серії: скільки днів із 30 уже є.",
     en: "Your name, your streak, whether you studied today, and how many days this week. In a group, days done out of 30 instead of the streak.",
   },
   "in.never": {
@@ -36,9 +36,9 @@ const S = {
   "in.group": { ru: "Собрать группу", uk: "Зібрати групу", en: "Start a group" },
 
   // rows
-  streak: { ru: "Серия: {n} {days}", uk: "Серія: {n} {days}", en: "Streak: {n} {days}" },
+  streak: { ru: "Серия: {n} {days}", uk: "Серія: {n} {days}", en: "Streak: {n} {days}" },
   today: { ru: "Сегодня есть занятие", uk: "Сьогодні є заняття", en: "Studied today" },
-  week: { ru: "На этой неделе: {n} {days}", uk: "Цього тижня: {n} {days}", en: "This week: {n} {days}" },
+  week: { ru: "На этой неделе: {n} {days}", uk: "Цього тижня: {n} {days}", en: "This week: {n} {days}" },
   quiet: { ru: "Пока тихо", uk: "Поки тихо", en: "Quiet for now" },
   you: { ru: "ты", uk: "ти", en: "you" },
   "me.title": { ru: "Так тебя видят друзья", uk: "Так тебе бачать друзі", en: "How friends see you" },
@@ -88,6 +88,12 @@ const S = {
   "inv.share": { ru: "Отправить", uk: "Надіслати", en: "Send" },
   "inv.copy": { ru: "Скопировать", uk: "Скопіювати", en: "Copy" },
   "inv.copied": { ru: "Ссылка скопирована", uk: "Посилання скопійовано", en: "Link copied" },
+  "inv.byHand": { ru: "Браузер не дал скопировать. Ссылка выделена: скопируй её через меню.", uk: "Браузер не дав скопіювати. Посилання виділено: скопіюй його через меню.", en: "The browser refused to copy. The link is selected: copy it from the menu." },
+  "paste.title": { ru: "Тебе прислали приглашение?", uk: "Тобі надіслали запрошення?", en: "Got an invitation?" },
+  "paste.lead": { ru: "Ссылка из чата открывается в Safari. Чтобы принять приглашение здесь, скопируй её и вставь.", uk: "Посилання з чату відкривається в Safari. Щоб прийняти запрошення тут, скопіюй його і встав.", en: "A link from a chat opens in Safari. To accept it here, copy the link and paste it." },
+  "paste.open": { ru: "Открыть приглашение", uk: "Відкрити запрошення", en: "Open the invitation" },
+  "paste.bad": { ru: "Здесь нет приглашения. Скопируй ссылку целиком.", uk: "Тут немає запрошення. Скопіюй посилання повністю.", en: "There is no invitation here. Copy the whole link." },
+  "p.app": { ru: "English Daily уже есть на экране «Домой»? У приложения своя память, отдельная от браузера. Скопируй ссылку и вставь её там, в «Друзьях».", uk: "English Daily уже є на екрані «Початок»? У застосунку своя пам'ять, окрема від браузера. Скопіюй посилання і встав його там, у «Друзях».", en: "Is English Daily already on your Home Screen? The app keeps its own data, apart from the browser. Copy the link and paste it there, in Friends." },
   "inv.revoke": { ru: "Отозвать ссылку", uk: "Відкликати посилання", en: "Revoke the link" },
   "inv.revoked": { ru: "Ссылка больше не работает", uk: "Посилання більше не працює", en: "The link no longer works" },
   "inv.text": { ru: "Давай учить английский вместе в English Daily", uk: "Давай вчити англійську разом в English Daily", en: "Let's learn English together in English Daily" },
@@ -179,6 +185,7 @@ const S = {
   "p.full": { ru: "По этой ссылке уже нет мест", uk: "За цим посиланням уже немає місць", en: "This link has no places left" },
   "p.fullP": { ru: "Попроси прислать новую.", uk: "Попроси надіслати нове.", en: "Ask for a new one." },
   "p.mineFull": { ru: "У тебя уже предел", uk: "У тебе вже межа", en: "You've reached your limit" },
+  "p.mineFullP": { ru: "Можно до 50 друзей и до 5 групп. Освободи место и открой ссылку снова.", uk: "Можна до 50 друзів і до 5 груп. Звільни місце й відкрий посилання знову.", en: "You can have 50 friends and 5 groups. Make room and open the link again." },
   "p.blocked": { ru: "Этот человек у тебя заблокирован", uk: "Ця людина в тебе заблокована", en: "You've blocked this person" },
   "p.blockedP": { ru: "Разблокировать можно в «Друзьях», внизу страницы.", uk: "Розблокувати можна в «Друзях», унизу сторінки.", en: "You can unblock them in Friends, at the bottom of the page." },
   "p.failed": { ru: "Не получилось открыть приглашение", uk: "Не вдалося відкрити запрошення", en: "Couldn't open the invitation" },

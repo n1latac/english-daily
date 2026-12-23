@@ -10,6 +10,7 @@ import { vibrate } from "../components/motion";
 import { LangLinks, Logo } from "../landing/Landing";
 import { langHref } from "../landing/lang";
 import { cameBack, hasSession } from "./config";
+import { getPending, setPending } from "../friends/config";
 import { Choice, engine, statusText, useAccount } from "./account";
 import HelloLine from "./HelloLine";
 import SignIn, { type SignInView } from "./SignIn";
@@ -39,6 +40,9 @@ export default function AccountPage({ lang, hasProfile, back, Theme }: Props) {
   // already signed in before this page opened: nothing to celebrate
   const [quiet] = useState(() => hasSession() && !cameBack());
   const [had] = useState(hasProfile);
+  // came here from a friend's invite, or from the friends screen: the way on leads there, and says so
+  const [next] = useState(getPending);
+  const invited = !!next?.startsWith("#/i/");
   const { status, choice, linkError, signedIn } = useAccount(arrived);
   const onIn = useCallback(() => setArrived(true), []);
   const isIn = arrived || status.state !== "off";
@@ -80,26 +84,31 @@ export default function AccountPage({ lang, hasProfile, back, Theme }: Props) {
         <div className="si-side">
           <section className="si-card" data-testid="account">
             {!signedIn ? (
-              <SignIn t={t} title={t(had ? "page.keepTitle" : "page.backTitle")} lead={t(had ? "page.keep" : "page.lead")}
+              <SignIn t={t} title={t(invited ? "page.invTitle" : had ? "page.keepTitle" : "page.backTitle")} lead={t(invited ? "page.invLead" : had ? "page.keep" : "page.lead")}
                 note={linkError ? t(/expired|invalid|otp/i.test(linkError) ? "err.link" : "err.return") : undefined} onIn={onIn} onView={setView} />
             ) : (
               <div className="si-step" key="in" data-testid={party ? "acc-arrived" : undefined}>
                 <h1 className="si-h" tabIndex={-1}>{party ? t("welcome") : t("page.loading")}</h1>
-                {party && !choice && <p className="si-lead">{t("welcomeSub")}</p>}
+                {party && !choice && <p className="si-lead">{t(invited ? "page.invLast" : "welcomeSub")}</p>}
                 {isIn && !choice && (
                   <p className="acc-status" data-state={status.state} data-testid="sync-status" role="status">
                     <i className="acc-dot" aria-hidden="true" /><span>{statusText(t, lang, status)}</span>
                   </p>
                 )}
                 {choice && <Choice t={t} choice={choice} />}
-                {synced && !hasProfile && (
+                {synced && !hasProfile && !invited && (
                   <div className="acc-empty" role="status">
                     <p>{t("page.empty")}</p>
                     <a className="pill is-primary si-btn" href="#start">{t("page.start")}</a>
                   </div>
                 )}
-                {isIn && hasProfile && !choice && status.state !== "syncing" && <a className="pill is-primary si-btn" href="#today" data-testid="acc-go">{t("page.go")}</a>}
-                {isIn && !hasProfile && (status.state === "error" || status.state === "offline") && (
+                {/* a new learner accepts the invite first; the setup comes after it */}
+                {isIn && (hasProfile || invited) && !choice && status.state !== "syncing" && (
+                  <a className="pill is-primary si-btn" href={next ?? "#today"} data-testid="acc-go" onClick={() => { if (!invited) setPending(null); }}>
+                    {t(invited ? "page.toInvite" : next ? "page.toFriends" : "page.go")}
+                  </a>
+                )}
+                {isIn && !hasProfile && !invited && (status.state === "error" || status.state === "offline") && (
                   <button type="button" className="pill si-btn" onClick={() => void engine().then((m) => m.syncNow())}>{t("page.retry")}</button>
                 )}
               </div>
