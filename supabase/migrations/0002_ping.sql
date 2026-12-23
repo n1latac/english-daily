@@ -1,4 +1,4 @@
--- English Daily: a keep-alive ping (P2-3).
+-- English Daily: a keep-alive ping.
 -- One idempotent script: paste it into Supabase → SQL Editor and press Run. Running it again is safe.
 --
 -- The GitHub Actions workflow .github/workflows/keepalive.yml calls this function every two days
