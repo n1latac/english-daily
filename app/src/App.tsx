@@ -24,6 +24,8 @@ import { useSnapshotRoute, pageMod } from "./share/route";
 import { SYNC_ENABLED } from "./sync/config";
 import { useSyncStatus } from "./sync/status";
 import { queueInfo } from "./srs";
+import { inviteToken } from "./friends/config";
+import { FriendsLayer, FriendsLink, FriendsPage, InvitePage, useResume } from "./friends/Entry";
 
 // Settings and the placement test are rarely opened: their own chunk, loaded when needed (or when
 // the pointer or focus reaches the settings link). Not React.lazy: a Suspense fallback is held on
@@ -87,12 +89,23 @@ export default function App() {
   const before = useRef("#");
   useEffect(() => { if (hash !== "#account" && hash !== "#privacy") before.current = hash || "#"; }, [hash]);
 
+  useResume(boot.phase === "ready", hash);
   // a shared progress snapshot (#/p/…) is shown with or without a profile, never under the onboarding
   const snapshot = useSnapshotRoute();
   if (snapshot.payload) {
     return snapshot.ready && pageMod
       ? <pageMod.default payload={snapshot.payload} hasProfile={boot.phase === "ready"} viewerLang={boot.phase === "ready" ? boot.state.profile.uiLang : null} Theme={ThemeButton} />
       : <div className="loading" aria-busy="true"><i /></div>;
+  }
+  // a friend's invite (#/i/…): the same, before the onboarding and the sign-in
+  const invite = inviteToken(hash);
+  if (invite) {
+    const loading = <div className="loading" aria-busy="true"><i /></div>;
+    return boot.phase === "loading" ? loading : (
+      <Suspense fallback={loading}>
+        <InvitePage key={invite} token={invite} lang={boot.phase === "ready" ? boot.state.profile.uiLang : landingLang()} hasProfile={boot.phase === "ready"} myName={(boot.phase === "ready" && boot.state.profile.name) || ""} Theme={ThemeButton} />
+      </Suspense>
+    );
   }
   // Before the profile is read (it is async), localStorage already says whether there is one:
   // a new visitor gets the landing on the very first render, over its prerendered copy.
@@ -123,7 +136,7 @@ export default function App() {
             <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" /><circle cx="17" cy="9" r="6" fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth="3" /></svg>
             English Daily
           </a>
-          <nav className={`tabs${view === "settings" || view === "recheck" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.max(0, VIEWS.indexOf(tab as (typeof VIEWS)[number])), "--n": VIEWS.length } as CSSProperties}>
+          <nav className={`tabs${view === "settings" || view === "recheck" || view === "friends" ? " is-off" : ""}`} aria-label={t.t("view")} style={{ "--at": Math.max(0, VIEWS.indexOf(tab as (typeof VIEWS)[number])), "--n": VIEWS.length } as CSSProperties}>
             {VIEWS.map((v) => {
               // a soft dot, not a red number (UX audit, proposal 5): cards wait for review; the count is in the name and the tooltip
               const dot = v === "phrases" && tab !== v && waiting > 0 ? t.t("tab.due", { n: waiting }) : undefined;
@@ -134,6 +147,7 @@ export default function App() {
               );
             })}
           </nav>
+          <FriendsLink on={view === "friends"} />
           <ThemeButton label={t.t("theme")} />
           <a className={`icon-btn${view === "settings" ? " is-on" : ""}`} href="#settings" data-sync={sync === "error" || sync === "offline" ? sync : undefined} data-testid="nav-settings" onPointerEnter={loadSettings} onFocus={loadSettings} aria-label={t.t("settings")} aria-current={view === "settings" ? "page" : undefined}><Icon name="settings" /></a>
         </header>
@@ -147,10 +161,12 @@ export default function App() {
           {view === "starter" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><StarterSession /></Suspense>}
           {view === "write" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><WriteView /></Suspense>}
           {view === "talk" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><TalkView /></Suspense>}
+          {view === "friends" && <Suspense fallback={<div className="loading" aria-busy="true"><i /></div>}><FriendsPage /></Suspense>}
           {view === "settings" && (settingsMod ? <settingsMod.default /> : <div className="loading" aria-busy="true"><i /></div>)}
         </main>
         <Motivation />
         <AdaptLayer />
+        <FriendsLayer />
         <Toast toast={state.toast} />
         <ImportLink />
         <PwaLayer />

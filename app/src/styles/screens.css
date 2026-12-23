@@ -6,6 +6,7 @@
 .logo { display: flex; align-items: center; gap: 10px; min-height: var(--tap); font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; color: var(--c-ink); text-decoration: none; }
 .logo svg { width: 34px; height: 18px; }
 .top .icon-btn { margin-left: auto; }
+@media (max-width: 359px) { .top { gap: 0; } .top .logo { gap: 8px; white-space: nowrap; } } /* три иконки и название в одну строку */
 .loading { min-height: 60dvh; display: grid; place-items: center; }
 .loading i { width: 14px; height: 14px; border-radius: 50%; background: var(--c-accent); animation: ping 1.2s var(--ease-out) infinite; }
 @media (min-width: 900px) {

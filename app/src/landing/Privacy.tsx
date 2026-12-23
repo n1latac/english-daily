@@ -1,9 +1,12 @@
 // #privacy: what the app keeps, where, and what a «Поделиться» link carries. Plain text, ru/uk/en.
-import { useEffect, useMemo, type ComponentType, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useMemo, type ComponentType, type CSSProperties } from "react";
 import type { UiLang } from "../types";
 import { makeT, type MsgKey } from "../i18n";
 import { LangLinks, Logo } from "./Landing";
 import { langHref } from "./lang";
+import { FRIENDS_ENABLED } from "../friends/config";
+
+const FriendsPart = lazy(() => import("../friends/PrivacyPart"));
 
 const PARTS = ["what", "where", "account", "share", "move", "writing", "talk", "none", "others"] as const;
 
@@ -29,6 +32,7 @@ export default function Privacy({ lang, hasProfile, Theme }: { lang: UiLang; has
               <p>{t.t(`pv.${p}P` as MsgKey)}</p>
             </li>
           ))}
+          {FRIENDS_ENABLED && <Suspense fallback={null}><FriendsPart lang={lang} i={PARTS.length} /></Suspense>}
         </ol>
         <p className="prv-updated">{t.t("pv.updated")}</p>
       </main>

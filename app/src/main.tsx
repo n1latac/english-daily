@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import { initPwa } from "./pwa/register";
 import { captureAuthReturn, hasSession, pendingReturn } from "./sync/config";
+import { captureInvite } from "./friends/config";
 import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/screens.css";
@@ -19,6 +20,7 @@ initPwa();
 
 // Accounts (P2-2): a magic-link return leaves its tokens in the #hash; take them before the router
 // reads it. The sync engine (with supabase-js) loads only for a signed-in learner or such a return.
+captureInvite(); // an email link may carry a friend's invite (P2-6)
 captureAuthReturn();
 if (hasSession() || pendingReturn()) void import("./sync/engine").then((m) => m.start());
 
