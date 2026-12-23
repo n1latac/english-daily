@@ -1,0 +1,4 @@
+# Only what the CLI needs to deploy the Edge Function (supabase/AI.md). The rest is set in the dashboard.
+[functions.talk]
+# Supabase turns away requests without a valid session before the function starts; the function checks it again itself.
+verify_jwt = true

@@ -21,6 +21,7 @@ export default function WritingSettings({ style }: { style?: CSSProperties }) {
           {key && <button type="button" className="pill" data-testid="wr-key-delete" onClick={() => { deleteApiKey(); setKey(""); notify(t.t("wr.set.deleted")); }}>{t.t("wr.set.delete")}</button>}
         </div>
         {key && <p className="note" data-testid="wr-key-have">{t.t("wr.set.have", { x: maskKey(key) })}</p>}
+        {key && <p className="note">{t.t("talk.set")} <a href="#talk">{t.t("talk.open")}</a></p>}
       </form>
       <div className="field">
         <span className="card-label" id="wr-model-l">{t.t("wr.set.model")}</span>

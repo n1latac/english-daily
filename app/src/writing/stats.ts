@@ -5,7 +5,7 @@ import { wordCount } from "./text";
 import type { IssueCategory } from "./types";
 
 export interface WritingStats {
-  /** Texts that were checked in the period. */
+  /** Texts that were checked and conversations that were reviewed in the period. */
   texts: number;
   words: number;
   /** Issues per category. */
@@ -16,7 +16,14 @@ export interface WritingStats {
 export function writingStats(history: History, before: DateKey, days: number): WritingStats {
   const out: WritingStats = { texts: 0, words: 0, counts: { grammar: 0, spelling: 0, style: 0, punctuation: 0 } };
   for (let i = days; i >= 1; i--) {
-    const w = history[addDays(before, -i)]?.writing;
+    const rec = history[addDays(before, -i)];
+    // conversations with the AI partner (P3-1): already counted, by its review
+    if (rec?.talk) {
+      out.texts += rec.talk.texts;
+      out.words += rec.talk.words;
+      for (const c of Object.keys(out.counts) as IssueCategory[]) out.counts[c] += rec.talk.counts[c];
+    }
+    const w = rec?.writing;
     if (!w?.result || !w.checkedText) continue;
     out.texts++;
     out.words += wordCount(w.checkedText);

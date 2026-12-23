@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 
 /** Bottom tabs. Stats live under «План» (a switch at the top of both screens), so four tabs fit a phone. */
 export const VIEWS = ["today", "phrases", "calendar", "plan"] as const;
-/** Screens reachable by hash: the tabs, Stats (inside «План») and Settings (header button), the monthly level check (P3-2) and the in-app starter phrases (#starter, from Today). */
-export const SCREENS = [...VIEWS, "stats", "settings", "recheck", "write", "starter"] as const;
+/** Screens reachable by hash: the tabs, Stats (inside «План») and Settings (header button), the monthly level check (P3-2) and the in-app starter phrases (#starter, from Today), the AI conversation (#talk, #talk/<activity id>). */
+export const SCREENS = [...VIEWS, "stats", "settings", "recheck", "write", "starter", "talk"] as const;
 export type View = (typeof SCREENS)[number];
 
 const read = (): View => {
   const v = location.hash.slice(1) as View;
   // #account is the sign-in page (App.tsx); in a build without accounts it falls back to Settings
   if ((v as string) === "account") return "settings";
+  if (v.startsWith("talk/")) return "talk";
   return SCREENS.includes(v) ? v : "today";
 };
 

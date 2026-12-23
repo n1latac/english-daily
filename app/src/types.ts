@@ -201,8 +201,18 @@ export interface DayRecord {
   phrases?: string;
   /** Text written for the writing check and its result (P3-3). Travels with the day in backups; never in a share link. */
   writing?: WritingRecord;
+  /** Mistakes in the conversations with the AI partner (P3-1): numbers only, the text stays out of the history. */
+  talk?: TalkStats;
   /** ISO time of the last change; lets a merge pick the newer copy of a day (P1-6). */
   updatedAt?: string;
+}
+
+export interface TalkStats {
+  /** Conversations with a review. */
+  texts: number;
+  /** Words the learner wrote or said in them. */
+  words: number;
+  counts: Record<"grammar" | "spelling" | "style" | "punctuation", number>;
 }
 
 export interface WritingRecord {

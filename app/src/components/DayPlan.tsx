@@ -4,6 +4,7 @@ import type { DateKey } from "../types";
 import { useApp } from "../state/context";
 import { useDayView, type DayTask } from "../state/views";
 import Icon from "./Icon";
+import { talkOffered } from "../talk/access";
 import { EASE, play, vibrate } from "./motion";
 import { announce } from "./announce";
 
@@ -62,6 +63,11 @@ function Task({ it, k, editable, canTime, onToggle, onExpand, edit, picking, onP
       {it.inApp && !edit && (
         <a className={`srs-link st-link${it.done ? "" : " has-due"}`} href="#starter" data-testid="starter-open">
           <Icon name="phrases" />{t.t("st.start")}{!it.done && <Icon name="right" className="go" />}
+        </a>
+      )}
+      {canTime && !edit && it.activity?.kind === "speak" && talkOffered() && (
+        <a className={`srs-link${it.done ? "" : " has-due"}`} href={`#talk/${it.activityId}`} data-testid="talk-open">
+          <Icon name="talk" />{t.t("talk.open")}{!it.done && <Icon name="right" className="go" />}
         </a>
       )}
       {it.srs && !edit && (

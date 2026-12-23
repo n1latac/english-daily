@@ -1,7 +1,7 @@
 import type { History, Profile } from "../types";
 import { defaultProfile, newId, PROFILE_VERSION } from "../profile";
 import { keyOf } from "../engine/date";
-import { cleanWriting } from "../writing/record";
+import { cleanTalkStats, cleanWriting } from "../writing/record";
 import { emptyDeck, migrateDeck, type Deck } from "../srs";
 import { AUTH_KEY, SYNC_KEY } from "../sync/config";
 
@@ -40,6 +40,9 @@ export const KEYS = {
   writingPrefs: "english-daily:writing-prefs",
   /** The learner's own Claude API key: this device only, never exported, shared or put in a QR. */
   claudeKey: "english-daily:claude-key",
+  /** The last conversation with the AI partner and its settings (P3-1): this device only, like the key. */
+  talk: "english-daily:talk",
+  talkPrefs: "english-daily:talk-prefs",
 } as const;
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
@@ -78,6 +81,7 @@ export function migrateHistory(raw: unknown): History {
       ...(typeof r.note === "string" ? { note: r.note } : {}),
       ...(typeof r.phrases === "string" ? { phrases: r.phrases } : {}),
       ...(cleanWriting(r.writing) ? { writing: cleanWriting(r.writing) } : {}),
+      ...(cleanTalkStats(r.talk) ? { talk: cleanTalkStats(r.talk) } : {}),
       ...(typeof r.updatedAt === "string" ? { updatedAt: r.updatedAt } : {}),
     };
   }
@@ -174,6 +178,8 @@ export class LocalStorage implements Storage {
     this.kv.removeItem(KEYS.awardsPending);
     this.kv.removeItem(KEYS.writingPrefs);
     this.kv.removeItem(KEYS.claudeKey);
+    this.kv.removeItem(KEYS.talk);
+    this.kv.removeItem(KEYS.talkPrefs);
     this.kv.removeItem(SYNC_KEY);
     this.kv.removeItem(AUTH_KEY);
   }
