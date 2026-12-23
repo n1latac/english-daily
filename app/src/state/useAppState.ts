@@ -10,6 +10,7 @@ import { makeT } from "../i18n";
 import {
   addCard, addCards, answer, editCard, emptyDeck, reconcileDay, removeCard, restoreCard, setPrefs, syncHistory, type Deck,
 } from "../srs";
+import { addTalkStats } from "../writing/record";
 import type { AppState } from "./context";
 
 /** Re-renders at local midnight so "today" moves on in a tab left open. */
@@ -145,6 +146,11 @@ export function useAppState(storage: Storage = defaultStorage()): Boot {
           const rec = { ...(h[k] ?? { done: {}, minutes: 0 }) };
           if (w && w.text.trim()) rec.writing = w; else delete rec.writing;
           return { ...h, [k]: rec };
+        }),
+      addTalk: (k, s) =>
+        updateHistory((h) => {
+          const rec = h[k] ?? { done: {}, minutes: 0 };
+          return { ...h, [k]: { ...rec, talk: addTalkStats(rec.talk, s) } };
         }),
       deck,
       cards: {

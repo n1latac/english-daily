@@ -202,6 +202,8 @@ export function mergeDay(a: DayRecord, b: DayRecord): DayRecord {
   if (note) out.note = note;
   const writing = pickWriting(a.writing, b.writing);
   if (writing) out.writing = writing;
+  const talk = (a.talk?.words ?? 0) >= (b.talk?.words ?? 0) ? a.talk : b.talk;
+  if (talk) out.talk = talk;
   const at = [a.updatedAt, b.updatedAt].filter(Boolean).sort().pop();
   if (at) out.updatedAt = at;
   return out;

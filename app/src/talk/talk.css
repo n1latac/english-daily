@@ -1,0 +1,183 @@
+/* The AI conversation (P3-1), loaded with its screen. The route line carries the talk: the partner on the
+   left track, the learner on the right one. Only transform and opacity move; colours come from the tokens. */
+.tk { --tk-w: 4px; --tk-x: 10px; --tk-line: color-mix(in srgb, var(--c-accent) 40%, var(--c-bg)); max-width: 760px; margin: 0 auto; }
+.tk p { overflow-wrap: anywhere; }
+.tk-head { margin-bottom: var(--sp-5); }
+.tk-head .sub { max-width: 52ch; font-size: var(--fs-body); text-wrap: pretty; }
+
+/* ---------- start: stops on a line ---------- */
+.tk-stops { list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
+.tk-stops li { animation: rise 420ms var(--ease-out) both; animation-delay: calc(60ms + var(--i) * var(--stagger)); }
+.is-first .tk-stops li { animation-name: first-rise; }
+.tk-stops button { position: relative; display: grid; grid-template-columns: 24px 1fr 16px; gap: var(--sp-4); align-items: center; width: 100%; padding: 14px var(--sp-3) 14px 0; transition: transform var(--t-tap) var(--ease-out); }
+.tk-stops button::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: var(--tk-w); background: var(--tk-line); }
+.tk-stops li:first-child button::before { top: 50%; }
+.tk-stops li:last-child button::before { bottom: 50%; }
+.tk-stops i { position: relative; justify-self: center; width: 16px; height: 16px; border-radius: 50%; background: var(--c-bg); box-shadow: inset 0 0 0 3.5px var(--c-accent); transition: transform var(--t-mid) var(--ease-pop); }
+.tk-stops .is-first-stop i { width: 24px; height: 24px; background: var(--c-accent); box-shadow: inset 0 0 0 5px var(--c-accent), inset 0 0 0 12px var(--c-bg); }
+.tk-stops b { display: block; font: 600 var(--fs-title)/1.25 var(--f-serif); letter-spacing: -.01em; }
+.tk-stops .is-first-stop b { font-size: 26px; letter-spacing: -.02em; }
+.tk-stops small { display: block; margin-top: 2px; font-size: var(--fs-small); color: var(--c-ink-2); }
+.tk-stops svg { width: 16px; height: 16px; color: var(--c-ink-2); transition: transform var(--t-fast) var(--ease-out); }
+.tk-stops button:active:not(:disabled) { transform: scale(.985); }
+.tk-stops button:disabled { cursor: default; opacity: .45; }
+@media (hover: hover) { .tk-stops button:hover:not(:disabled) i { transform: scale(1.25); } .tk-stops button:hover:not(:disabled) svg { transform: translateX(4px); } }
+.tk-foot { display: grid; gap: var(--sp-4); justify-items: start; margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--c-line); }
+.tk-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-weight: 600; font-size: var(--fs-small); }
+.tk-dots { display: inline-flex; gap: 5px; }
+.tk-dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c-line); }
+.tk-dots .on { background: var(--c-accent); box-shadow: none; }
+.tk-about { margin: 0; max-width: 62ch; font-size: 13px; line-height: 1.5; color: var(--c-ink-2); text-wrap: pretty; }
+
+/* ---------- not available, errors, the learner's key ---------- */
+.tk-gate, .tk-fix { display: grid; gap: var(--sp-3); justify-items: start; margin-bottom: var(--sp-5); animation: rise var(--t-mid) var(--ease-out) both; }
+.is-first .tk-gate { animation-name: first-rise; }
+.tk-gate { padding: var(--sp-5); }
+.tk-gate p, .tk-fix p { margin: 0; max-width: 56ch; text-wrap: pretty; }
+.tk-fix { padding: var(--sp-4); border-radius: var(--r-l); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); }
+.tk-fix > p { font-weight: 600; }
+.tk-key { display: grid; gap: var(--sp-2); width: 100%; }
+.tk-gate .tk-key, .tk-fix .tk-key { padding-top: var(--sp-4); border-top: 1px solid var(--c-line); }
+.tk-key h3 { margin: 0; font: 600 17px/1.3 var(--f-serif); }
+.tk-key p { font-size: var(--fs-small); color: var(--c-ink-2); font-weight: 400; }
+.tk-key label { font-size: 13px; font-weight: 700; color: var(--c-ink-2); }
+.tk-key-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tk-key input { flex: 1 1 200px; min-height: var(--tap); padding: 0 var(--sp-3); font: 400 16px/1.4 var(--f-ui); color: var(--c-ink); background: var(--c-bg); border: 0; border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--c-line); }
+.tk-key input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--c-accent); }
+.tk-out { display: inline-flex; align-items: center; justify-self: start; gap: 6px; min-height: var(--tap); font-size: var(--fs-small); font-weight: 600; }
+.tk-out svg { width: 12px; height: 12px; }
+
+/* ---------- the conversation ---------- */
+.tk.is-stage { display: flex; flex-direction: column; min-height: calc(100dvh - 190px - var(--safe-b)); }
+.tk-bar { position: sticky; z-index: 3; top: 0; padding: max(6px, var(--safe-t)) 0 14px; background: linear-gradient(var(--c-bg) 82%, transparent); }
+.tk-bar-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.tk-bar h1 { margin: 0; font: 600 20px/1.2 var(--f-serif); letter-spacing: -.015em; }
+.tk-prog { position: relative; display: flex; justify-content: space-between; align-items: center; height: 16px; margin-top: 10px; }
+.tk-prog::before, .tk-prog::after { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 4px; border-radius: 2px; background: var(--c-track); }
+.tk-prog::after { background: var(--c-accent); transform: scaleX(var(--p)); transform-origin: left; transition: transform var(--t-line) var(--ease-line); }
+.tk-prog i { position: relative; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--c-bg); box-shadow: inset 0 0 0 3px var(--c-track); transition: box-shadow var(--t-mid) 200ms, background-color var(--t-mid) 200ms; }
+.tk-prog .on { background: var(--c-accent); box-shadow: inset 0 0 0 3px var(--c-accent); animation: tk-stop 420ms var(--ease-pop) 260ms backwards; }
+.tk-prog .at { box-shadow: inset 0 0 0 3px var(--c-here); }
+@keyframes tk-stop { from { transform: scale(.4); } }
+
+.tk-lines { list-style: none; margin: auto 0 0; padding: var(--sp-4) 0 var(--sp-3); }
+.tk-line { display: grid; }
+.tk-say { position: relative; display: flex; align-items: flex-start; gap: var(--sp-1); min-height: 28px; }
+.tk-say::before { content: ""; position: absolute; top: 0; bottom: 0; width: var(--tk-w); border-radius: 2px; background: var(--tk-line); }
+.tk-say::after { content: ""; position: absolute; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--c-bg); box-shadow: inset 0 0 0 3.5px var(--tk-line); }
+.tk-say p { margin: 0; }
+.is-ai .tk-say { padding: 2px 8% 2px 34px; }
+.is-ai .tk-say::before { left: calc(var(--tk-x) - 2px); }
+.is-ai .tk-say::after { left: calc(var(--tk-x) - 7px); }
+.is-me .tk-say { justify-content: flex-end; padding: 2px 34px 2px 14%; }
+.is-me .tk-say::before { right: calc(var(--tk-x) - 2px); }
+.is-me .tk-say::after { right: calc(var(--tk-x) - 7px); background: var(--tk-line); }
+.is-ai p { font: 500 17px/1.45 var(--f-serif); color: var(--c-ink-2); }
+.is-me p { padding: 7px 14px; border-radius: var(--r-l); background: var(--c-surface); white-space: pre-line; }
+/* the line being answered now: large, on the live part of the route */
+.is-ai.is-now { --tk-line: var(--c-accent); }
+.is-ai.is-now p { font-size: clamp(21px, 5.6vw, 27px); line-height: 1.32; letter-spacing: -.012em; color: var(--c-ink); text-wrap: pretty; }
+.is-ai.is-now .tk-say::after { top: 9px; width: 18px; height: 18px; left: calc(var(--tk-x) - 9px); box-shadow: inset 0 0 0 4.5px var(--c-accent); }
+.tk-cross { display: block; height: 36px; margin: 0 var(--tk-x); }
+.tk-cross svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tk-cross path { fill: none; stroke: var(--tk-line); stroke-width: 4px; stroke-linecap: round; }
+.tk-sound { flex: none; margin-top: -2px; }
+.tk-sound.is-on svg { animation: breathe 900ms var(--ease-out) infinite alternate; }
+
+/* coming in: the line runs down to its stop, then the words rise */
+.is-new .tk-cross, .is-wait .tk-cross { transform-origin: top; animation: tk-down 260ms var(--ease-line) backwards; }
+.is-new .tk-say::before { transform-origin: top; animation: tk-down 380ms var(--ease-line) 180ms backwards; }
+.is-new .tk-say::after { animation: pop 420ms var(--ease-pop) 200ms backwards; }
+.is-me.is-new p { transform-origin: 100% 100%; animation: tk-mine 380ms var(--ease-out) backwards; }
+.is-ai.is-new .tk-sound { animation: fade var(--t-mid) 600ms backwards; }
+.is-ai p span { display: inline-block; white-space: pre; animation: tk-word 360ms var(--ease-out) calc(140ms + var(--d)) backwards; }
+@keyframes tk-down { from { transform: scaleY(0); } }
+@keyframes tk-mine { from { opacity: 0; transform: translateY(28px) scale(.94); } }
+@keyframes tk-word { from { opacity: 0; transform: translateY(9px); } }
+
+/* thinking: the line waves. 160 units hold four periods, the window shows two and moves by one */
+.tk-wave { display: block; width: 92px; height: 24px; overflow: hidden; border-radius: 12px; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); }
+.tk-wave svg { display: block; width: 160px; height: 24px; animation: tk-wave 900ms linear infinite; }
+.tk-wave path { fill: none; stroke: var(--c-accent); stroke-width: 4; stroke-linecap: round; }
+@keyframes tk-wave { to { transform: translateX(-40px); } }
+.is-wait { --tk-line: var(--c-accent); }
+.is-wait .tk-say { padding-left: var(--tk-x); }
+.is-wait .tk-say::before { display: none; }
+
+.tk-foot-stage { position: sticky; z-index: 3; bottom: calc(62px + var(--safe-b)); padding: var(--sp-3) 0 var(--sp-3); background: linear-gradient(transparent, var(--c-bg) 14px); }
+.tk-foot-stage .tk-fix { margin: 0; }
+.tk-form { display: grid; gap: var(--sp-2); animation: rise var(--t-mid) var(--ease-out) both; }
+.tk-help { justify-self: start; }
+.tk-hints { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tk-hints .pill { height: auto; padding-block: 7px; white-space: normal; font: 500 15px/1.3 var(--f-serif); animation: rise var(--t-mid) var(--ease-out) backwards; animation-delay: calc(var(--i) * 60ms); }
+.tk-input { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 28px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); transition: box-shadow var(--t-fast); }
+.tk-input:focus-within, .tk-input.is-on { box-shadow: inset 0 0 0 2px var(--c-accent); }
+/* the box grows with its text: a hidden copy sets the height */
+.tk-grow { flex: 1; display: grid; max-height: 168px; overflow-y: auto; }
+.tk-grow::after { content: attr(data-text); visibility: hidden; white-space: pre-wrap; }
+.tk-grow::after, .tk-grow textarea { grid-area: 1 / 1; padding: 10px 4px 10px 12px; font: 400 16px/1.5 var(--f-ui); overflow-wrap: anywhere; }
+.tk-grow textarea { width: 100%; resize: none; overflow: hidden; border: 0; outline: none; background: none; color: var(--c-ink); }
+.tk-grow textarea::placeholder { color: var(--c-ink-2); opacity: 1; }
+.tk-btn { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--c-ink-2); transition: transform var(--t-tap) var(--ease-out), background-color var(--t-fast), color var(--t-fast); }
+.tk-btn svg { width: 24px; height: 24px; }
+.tk-btn:active { transform: scale(.9); }
+.tk-send { background: var(--c-accent); color: var(--c-on-accent); }
+.tk-send:disabled { background: var(--c-track); color: var(--c-ink-2); cursor: default; transform: none; }
+.tk-mic[aria-pressed="true"] { color: var(--c-accent); background: var(--c-accent-soft); }
+.tk-mic[aria-pressed="true"] svg { animation: breathe 700ms var(--ease-out) infinite alternate; }
+.tk-count { justify-self: end; margin-right: 58px; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; color: var(--c-ink-2); }
+.tk-ask { display: grid; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-l); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); animation: rise var(--t-mid) var(--ease-out) both; }
+.tk-ask p, .tk-mic-err { margin: 0; font-size: var(--fs-small); }
+.tk-mic-err { font-weight: 600; }
+.tk-end { display: grid; justify-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; text-align: center; animation: rise var(--t-mid) var(--ease-out) both; }
+.tk-end p { margin: 0; font: 600 18px/1.3 var(--f-serif); }
+
+/* ---------- the review ---------- */
+.tk.is-review { max-width: 1000px; }
+.tk-marked { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 var(--sp-4); font-weight: 600; animation: rise 420ms var(--ease-out) both; }
+.tk-marked i { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c-accent); color: var(--c-on-accent); animation: pop 420ms var(--ease-pop) 160ms backwards; }
+.tk-marked svg { width: 14px; height: 14px; }
+.tk-cols, .tk-col { display: grid; gap: var(--sp-5); align-content: start; }
+.tk h2 { margin: 0; font: 600 22px/1.2 var(--f-serif); letter-spacing: -.015em; }
+.tk-good { padding: var(--sp-5); border-radius: var(--r-l); background: var(--c-accent); color: var(--c-on-accent); animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+.tk-good h2 { font: 700 13px/1.3 var(--f-ui); letter-spacing: .02em; }
+.tk-good p { margin: 8px 0 0; font: 500 19px/1.4 var(--f-serif); text-wrap: pretty; }
+.tk-fixes ol { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
+/* each correction is a detour: from a hollow stop to a full one */
+.tk-fixes li { position: relative; padding: 0 0 var(--sp-6) 34px; animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 70ms); }
+.tk-fixes li::before { content: ""; position: absolute; left: 8px; top: 34px; bottom: -4px; width: var(--tk-w); background: var(--tk-line); }
+.tk-fixes li:last-child { padding-bottom: 0; }
+.tk-fixes li:last-child::before { display: none; }
+.tk-cat { display: block; font-size: var(--fs-caption); font-weight: 600; color: var(--c-ink-2); }
+.tk-said, .tk-better { position: relative; margin: 4px 0 0; }
+.tk-said { color: var(--c-ink-2); }
+.tk-said del { text-decoration-thickness: 1.5px; text-decoration-color: var(--c-here); }
+.tk-better { font: 600 20px/1.35 var(--f-serif); letter-spacing: -.01em; }
+.tk-said::before, .tk-better::before { content: ""; position: absolute; z-index: 1; border-radius: 50%; background: var(--c-bg); }
+.tk-said::before { left: -31px; top: 5px; width: 14px; height: 14px; box-shadow: inset 0 0 0 3px var(--c-ink-2); }
+.tk-better::before { left: -33px; top: 5px; width: 18px; height: 18px; background: var(--c-accent); animation: pop 420ms var(--ease-pop) backwards; animation-delay: calc(var(--i) * 70ms + 220ms); }
+.tk-why { margin: 4px 0 0; font-size: var(--fs-small); color: var(--c-ink-2); text-wrap: pretty; }
+.tk-phrases { display: grid; gap: var(--sp-3); justify-items: start; padding: var(--sp-5); animation: rise 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+.tk-phrases .note { margin: 0; }
+.tk-phrases ul { list-style: none; margin: 0; padding: 0; width: 100%; }
+.tk-phrases li + li { border-top: 1px solid var(--c-line); }
+.tk-phrases li button { display: grid; grid-template-columns: 32px 1fr; gap: var(--sp-3); align-items: center; width: 100%; min-height: 56px; padding: var(--sp-2) 0; transition: transform var(--t-tap) var(--ease-out); }
+.tk-phrases li button:active:not(:disabled) { transform: scale(.98); }
+.tk-phrases li button:disabled { cursor: default; color: inherit; }
+.tk-phrases li i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c-accent); color: var(--c-accent); }
+.tk-phrases li .is-in i { background: var(--c-accent); color: var(--c-on-accent); animation: tk-stop 420ms var(--ease-pop); }
+.tk-phrases li svg { width: 14px; height: 14px; }
+.tk-phrases b { display: block; font: 600 17px/1.3 var(--f-serif); }
+.tk-phrases small { display: block; font-size: var(--fs-small); color: var(--c-ink-2); }
+.tk-next { margin-top: var(--sp-6); }
+.tk-all { margin-top: var(--sp-5); border-top: 1px solid var(--c-line); max-width: 760px; }
+.tk-all summary { display: flex; align-items: center; min-height: 52px; font-weight: 600; cursor: pointer; }
+.tk-lines.is-old { padding-top: 0; }
+.tk-lines.is-old .is-me p { background: var(--c-surface); }
+
+@media (min-width: 900px) {
+  .tk.is-stage { min-height: calc(100dvh - 150px); }
+  .tk-foot-stage { bottom: 0; padding-bottom: var(--sp-5); }
+  .tk-cols { grid-template-columns: 1.25fr 1fr; gap: var(--sp-8); }
+}
+@media (prefers-reduced-motion: reduce) { .tk-wave svg { animation: none !important; } }
