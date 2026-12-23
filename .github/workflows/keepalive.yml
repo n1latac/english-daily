@@ -1,0 +1,51 @@
+name: Keep Supabase awake
+
+# Every two days, call public.ping() (supabase/migrations/0002_ping.sql) so the free
+# Supabase project is not paused for inactivity. Manual run: Actions → this workflow → Run workflow.
+# Only the public URL and publishable key are used (read from app/.env.production);
+# no secret or service_role key is ever needed or stored here.
+
+on:
+  schedule:
+    - cron: '17 3 */2 * *'
+  workflow_dispatch:
+
+# Least privilege: nothing at the top level, and the job may only read the repository.
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ping the database
+        shell: bash
+        run: |
+          set -euo pipefail
+          env_file=app/.env.production
+          url=$(sed -n 's/^VITE_SUPABASE_URL=//p' "$env_file" | tr -d '\r')
+          key=$(sed -n 's/^VITE_SUPABASE_PUBLISHABLE_KEY=//p' "$env_file" | tr -d '\r')
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "::error title=Keep-alive not configured::VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY is missing in $env_file"
+            exit 1
+          fi
+          body=$(mktemp)
+          code=000
+          for attempt in 1 2 3 4; do
+            code=$(curl -sS -o "$body" -w '%{http_code}' --max-time 30 \
+              -X POST "$url/rest/v1/rpc/ping" \
+              -H "apikey: $key" \
+              -H "Content-Type: application/json" \
+              -d '{}' || true)
+            if [ "$code" = "200" ]; then
+              echo "Supabase answered 200 on attempt $attempt: $(head -c 200 "$body")"
+              exit 0
+            fi
+            echo "Attempt $attempt failed: HTTP $code $(head -c 300 "$body")"
+            if [ "$attempt" -lt 4 ]; then sleep $((attempt * 15)); fi
+          done
+          echo "::error title=Supabase keep-alive failed::Last answer HTTP $code after 4 attempts. If the project is paused, restore it in the Supabase dashboard (supabase/README.md)."
+          exit 1
