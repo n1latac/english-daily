@@ -202,6 +202,8 @@ label.is-on .ln-task-t { color: var(--c-ink-2); }
 /* ---------- конфиденциальность ---------- */
 .prv { max-width: 720px; padding: 22px 0 40px; animation: first-in 560ms var(--ease-out) backwards; }
 .prv-back { display: inline-flex; align-items: center; min-height: var(--tap); margin-bottom: 8px; color: var(--c-ink-2); text-decoration: none; font-weight: 500; }
+/* one long word («Конфиденциальность») has to fit a phone */
+.prv .ln-h2 { font-size: clamp(24px, 7.7vw, 56px); }
 .prv .ln-lead { max-width: 48ch; }
 .prv-list { position: relative; margin: 30px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; }
 .prv-list::before { content: ""; position: absolute; left: 8px; top: 12px; bottom: 12px; width: 4px; border-radius: 4px; background: var(--c-track); }

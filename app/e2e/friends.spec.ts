@@ -34,9 +34,10 @@ test("an invite on a new device survives the sign-in and the setup, and both see
   // the link in that email carries the invite too: it may open in another browser
   expect(server.otp[0].redirect).toContain(`?invite=${token}`);
 
-  // a new learner: the account is empty, the setup comes first, then the invite again
-  await page.getByRole("link", { name: "К настройке" }).click();
-  await page.getByTestId("ob-skip").click();
+  // a new learner: the account is empty, and the one button leads to the invite; the setup comes after it
+  await expect(page.getByTestId("acc-arrived")).toContainText("Осталось принять приглашение");
+  await expect(page.getByRole("link", { name: "К настройке" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Открыть приглашение" }).click();
   await expect(inv).toBeVisible();
   await inv.getByTestId("fr-name").fill("me@example.com");
   await inv.getByTestId("inv-accept").click();
@@ -45,7 +46,11 @@ test("an invite on a new device survives the sign-in and the setup, and both see
   await inv.getByTestId("inv-accept").click();
   await expect(inv).toHaveAttribute("data-status", "done");
   await expect(inv.getByRole("heading", { level: 1 })).toHaveText("Теперь вы вместе!");
+  await expect(inv.getByTestId("inv-go")).toHaveText("Составить свой план");
   await inv.getByTestId("inv-go").click();
+  await page.getByTestId("ob-skip").click();
+  await expect(page.getByTestId("screen-today")).toBeVisible();
+  await openFriends(page);
 
   const friend = page.getByTestId("fr-friend");
   await expect(friend).toHaveCount(1);
@@ -64,12 +69,138 @@ test("an invite on a new device survives the sign-in and the setup, and both see
   await expect(page.getByTestId("screen-today")).toBeVisible();
 });
 
+const LEARNER = { version: 1, id: "cloud", uiLang: "ru", level: "B1", targetLevel: "B2", goals: [], interests: [], minutesPerDay: 30, schedule: [1, 2, 3, 4, 5], weekendStyle: "off", startDate: "2026-11-01", tools: [] };
+/** Opens an invite and goes to the sign-in page, which says why it is there. */
+async function toSignIn(page: Page, token: string) {
+  await page.goto(`./#/i/${token}`);
+  await page.getByTestId("inv-signin").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Приглашение ждёт тебя");
+}
+const askMail = async (page: Page) => {
+  await page.getByTestId("acc-email").fill("new@example.com");
+  await page.getByTestId("acc-send").click();
+  await expect(page.getByTestId("acc-code")).toBeVisible();
+};
+
+test("the emailed link, whole way round: another browser, then the same link again", async ({ page, context, browser }) => {
+  const server = new FriendsServer();
+  server.add(ANNA, { name: "Аня" });
+  const token = server.invite(ANNA);
+  await prepare(context, server, ME, false);
+  await toSignIn(page, token);
+  await askMail(page);
+
+  // a browser that has never seen the invite
+  const theirs = await browser.newContext({ locale: "ru-RU", timezoneId: "UTC", baseURL: new URL(".", page.url()).href });
+  await muteSpeech(theirs);
+  await prepare(theirs, server, ME, false);
+  const p2 = await theirs.newPage();
+  await p2.clock.setFixedTime(at(TODAY));
+  await p2.goto(server.emailLink());
+  await expect(p2.getByTestId("acc-go")).toHaveText("Открыть приглашение");
+  expect(p2.url()).toMatch(/\/english-daily\/#account$/);
+  await p2.getByTestId("acc-go").click();
+  await p2.getByTestId("fr-name").fill("Влад");
+  await p2.getByTestId("inv-accept").click();
+  await expect(p2.getByTestId("invite-page")).toHaveAttribute("data-status", "done");
+  expect(server.links.size).toBe(1);
+  await theirs.close();
+
+  // the first browser opens the used link: what happened, that the invite still waits, and a way on
+  await page.goto(server.emailLink());
+  await expect(page.getByTestId("acc-note")).toContainText("Ссылка из письма устарела");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Приглашение ждёт тебя");
+  await askMail(page);
+  await page.getByTestId("acc-code").fill(CODE);
+  await page.getByTestId("acc-go").click();
+  await expect(page.getByTestId("invite-page")).toHaveAttribute("data-status", "already");
+});
+
+test("the emailed link in another tab: the tab with the code follows, and both lead to the invite", async ({ page, context }) => {
+  const server = new FriendsServer();
+  server.add(ANNA, { name: "Аня" });
+  const token = server.invite(ANNA);
+  await prepare(context, server, ME, false);
+  server.profiles.set(ME, LEARNER);
+  await toSignIn(page, token);
+  await askMail(page);
+  const p2 = await context.newPage();
+  await p2.clock.setFixedTime(at(TODAY));
+  await p2.goto(server.emailLink());
+  await expect(p2.getByTestId("acc-go")).toHaveAttribute("href", `#/i/${token}`);
+  await expect(page.getByTestId("acc-go")).toHaveAttribute("href", `#/i/${token}`);
+  await p2.close();
+  await page.getByTestId("acc-go").click();
+  await expect(page.getByTestId("invite-page")).toHaveAttribute("data-status", "ok");
+});
+
+test("Google: cancelled, then signed in, with another plan in the cloud; the invite waits through it all", async ({ page, context }) => {
+  const server = new FriendsServer();
+  server.add(ANNA, { name: "Аня" });
+  const token = server.invite(ANNA);
+  await prepare(context, server, ME, false);
+  server.profiles.set(ME, LEARNER);
+  await skipOnboarding(page);
+  await toSignIn(page, token);
+  server.google = "denied";
+  await page.getByTestId("acc-google").click();
+  await expect(page.getByTestId("acc-note")).toContainText("Вход не завершился");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Приглашение ждёт тебя");
+  server.google = "ok";
+  await page.getByTestId("acc-google").click();
+  await page.getByTestId("acc-choice-local").click();
+  await expect(page.getByTestId("acc-go")).toHaveText("Открыть приглашение");
+  await page.getByTestId("acc-go").click();
+  await page.getByTestId("fr-name").fill("Влад");
+  await page.getByTestId("inv-accept").click();
+  await page.getByTestId("inv-go").click();
+  await expect(page.getByTestId("fr-friend")).toContainText("Аня");
+  // done with: today opens as today, not as the invite
+  await page.goto("./#today");
+  await expect(page.getByTestId("screen-today")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("screen-today")).toBeVisible();
+});
+
+test("an iPhone: copying that is refused says so; the installed app takes a pasted link", async ({ page, context }) => {
+  const server = new FriendsServer();
+  server.add(ANNA, { name: "Аня" }); server.add(ME, { name: "Влад" });
+  const token = server.invite(ANNA);
+  await prepare(context, server, ME, true);
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15" });
+    Object.defineProperty(navigator, "standalone", { get: () => true });
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    const w = window as unknown as { copyOk: boolean };
+    w.copyOk = false;
+    navigator.clipboard.writeText = async () => { if (!w.copyOk) throw new DOMException("no", "NotAllowedError"); };
+    document.execCommand = () => false;
+  });
+  await skipOnboarding(page);
+  await openFriends(page);
+  await page.getByTestId("fr-invite-open").click();
+  await page.getByTestId("fr-copy").click();
+  await expect(page.getByTestId("fr-invite").getByRole("alert")).toContainText("Ссылка выделена");
+  expect(await page.getByTestId("fr-link").evaluate((e: HTMLInputElement) => e.selectionEnd! - e.selectionStart! === e.value.length)).toBe(true);
+  await page.evaluate(() => { (window as unknown as { copyOk: boolean }).copyOk = true; });
+  await page.getByTestId("fr-copy").click();
+  await expect(page.getByTestId("fr-invite").getByRole("alert")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const paste = page.getByTestId("fr-paste");
+  await paste.getByTestId("fr-paste-in").fill("https://example.com/");
+  await paste.getByRole("button").click();
+  await expect(paste.getByRole("alert")).toContainText("нет приглашения");
+  await paste.getByTestId("fr-paste-in").fill(`Давай вместе https://n1latac.github.io/english-daily/#/i/${token}`);
+  await paste.getByRole("button").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Аня зовёт учить английский вместе");
+});
+
 test("the link from the email opens in another browser: the invite is there", async ({ page, context }) => {
   const server = new FriendsServer();
   server.add(ANNA, { name: "Аня" });
   const token = server.invite(ANNA);
   await prepare(context, server, ME, false);
-  server.profiles.set(ME, { version: 1, id: "cloud", uiLang: "ru", level: "B1", targetLevel: "B2", goals: [], interests: [], minutesPerDay: 30, schedule: [1, 2, 3, 4, 5], weekendStyle: "off", startDate: "2026-11-01", tools: [] });
+  server.profiles.set(ME, LEARNER);
   const s = server.session(ME);
   await page.goto(`./?invite=${token}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer&type=magiclink`);
   expect(page.url()).not.toContain("invite=");
@@ -115,6 +246,10 @@ test("off by default: what friends will see comes first; then a link, copied and
   await expect(page.getByTestId("fr-invite")).toContainText("Действует до 23 декабря");
   const token = (await link.inputValue()).split("/").at(-1)!;
   expect(server.invites.get(token)?.state).toBe("ok");
+  // the learner's days went up before the first look at the list: no «quiet for now» in between
+  const order = server.calls.map((c) => c.fn), named = order.indexOf("save_name");
+  expect(order.slice(named).indexOf("publish")).toBeGreaterThan(0);
+  expect(order.slice(named).indexOf("publish")).toBeLessThan(order.slice(named).indexOf("overview"));
   await page.getByTestId("fr-revoke").click();
   await expect(page.getByTestId("fr-invite")).toHaveCount(0);
   expect(server.invites.get(token)?.state).toBe("gone");
@@ -266,4 +401,11 @@ test("the flag is off: no button, no screen, an invite link just opens the app",
   await expect(page.getByTestId("friends")).toBeVisible();
   await page.goto("./#friends-off");
   await expect(page.getByTestId("nav-friends")).toHaveCount(0);
+});
+
+test("the privacy title is one long word and still fits a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./#privacy");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Конфиденциальность");
+  await noSideScroll(page);
 });

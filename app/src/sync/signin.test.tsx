@@ -104,7 +104,7 @@ describe("sign-in steps", () => {
     fireEvent.change(screen.getByTestId("acc-code"), { target: { value: "123456" } });
     await waitFor(() => expect(eng.verifyCode).toHaveBeenCalledWith("me@example.com", "123456"));
     expect(await screen.findByTestId("acc-arrived", {}, { timeout: 5000 })).toBeTruthy();
-    expect(screen.getByText("Ты на маршруте!")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ты на маршруте!" })).toBeTruthy();
   });
 
   it("a wrong code is cleared and explained; «change email» goes back", async () => {

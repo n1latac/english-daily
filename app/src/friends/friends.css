@@ -135,6 +135,12 @@
 .fr-me .fr-row { padding: 8px 0 0; }
 .fr-edit { display: grid; gap: 12px; margin-top: 12px; animation: rise var(--t-mid) var(--ease-out) both; }
 
+.fr-paste { display: grid; gap: 12px; margin-top: 16px; }
+.fr-paste .pill { justify-self: start; }
+.fr-app { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r-m); background: var(--c-bg); }
+.fr-app .note { margin: 0; }
+.fr-app .link { justify-self: start; padding: 0; }
+
 /* ---------- fields, notes, questions, sheets ---------- */
 .fr-field { display: grid; gap: 6px; }
 .fr-field > :is(label, span) { font-size: 13px; font-weight: 700; color: var(--c-ink-2); }

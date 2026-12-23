@@ -4,6 +4,7 @@ import Sheet from "../components/Sheet";
 import { addDays, mondayOf } from "../engine";
 import type { DateKey } from "../types";
 import { api, type Fail } from "./api";
+import { canShare, copyText, shareLink } from "./copy";
 import { act, linkFor, makeLink, useLive } from "./live";
 import { failText, goodName, NameField, reasonOf, Sure, tidy, v } from "./parts";
 import type { FrT } from "./strings";
@@ -30,17 +31,21 @@ export function InviteSheet({ t, open, group, date, onClose, notify }: {
     try { await makeLink(id); } catch (e) { setFail(reasonOf(e)); } finally { making.current = false; setBusy(false); }
   };
   const [closing, setClosing] = useState(false);
+  /** Copying was refused: the link is selected, to be copied by hand. */
+  const [stuck, setStuck] = useState(false);
   useEffect(() => {
-    if (!open) { setFail(null); setClosing(false); return; }
+    if (!open) { setFail(null); setClosing(false); setStuck(false); return; }
     if (!link && !other && !closing) void make();
   }, [open, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const url = link ? inviteUrl(link.token) : "";
   const copy = async () => {
-    try { await navigator.clipboard.writeText(url); } catch { field.current?.select(); document.execCommand("copy"); }
-    notify(t("inv.copied"));
+    const ok = await copyText(url);
+    setStuck(!ok);
+    if (ok) notify(t("inv.copied"));
+    else { field.current?.focus(); field.current?.setSelectionRange(0, url.length); }
   };
-  const canShare = typeof navigator !== "undefined" && "share" in navigator;
+  const share = canShare();
   const revoke = async () => {
     setClosing(true); setBusy(true);
     try { await act(() => api.revoke(id)); notify(t("inv.revoked")); onClose(); } catch (e) { setFail(reasonOf(e)); setClosing(false); } finally { setBusy(false); }
@@ -55,9 +60,10 @@ export function InviteSheet({ t, open, group, date, onClose, notify }: {
               <input ref={field} readOnly value={url} data-testid="fr-link" onFocus={(e) => e.currentTarget.select()} />
             </label>
             <div className="fr-two">
-              {canShare && <button type="button" className="pill is-primary" onClick={() => void navigator.share({ text: t("inv.text"), url }).catch(() => {})}>{t("inv.share")}</button>}
-              <button type="button" className={`pill${canShare ? "" : " is-primary"}`} data-testid="fr-copy" onClick={() => void copy()}>{t("inv.copy")}</button>
+              {share && <button type="button" className="pill is-primary" data-testid="fr-share" onClick={() => void shareLink(t("inv.text"), url).then((ok) => { if (!ok) void copy(); })}>{t("inv.share")}</button>}
+              <button type="button" className={`pill${share ? "" : " is-primary"}`} data-testid="fr-copy" onClick={() => void copy()}>{t("inv.copy")}</button>
             </div>
+            {stuck && <p className="fr-err" role="alert">{t("inv.byHand")}</p>}
             <p className="note">{t(group ? "inv.tillGroup" : "inv.till", { date: date(link.expires), n: 10 })}</p>
             <button type="button" className="link" data-testid="fr-revoke" disabled={busy} onClick={() => void revoke()}>{t("inv.revoke")}</button>
           </>

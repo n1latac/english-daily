@@ -73,10 +73,10 @@ export async function verifyCode(email: string, token: string): Promise<AuthFail
   } catch (e) { return authFail(e as Error) ?? { kind: "net" }; }
 }
 
-/** Leaves for Google; it comes back to returnUrl() with the tokens in the #hash, like the email link. */
+/** Leaves for Google; it comes back to returnUrl() with the tokens in the #hash (and a waiting invite), like the email link. */
 export async function signInGoogle(): Promise<AuthFail | null> {
   try {
-    const { error } = await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnUrl() } });
+    const { error } = await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnUrl() + inviteQuery() } });
     return authFail(error);
   } catch (e) { return authFail(e as Error) ?? { kind: "net" }; }
 }

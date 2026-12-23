@@ -6,7 +6,7 @@ import { keyOf } from "../engine/date";
 import { consumeReturn, sendCode, signInGoogle, supabase, verifyCode as verify, type AuthFail } from "./client";
 import { supabaseRemote } from "./remote";
 import { syncOnce, type ProfileChoice } from "./sync";
-import { resetSyncStatus, setSyncStatus } from "./status";
+import { getSyncStatus, resetSyncStatus, setSyncStatus } from "./status";
 import { SYNC_KEY } from "./config";
 
 /** Event the app listens to (state/useAppState.ts): stored data changed under it. */
@@ -89,7 +89,12 @@ async function boot() {
   if (ret && !ret.ok) setSyncStatus({ state: "off", error: `link:${ret.error}` });
   if (started) { if (ret?.ok) await syncNow(); return; }
   const { data } = await supabase().auth.getSession();
-  if (!data.session) { if (!ret || ret.ok) resetSyncStatus(); return; }
+  if (!data.session) {
+    // main.tsx and the sign-in page both start the engine on a return: the later start finds the tokens
+    // already taken, and must leave the error of the first one on the screen
+    if (ret?.ok || !getSyncStatus().error?.startsWith("link:")) resetSyncStatus();
+    return;
+  }
   started = true;
   setSyncStatus({ state: "syncing", email: data.session.user.email, error: undefined });
   onLocalWrite(() => schedule());

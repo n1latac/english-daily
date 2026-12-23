@@ -43,7 +43,7 @@ export function setPending(to: string | null, now = Date.now()) { write(PENDING_
 export function getPending(now = Date.now()): string | null {
   try {
     const p = JSON.parse(read(PENDING_KEY) ?? "null");
-    return p && (p.to === "#friends" || inviteToken(p.to)) && now - p.at < PENDING_MS ? p.to : null;
+    return p && ((FRIENDS_ENABLED && p.to === "#friends") || inviteToken(p.to)) && now - p.at < PENDING_MS ? p.to : null;
   } catch { return null; }
 }
 
