@@ -12,7 +12,8 @@ import { defineConfig, devices } from "@playwright/test";
  * "Page.overrideSetting: Unknown setting: PushAPIEnabled" (browserContext.newPage). So WebKit stays
  * off until a run of it is green on a supported OS.
  */
-const PORT = 4173;
+// E2E_PORT: another port when 4173 is busy (a second checkout), so its build is not tested by mistake
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 // the sub-folder the build was made for (CI passes the Pages one); "/english-daily/" by default
 const BASE = `/${(process.env.BASE_PATH ?? "/english-daily/").replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
 const only = (process.env.E2E_PROJECTS ?? "chromium,mobile").split(",").map((s) => s.trim()).filter(Boolean);

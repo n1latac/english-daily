@@ -1,6 +1,7 @@
 // supabase-js, created on first use. Only lazy chunks import this file.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { AUTH_KEY, RETURN_KEY, SUPABASE_KEY, SUPABASE_URL } from "./config";
+import { inviteQuery } from "../friends/config";
 
 let client: SupabaseClient | null = null;
 
@@ -59,7 +60,7 @@ export function authFail(e: { status?: number; code?: string; message?: string; 
 /** Sends the email with a 6-digit code (and the old-style link, which still works). */
 export async function sendCode(email: string): Promise<AuthFail | null> {
   try {
-    const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: returnUrl(), shouldCreateUser: true } });
+    const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: returnUrl() + inviteQuery(), shouldCreateUser: true } });
     return authFail(error);
   } catch (e) { return authFail(e as Error) ?? { kind: "net" }; }
 }
