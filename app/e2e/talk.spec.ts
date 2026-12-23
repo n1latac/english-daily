@@ -210,3 +210,67 @@ test("voice: only after a tap and a plain word about where the sound goes; the t
   await expect(page.getByTestId("talk-input")).toHaveValue("I love fresh bread");
   await expect(page.getByTestId("talk-me")).toHaveCount(0);
 });
+
+test("writing check on our server: free for the signed-in, then the daily limit with LanguageTool and a key as ways out", async ({ page, context }) => {
+  const w = await server(page, true, { WRITE_PER_DAY: "2" });
+  await page.route("https://api.languagetool.org/**", (r) => r.fulfill({ json: { matches: [] } }));
+  await skipOnboarding(page);
+  await page.goto("./#write");
+  await expect(page.getByTestId("wr-prov-proxy")).toHaveAttribute("aria-pressed", "true"); // the default for the signed-in
+  await expect(page.getByTestId("wr-left")).toContainText("2");
+  await page.getByTestId("wr-text").fill("I has a apple. She goes home.");
+
+  // offline: said plainly, the text stays, nothing is spent
+  await context.setOffline(true);
+  await page.getByTestId("wr-check").click();
+  await expect(page.getByTestId("wr-error")).toBeVisible();
+  await context.setOffline(false);
+
+  await page.getByTestId("wr-check").click();
+  await expect(page.getByTestId("wr-issue")).toHaveCount(2);
+  await expect(page.getByTestId("wr-left")).toContainText("1");
+  await page.getByTestId("wr-edit").click();
+  await page.getByTestId("wr-check").click();
+  await expect(page.getByTestId("wr-wall")).toHaveAttribute("data-code", "daily");
+  await expect(page.getByTestId("wr-check")).toBeDisabled();
+
+  await page.getByTestId("wr-to-lt").click();
+  await expect(page.getByTestId("wr-wall")).toHaveCount(0);
+  await expect(page.getByTestId("wr-prov-languagetool")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("wr-check")).toBeEnabled();
+
+  // not set up yet: a wall, not a broken screen
+  w.env.ANTHROPIC_API_KEY = ""; w.env.WRITE_PER_DAY = "9";
+  await page.getByTestId("wr-prov-proxy").click();
+  await page.reload();
+  await expect(page.getByTestId("wr-wall")).toHaveAttribute("data-code", "setup");
+});
+
+test("writing check signed out: sign in, or LanguageTool", async ({ page }) => {
+  await server(page, false);
+  await skipOnboarding(page);
+  await page.goto("./#write");
+  await expect(page.getByTestId("wr-prov-languagetool")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("wr-prov-proxy").click();
+  await expect(page.getByTestId("wr-wall")).toHaveAttribute("data-code", "signin");
+  await page.getByTestId("wr-signin").click();
+  await expect(page).toHaveURL(/#account/);
+});
+
+test("a phone keyboard that covers the page: the input stands above it, the question is seen", async ({ page }) => {
+  await server(page, true);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await skipOnboarding(page);
+  await page.goto("./#talk");
+  await page.getByTestId("talk-scene-topic").click();
+  await expect(page.getByTestId("talk-ai")).toHaveCount(1);
+  await answer(page, SAID[0], 1);
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport!, "height", { get: () => innerHeight - 240, configurable: true });
+    visualViewport!.dispatchEvent(new Event("resize"));
+  });
+  await expect.poll(async () => {
+    const [q, i] = [await page.getByTestId("talk-ai").last().boundingBox(), await page.locator(".tk-input").boundingBox()];
+    return i!.y + i!.height <= 568 - 240 && q!.y + q!.height <= i!.y;
+  }).toBe(true);
+});

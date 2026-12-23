@@ -27,7 +27,7 @@
 .wr-count i.is-ok::after { background: var(--c-accent); }
 .wr-consent { display: grid; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-m, 12px); background: var(--c-bg); box-shadow: inset 0 0 0 2px var(--c-accent); }
 .wr-consent p, .wr-error, .wr-warn { margin: 0; }
-.wr-error { color: var(--c-danger, #b3261e); font-weight: 600; }
+.wr-error { color: var(--c-here-ink); font-weight: 600; }
 .wr-sum h2, .wr-sum h3 { margin: 0; }
 .wr-sum h3 { font-size: 13px; font-weight: 700; color: var(--c-ink-2); letter-spacing: .02em; }
 .wr-sum p { margin: 0; }
@@ -36,3 +36,10 @@
 .wr-diff ins { text-decoration: none; font-weight: 600; background: color-mix(in srgb, var(--c-accent) 18%, transparent); border-radius: 3px; }
 .wr-phrases { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
 .wr-open { justify-self: start; }
+/* nothing free left (or not signed in): other ways to check */
+.wr-wall { display: grid; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-l); background: var(--c-bg); box-shadow: inset 0 0 0 1.5px var(--c-line); animation: rise var(--t-mid) var(--ease-out) both; }
+.wr-wall p { margin: 0; font-weight: 600; text-wrap: pretty; }
+.is-first .wr-wall { animation-name: first-rise; }
+.wr-wall .link { display: inline-flex; align-items: center; }
+.row > .note[data-testid="wr-left"] { align-self: center; margin: 0; }
+@media (max-width: 360px) { .wr-prov .seg-ctl.fit button { padding: 0 2px; font-size: 12px; } }

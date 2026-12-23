@@ -3,7 +3,7 @@
 import { browserKeyValue, KEYS, touched, type KeyValue } from "../storage";
 import { createClaude, DEFAULT_MODEL, CLAUDE_MODELS } from "./claude";
 import { createLanguageTool } from "./languagetool";
-import { createProxy } from "./proxy";
+import { createProxy, proxyOffered, proxyReady, type ProxyQuota } from "./proxy";
 import type { FetchLike, ProviderId, WritingProvider } from "./types";
 
 export interface WritingPrefs {
@@ -20,15 +20,21 @@ const store = () => (kv ??= browserKeyValue());
 /** For tests. */
 export function useKeyValue(next: KeyValue | null) { kv = next; }
 
+/** The choice of the learner; before any choice, the free check for those who are signed in. Never one that is off. */
+function pickProvider(p: unknown): ProviderId {
+  if (p === "claude" || p === "languagetool") return p;
+  return p === "proxy" ? (proxyOffered() ? "proxy" : "languagetool") : proxyReady() ? "proxy" : "languagetool";
+}
+
 export function loadPrefs(): WritingPrefs {
   try {
     const raw = JSON.parse(store().getItem(KEYS.writingPrefs) ?? "null") as Partial<WritingPrefs> | null;
     return {
-      provider: raw?.provider === "claude" || raw?.provider === "proxy" ? raw.provider : "languagetool",
+      provider: pickProvider(raw?.provider),
       model: (CLAUDE_MODELS as readonly string[]).includes(raw?.model ?? "") ? raw!.model! : DEFAULT_MODEL,
       ltConsent: raw?.ltConsent === true,
     };
-  } catch { return { ...DEFAULT_PREFS }; }
+  } catch { return { ...DEFAULT_PREFS, provider: pickProvider(undefined) }; }
 }
 
 export function savePrefs(patch: Partial<WritingPrefs>): WritingPrefs {
@@ -52,14 +58,14 @@ export function maskKey(key: string): string {
   return key.length <= 8 ? "••••" : `${key.slice(0, 7)}…${key.slice(-4)}`;
 }
 
-/** The proxy (when it exists) comes first: it replaces the learner's key. */
+/** The free check on our server comes first while it is on. */
 export function availableProviders(): ProviderId[] {
-  return [...(createProxy() ? (["proxy"] as const) : []), "languagetool", "claude"];
+  return [...(proxyOffered() ? (["proxy"] as const) : []), "languagetool", "claude"];
 }
 
 /** The provider the prefs ask for, or null when it cannot work yet (no key, no consent). */
-export function providerFor(prefs: WritingPrefs, o: { fetch?: FetchLike } = {}): WritingProvider | null {
-  if (prefs.provider === "proxy") return createProxy({ fetch: o.fetch });
+export function providerFor(prefs: WritingPrefs, o: { fetch?: FetchLike; onQuota?: (q: ProxyQuota) => void } = {}): WritingProvider | null {
+  if (prefs.provider === "proxy") return createProxy(o);
   if (prefs.provider === "claude") {
     const apiKey = loadApiKey();
     return apiKey ? createClaude({ apiKey, model: prefs.model, fetch: o.fetch }) : null;
