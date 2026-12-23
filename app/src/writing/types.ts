@@ -1,5 +1,5 @@
 // Writing check (P3-3): the contract every provider fulfils. No UI and no storage in this folder,
-// so the future account proxy (P2-2) and the AI conversation partner (P3-1) can reuse it as is.
+// so the own key, LanguageTool and our server (proxy.ts) look the same to the screen.
 import type { Level, UiLang } from "../types";
 
 export type IssueCategory = "grammar" | "spelling" | "style" | "punctuation";
@@ -50,9 +50,16 @@ export type CheckErrorCode =
   | "rate"       // 429 (after one retry) or overloaded
   | "tooLong"    // over the provider's limit
   | "badResponse" // the answer was not what we asked for
+  | "signin"     // our server: not signed in, or the session is over
+  | "daily"      // our server: the learner's checks for today are used up
+  | "full"       // our server: the whole site's limit for today
+  | "setup"      // our server: not configured yet
+  | "refused"    // the model declined the text
   | "http";      // any other status
 
 export class CheckError extends Error {
+  /** When a daily limit resets (our server only). */
+  resetAt?: string;
   constructor(public code: CheckErrorCode, message?: string, public status?: number, public retryAfter?: number) {
     super(message ?? code);
     this.name = "CheckError";

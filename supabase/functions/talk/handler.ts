@@ -1,13 +1,14 @@
 // The Edge Function `talk`, without Deno: everything it needs comes in through `Deps`, so the tests
 // (app/src/talk/server.test.ts) run it in Node against a fake Supabase and a fake Claude.
 //
-// The browser sends a conversation; the function adds the instructions, the model and the limits itself.
+// The browser sends a conversation, or a text for the free writing check; the function adds the instructions, the model and the limits itself.
 // Nothing the client sends can choose the model, the instructions or the size of the answer.
-// The text of a conversation is never stored and never logged.
+// Neither a conversation nor a text is ever stored and never logged.
 import {
   answerJson, cleanLines, LANGS, LEVELS, MAX_TURNS, parseReply, parseReview, replyRequest, reviewRequest, SCENES,
   type ClaudeRequest, type Lang, type Level, type Scene,
 } from "./core.ts";
+import { MAX_TEXT, parseWriting, writingRequest } from "./write.ts";
 import { TOPICS } from "./topics.ts";
 
 export interface Deps {
@@ -48,6 +49,7 @@ function intEnv(d: Deps, name: string, fallback: number, max: number): number {
 
 export function limits(d: Deps) {
   const talks = intEnv(d, "TALK_PER_DAY", 3, 50);
+  const texts = intEnv(d, "WRITE_PER_DAY", 3, 50);
   return {
     talks,
     // a conversation is 1 opening + MAX_TURNS answers + 1 review; a little room for failed calls that cost money
@@ -55,6 +57,8 @@ export function limits(d: Deps) {
     global: intEnv(d, "TALK_GLOBAL_CALLS", 1500, 1_000_000),
     turns: MAX_TURNS,
     reviews: MAX_REVIEWS,
+    texts,
+    textCalls: texts ? texts + 3 : 0,
   };
 }
 
@@ -148,6 +152,32 @@ export function createHandler(d: Deps): (req: Request) => Promise<Response> {
     return { json: answerJson(raw), input: n(usage?.input_tokens), output: n(usage?.output_tokens) };
   }
 
+  const model = () => d.env("TALK_MODEL")?.trim() || "claude-haiku-5-5";
+
+  /** The free writing check: one text, its own daily limit, the same cap for the whole site. */
+  async function write(uid: string, b: Record<string, unknown>, max: ReturnType<typeof limits>): Promise<Record<string, unknown>> {
+    const level = b.level as Level, lang = b.lang as Lang, text = b.text;
+    if (!LEVELS.includes(level) || !LANGS.includes(lang) || typeof text !== "string" || !text.trim()) throw new Fail("bad");
+    if (text.length > MAX_TEXT) throw new Fail("tooLong");
+    const took = await rpc("ai_write_take", { p_user: uid, p_max_texts: max.texts, p_max_calls: max.textCalls, p_max_global: max.global });
+    if (!took?.ok) throw new Fail(took?.reason === "daily" ? "daily" : took?.reason === "global" ? "full" : "busy");
+    const settle = (ok: boolean, billed: boolean, input = 0, output = 0) =>
+      rpc("ai_write_settle", { p_user: uid, p_day: took.day, p_ok: ok, p_billed: billed, p_input: input, p_output: output }).catch(() => null);
+    let out: Outcome;
+    try { out = await claude(writingRequest(model(), { level, lang }, text), 60_000); } catch (e) {
+      const f = e instanceof CallFail ? e : new CallFail("busy", true);
+      await settle(false, f.billed);
+      throw f;
+    }
+    const result = out.json === "refused" ? null : parseWriting(out.json, text);
+    await settle(!!result, true, out.input, out.output);
+    if (!result) {
+      if (out.json !== "refused") log({ claude: "unreadable" });
+      throw new Fail(out.json === "refused" ? "refused" : "busy");
+    }
+    return { result, left: Number(took.left ?? 0), limit: max.texts, resetAt: nextReset(now()) };
+  }
+
   async function run(req: Request): Promise<Record<string, unknown>> {
     if (req.method !== "POST") throw new Fail("method");
     const uid = await user(req);
@@ -163,6 +193,12 @@ export function createHandler(d: Deps): (req: Request) => Promise<Response> {
       const s = await rpc("ai_left", { p_user: uid, p_max_talks: max.talks, p_max_calls: max.calls, p_max_global: max.global });
       return { left: s?.full ? 0 : Number(s?.left ?? 0), limit: max.talks, full: !!s?.full, resetAt: nextReset(now()) };
     }
+
+    if (b.action === "write-status") {
+      const s = await rpc("ai_write_left", { p_user: uid, p_max_texts: max.texts, p_max_calls: max.textCalls, p_max_global: max.global });
+      return { left: s?.full ? 0 : Number(s?.left ?? 0), limit: max.texts, full: !!s?.full, resetAt: nextReset(now()) };
+    }
+    if (b.action === "write") return await write(uid, b, max);
 
     const kind = b.action;
     if (kind !== "start" && kind !== "turn" && kind !== "review") throw new Fail("bad");
@@ -185,13 +221,12 @@ export function createHandler(d: Deps): (req: Request) => Promise<Response> {
     const settle = (ok: boolean, billed: boolean, input = 0, output = 0) =>
       rpc("ai_settle", { p_user: uid, p_kind: kind, p_talk: talk, p_day: took.day, p_ok: ok, p_billed: billed, p_input: input, p_output: output }).catch(() => null);
 
-    const model = d.env("TALK_MODEL")?.trim() || "claude-haiku-5-5";
     const last = kind === "turn" && turn >= max.turns;
     let out: Outcome;
     try {
       out = kind === "review"
-        ? await claude(reviewRequest(model, { level, lang }, lines), 60_000)
-        : await claude(replyRequest(model, { level, scene, topic, last }, lines), 30_000);
+        ? await claude(reviewRequest(model(), { level, lang }, lines), 60_000)
+        : await claude(replyRequest(model(), { level, scene, topic, last }, lines), 30_000);
     } catch (e) {
       const f = e instanceof CallFail ? e : new CallFail("busy", true);
       await settle(false, f.billed);

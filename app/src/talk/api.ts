@@ -11,7 +11,7 @@ import { answers, type Talk, type Via } from "./session";
 
 /** Why there is no answer; the screen has a message and a way on for each (strings.ts, TalkView). */
 export type TalkErrorCode =
-  | "offline" | "network" | "busy" | "refused"
+  | "offline" | "network" | "busy" | "refused" | "tooLong"
   | "auth"             // server: sign in (again)
   | "daily" | "full"   // server: the learner's or the site's limit for today
   | "over" | "gone"    // server: this conversation can't go on
@@ -40,7 +40,7 @@ const realFetch: FetchLike = (u, i) => fetch(u, i);
 /** Gives up after `ms`, or when the screen is closed. */
 const until = (ms: number, signal?: AbortSignal) => (signal && typeof AbortSignal.any === "function" ? AbortSignal.any([signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms));
 
-const SERVER_CODES: readonly TalkErrorCode[] = ["auth", "daily", "full", "over", "gone", "refused", "setup", "busy"];
+const SERVER_CODES: readonly TalkErrorCode[] = ["auth", "daily", "full", "over", "gone", "refused", "setup", "busy", "tooLong"];
 
 /** The session's access token, renewed by supabase-js when it is old. */
 async function sessionToken(): Promise<string | null> {
@@ -71,9 +71,16 @@ async function ask(o: ServerOptions, body: Record<string, unknown>, ms: number):
   return json;
 }
 
-export async function quota(o: ServerOptions = {}): Promise<Quota> {
-  const j = await ask(o, { action: "status" }, 15_000);
-  return { left: Number(j.left) || 0, limit: Number(j.limit) || 0, full: j.full === true, ...(typeof j.resetAt === "string" ? { resetAt: j.resetAt } : {}) };
+const toQuota = (j: Record<string, unknown>): Quota => (
+  { left: Number(j.left) || 0, limit: Number(j.limit) || 0, full: j.full === true, ...(typeof j.resetAt === "string" ? { resetAt: j.resetAt } : {}) }
+);
+export const quota = async (o: ServerOptions = {}): Promise<Quota> => toQuota(await ask(o, { action: "status" }, 15_000));
+
+/** The free writing check lives in the same function, with its own daily limit (writing/proxy.ts). */
+export const writeQuota = async (o: ServerOptions = {}): Promise<Quota> => toQuota(await ask(o, { action: "write-status" }, 15_000));
+export async function writeCheck(o: ServerOptions, text: string, level: string, lang: string): Promise<{ result: unknown; quota: Quota }> {
+  const j = await ask(o, { action: "write", text, level, lang }, 75_000);
+  return { result: j.result, quota: toQuota(j) };
 }
 
 export function serverPartner(o: ServerOptions = {}): Partner {

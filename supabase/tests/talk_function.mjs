@@ -41,4 +41,9 @@ is("the failed answer was given back", (await call({ action: "turn", talk: first
 claude = () => reply({ good: "ok", fixes: [], phrases: [], counts: {} });
 is("review", (await call({ action: "review", talk: first.talk, lines })).status, 200);
 is("counters: 4 billed calls, 1 failed, tokens", day(), "4/1/40/20");
+claude = () => reply({ issues: [{ original: "has", replacement: "have", message: "m", category: "grammar" }], explanation: "ok", level: "A2", phrases: [] });
+const w = await call({ action: "write", text: "I has a dog" });
+is("writing check", [w.status, w.left, w.result?.issues.length], [200, 2, 1]);
+is("its counter", (await call({ action: "write-status" })).left, 2);
+is("the shared counter", day(), "5/1/50/25");
 process.exit(fails ? 1 : 0);

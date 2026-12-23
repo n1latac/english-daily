@@ -32,6 +32,17 @@ export function speak(text: string, lang: Voice, slow: boolean, onEnd?: () => vo
   return () => { if (id === current) speechSynthesis.cancel(); };
 }
 
+/**
+ * iOS lets a page speak by itself only after something was spoken inside a tap. Called from the tap that will
+ * lead to speech later (a reply that has to come from the network first); makes no sound.
+ */
+export function unlockSpeech() {
+  if (!canSpeak()) return;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
+  speechSynthesis.speak(u);
+}
+
 /** State for a ▶ button: whether it is speaking now, and the toggle. */
 export function useSpeaker(lang: Voice, slow: boolean) {
   const [on, setOn] = useState<string | null>(null);
@@ -41,7 +52,10 @@ export function useSpeaker(lang: Voice, slow: boolean) {
     say(text: string) {
       if (on === text) { speechSynthesis.cancel(); setOn(null); return; }
       setOn(text);
-      speak(text, lang, slow, () => setOn((x) => (x === text ? null : x)));
+      const off = () => setOn((x) => (x === text ? null : x));
+      speak(text, lang, slow, off);
+      // Safari may silently refuse (no tap before it) and then never says that it has ended
+      setTimeout(() => { if (canSpeak() && !speechSynthesis.speaking && !speechSynthesis.pending) off(); }, 1500);
     },
   };
 }

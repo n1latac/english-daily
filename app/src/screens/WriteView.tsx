@@ -7,11 +7,14 @@ import { announce } from "../components/announce";
 import { norm } from "../srs";
 import {
   applyFix, CheckError, diffWords, loadApiKey, loadPrefs, providerFor, savePrefs, WORD_GOALS, wordCount,
-  type CheckResult, type Issue, type ProviderId, availableProviders,
+  type CheckResult, type Issue, type CheckErrorCode, type ProviderId, type ProxyQuota, availableProviders, proxyQuota, proxyReady,
 } from "../writing";
+import { resetText, serverText, type ServerKey } from "../writing/serverStrings";
 
-type Msg = "network" | "offline" | "auth" | "rate" | "tooLong" | "badResponse" | "http";
-const errKey = (e: unknown): Msg => (e instanceof CheckError ? (e.code === "tooLong" ? "tooLong" : e.code) : "http");
+interface Trouble { code: CheckErrorCode | "offline"; resetAt?: string }
+const trouble = (e: unknown): Trouble => (e instanceof CheckError ? { code: e.code, resetAt: e.resetAt } : { code: "http" });
+/** Our server has nothing to give now: a card with other ways to check, not a line of red text. */
+const isWall = (e: Trouble | null) => !!e && (e.code === "signin" || e.code === "daily" || e.code === "full" || e.code === "setup" || e.code === "refused");
 
 export default function WriteView() {
   const { t, profile, todayKey, history, plan, content, setWriting, cards, deck, notify } = useApp();
@@ -19,10 +22,11 @@ export default function WriteView() {
   const [text, setText] = useState(saved?.text ?? "");
   const [prefs, setPrefs] = useState(loadPrefs);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<Msg | null>(null);
+  const [error, setError] = useState<Trouble | null>(null);
   const [asking, setAsking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  const [left, setLeft] = useState<ProxyQuota | null>(null);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -31,16 +35,30 @@ export default function WriteView() {
   const [lo, hi] = WORD_GOALS[profile.level];
   const words = wordCount(text);
   const topic = plan(todayKey).topicId ? content.topics.find((x) => x.id === plan(todayKey).topicId) : undefined;
+  const x = (k: ServerKey, v?: Record<string, string | number>) => serverText(profile.uiLang, k, v);
+  const free = prefs.provider === "proxy";
+  const signed = proxyReady();
+  // how many free checks are left; a used-up day is said at once, not after one more press
+  useEffect(() => {
+    if (!free || !signed || navigator.onLine === false) return;
+    const ctl = new AbortController();
+    proxyQuota({ signal: ctl.signal }).then(
+      setLeft,
+      (e) => { const f = trouble(e); if (!ctl.signal.aborted && isWall(f)) setError(f); },
+    );
+    return () => ctl.abort();
+  }, [free, signed]);
+  const wall = free ? (signed ? (isWall(error) ? error : left && left.left <= 0 && !busy ? { code: left.full ? "full" as const : "daily" as const, resetAt: left.resetAt } : null) : { code: "signin" as const }) : null;
   const hasKey = prefs.provider !== "claude" || !!loadApiKey();
   const providers = availableProviders();
 
-  const edit = (v: string) => { setText(v); setError(null); setOpen(null); setWriting(todayKey, { ...saved, text: v } as WritingRecord); };
+  const edit = (v: string) => { setText(v); if (!wall || wall.code === "refused") setError(null); setOpen(null); setWriting(todayKey, { ...saved, text: v } as WritingRecord); };
 
   async function run(consented = prefs.ltConsent) {
     if (!text.trim()) { setError(null); announce(t.t("wr.empty")); return; }
     if (prefs.provider === "languagetool" && !consented) { setAsking(true); return; }
-    if (typeof navigator !== "undefined" && navigator.onLine === false) { setError("offline"); return; }
-    const provider = providerFor(prefs);
+    if (typeof navigator !== "undefined" && navigator.onLine === false) { setError({ code: "offline" }); return; }
+    const provider = providerFor(prefs, { onQuota: setLeft });
     if (!provider) return;
     abort.current?.abort();
     const ctl = (abort.current = new AbortController());
@@ -52,7 +70,8 @@ export default function WriteView() {
       setEditing(false);
       announce(t.t("wr.sr.done", { x: r.issues.length ? t.t("wr.found", { n: r.issues.length }) : t.t("wr.clean") }));
     } catch (e) {
-      if ((e as Error)?.name !== "AbortError") setError(errKey(e));
+      // by the signal, not by the name: old Safari calls a timeout an AbortError too
+      if (!ctl.signal.aborted) setError(trouble(e));
     } finally {
       if (abort.current === ctl) setBusy(false);
     }
@@ -68,6 +87,7 @@ export default function WriteView() {
   };
 
   const pick = (p: ProviderId) => { setPrefs(savePrefs({ provider: p })); setError(null); };
+  const pLabel = (p: ProviderId) => (providers.includes("proxy") && p !== "languagetool" ? x(`p.${p}`) : t.t(`wr.p.${p as "claude"}`));
   const addPhrases = (r: CheckResult) => {
     const have = new Set(deck.cards.map((c) => norm(c.front)));
     const fresh = (r.phrases ?? []).filter((p) => !have.has(norm(p)));
@@ -121,13 +141,25 @@ export default function WriteView() {
               </div>
             </div>
           )}
-          {error && <p className="wr-error" role="alert" data-testid="wr-error">{t.t(`wr.err.${error}`)}</p>}
-          {stale && !error && <p className="note">{t.t("wr.stale")}</p>}
+          {wall && (
+            <div className="wr-wall" role={wall.code === "signin" ? undefined : "alert"} data-testid="wr-wall" data-code={wall.code}>
+              <p>{x(wall.code as ServerKey, { when: resetText(profile.uiLang, wall.resetAt) })}</p>
+              <div className="row">
+                {wall.code === "signin" && <a className="pill is-primary" href="#account" data-testid="wr-signin">{x("goSignin")}</a>}
+                <button type="button" className={`pill${wall.code === "signin" ? "" : " is-primary"}`} data-testid="wr-to-lt" onClick={() => pick("languagetool")}>{x("goLt")}</button>
+                {loadApiKey() ? <button type="button" className="pill" data-testid="wr-to-key" onClick={() => pick("claude")}>{x("goKey")}</button>
+                  : <a className="link" href="#settings">{x("addKey")}</a>}
+              </div>
+            </div>
+          )}
+          {error && !isWall(error) && <p className="wr-error" role="alert" data-testid="wr-error">{t.t(`wr.err.${error.code as "http"}`)}</p>}
+          {stale && !error && !wall && <p className="note">{t.t("wr.stale")}</p>}
           {!hasKey && <p className="note wr-warn">{t.t("wr.needKey")} <a className="link" href="#settings">{t.t("wr.toSettings")}</a></p>}
           <div className="row">
-            <button type="button" className="pill is-primary" data-testid="wr-check" disabled={busy || !hasKey || !text.trim()} aria-busy={busy} onClick={() => void run()}>
+            <button type="button" className="pill is-primary" data-testid="wr-check" disabled={busy || !!wall || !hasKey || !text.trim()} aria-busy={busy} onClick={() => void run()}>
               {busy ? t.t("wr.checking") : t.t("wr.check")}
             </button>
+            {free && !wall && left && <span className="note" data-testid="wr-left">{x("left", { n: left.left, of: left.limit })}</span>}
           </div>
         </section>
 
@@ -137,9 +169,9 @@ export default function WriteView() {
         <section className="card wr-prov" style={sec(2)}>
           <span className="card-label" id="wr-prov-l">{t.t("wr.provider")}</span>
           <div className="seg-ctl fit" role="group" aria-labelledby="wr-prov-l" style={{ "--at": Math.max(0, providers.indexOf(prefs.provider)), "--n": providers.length } as CSSProperties}>
-            {providers.map((p) => <button key={p} type="button" aria-pressed={prefs.provider === p} data-testid={`wr-prov-${p}`} onClick={() => pick(p)}>{t.t(`wr.p.${p}`)}</button>)}
+            {providers.map((p) => <button key={p} type="button" aria-pressed={prefs.provider === p} data-testid={`wr-prov-${p}`} onClick={() => pick(p)}>{pLabel(p)}</button>)}
           </div>
-          <p className="note">{t.t(prefs.provider === "claude" ? "wr.hint.claude" : "wr.hint.languagetool")}</p>
+          <p className="note">{free ? x("hint") : t.t(prefs.provider === "claude" ? "wr.hint.claude" : "wr.hint.languagetool")}</p>
         </section>
       </div>
     </>

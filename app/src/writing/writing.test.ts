@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   ANTHROPIC_VERSION, applyAll, applyFix, CheckError, cleanWriting, createClaude, createLanguageTool, createProxy, DEFAULT_MODEL,
-  deleteApiKey, diffWords, extractJson, loadApiKey, loadPrefs, maskKey, providerFor, saveApiKey, savePrefs, useKeyValue, wordCount,
+  deleteApiKey, diffWords, extractJson, loadApiKey, loadPrefs, maskKey, providerFor, saveApiKey, savePrefs, useKeyValue, wordCount, proxyQuota, PROXY_MAX_CHARS,
   type FetchLike, type Issue,
 } from "./index";
 import { KEYS, MemoryKeyValue, migrateHistory } from "../storage";
 import { backupText } from "../storage/transfer";
+import { SITE, TOKEN, world } from "../talk/testing";
+import { MAX_TEXT } from "../../../supabase/functions/talk/write.ts";
+import { SERVER_KEYS, serverText } from "./serverStrings";
 import { recentPhrases } from "../share/source";
 import { defaultProfile } from "../profile";
 import type { History } from "../types";
@@ -157,13 +160,60 @@ describe("Claude provider", () => {
   });
 });
 
-describe("proxy slot", () => {
-  it("is off without a URL and uses the same interface with one", async () => {
-    expect(createProxy({ url: "" })).toBeNull();
-    const f = vi.fn<FetchLike>(async () => json({ issues: [{ offset: 0, length: 1, message: "m", replacements: ["x"], category: "style" }], levelEstimate: "B2" }));
-    const r = await createProxy({ url: "https://proxy.example/check", fetch: f })!.check("Hi", opts);
-    expect(r).toMatchObject({ levelEstimate: "B2", issues: [{ category: "style" }] });
-    expect(await codeOf(createProxy({ url: "https://proxy.example/check", fetch: async () => json({}) })!.check("Hi", opts))).toBe("badResponse");
+describe("free check on our server", () => {
+  const TXT = "I has a apple. She goes home.";
+  const o = (w: ReturnType<typeof world>, token = TOKEN) => ({
+    url: "x", token: async () => token,
+    fetch: ((_: string, i?: RequestInit) => w.handle(new Request("https://db.test/functions/v1/talk", { ...i, headers: { ...(i!.headers as Record<string, string>), origin: SITE } }))) as FetchLike,
+  });
+  it("goes through the real function: positions, corrected text, what is left", async () => {
+    const w = world();
+    let left = -1;
+    const r = await createProxy({ ...o(w), onQuota: (q) => { left = q.left; } })!.check(TXT, opts);
+    expect(r.issues.map((i) => [i.offset, i.length, i.replacements[0], i.category])).toEqual([[2, 3, "have", "grammar"], [6, 7, "an apple", "grammar"]]);
+    expect(r).toMatchObject({ corrected: "I have an apple. She goes home.", levelEstimate: "A2" });
+    expect(left).toBe(2);
+    expect(await proxyQuota(o(w))).toMatchObject({ left: 2, limit: 3 });
+  });
+  it("names each trouble", async () => {
+    const run = (w: ReturnType<typeof world>, text = TXT, token?: string) => codeOf(createProxy(o(w, token))!.check(text, opts));
+    expect(await run(world({ WRITE_PER_DAY: "0" }))).toBe("daily");
+    expect(await run(world({ TALK_GLOBAL_CALLS: "0" }))).toBe("full");
+    expect(await run(world({ ANTHROPIC_API_KEY: "" }))).toBe("setup");
+    expect(await run(world(), TXT, "other.body.sig")).toBe("signin");
+    expect(await run(world(), "x".repeat(3001))).toBe("tooLong");
+    const w = world(); w.answer = () => new Response("{}", { status: 529 });
+    expect(await run(w)).toBe("http");
+    w.answer = () => new Response(JSON.stringify({ content: [], stop_reason: "refusal" }));
+    expect(await run(w)).toBe("refused");
+    expect(PROXY_MAX_CHARS).toBe(MAX_TEXT);
+  });
+  it("is offered only while the server is on, and comes first for the signed-in before any choice", async () => {
+    const kv = new MemoryKeyValue();
+    let on = false, signed = false;
+    vi.doMock("../talk/access", () => ({ serverOn: () => on, hasSession: () => signed }));
+    vi.resetModules();
+    const { useKeyValue, createProxy, loadPrefs, availableProviders, savePrefs } = await import("./index");
+    useKeyValue(kv);
+    expect([createProxy(), loadPrefs().provider, availableProviders()]).toEqual([null, "languagetool", ["languagetool", "claude"]]);
+    kv.setItem(KEYS.writingPrefs, JSON.stringify({ provider: "proxy" }));
+    expect(loadPrefs().provider).toBe("languagetool"); // chosen earlier, switched off since
+    on = true;
+    expect([loadPrefs().provider, availableProviders()[0]]).toEqual(["proxy", "proxy"]);
+    kv.removeItem(KEYS.writingPrefs);
+    expect(loadPrefs().provider).toBe("languagetool"); // signed out
+    signed = true;
+    expect(loadPrefs().provider).toBe("proxy");
+    savePrefs({ provider: "languagetool" });
+    expect(loadPrefs().provider).toBe("languagetool"); // the learner's own choice wins
+    vi.doUnmock("../talk/access"); vi.resetModules();
+  });
+  it("has its texts in three languages", () => {
+    for (const k of SERVER_KEYS) {
+      expect(serverText("uk", k), k).not.toMatch(/[ыэъё]/i);
+      expect(serverText("en", k), k).not.toMatch(/[а-яіїє]/i);
+      for (const l of ["ru", "uk", "en"] as const) expect(serverText(l, k), k).toBeTruthy();
+    }
   });
 });
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests migrations/0003_ai_usage.sql in a throwaway local Postgres (needs initdb/pg_ctl/psql in PATH).
+# Tests migrations/0003_ai_usage.sql and 0005_ai_writing.sql in a throwaway local Postgres (needs initdb/pg_ctl/psql in PATH).
 # Nothing touches the real project: a new cluster in a temp folder, a unix socket only, removed at the end.
 # Usage: bash supabase/tests/ai_usage.sh
 set -euo pipefail
@@ -89,7 +89,36 @@ is "a second run keeps the counters" "$(q "select sum(calls) from public.ai_usag
 q "set role authenticated; set request.jwt.claims = '{\"sub\":\"$B\"}'; select public.delete_my_account()" >/dev/null
 is "account deletion removes the usage" "$(q "select (select count(*) from public.ai_usage where user_id='$B') + (select count(*) from public.ai_talks where user_id='$B')")" 0
 
+# ---------- 0005: the writing check ----------
+D=00000000-0000-0000-0000-0000000000d0
+q "insert into auth.users values ('$D')"
+before="$(q "select public.ai_left('$C', 99, 99, 9999)")"
+for i in 1 2; do psql -Xq -v ON_ERROR_STOP=1 -f "$here/migrations/0005_ai_writing.sql"; done
+is "0005 keeps the talk counters" "$(q "select public.ai_left('$C', 99, 99, 9999)")" "$before"
+wtake() { q "set role service_role; select public.ai_write_take('$1', ${2:-3}, ${3:-6}, ${4:-9999})"; }
+wsettle() { q "set role service_role; select public.ai_write_settle('$1', (now() at time zone 'utc')::date, $2, $3, 100, 50)" >/dev/null; }
+wleft() { q "set role service_role; select public.ai_write_left('$1', 3, 6, 9999)"; }
+is "texts count down" "$(f "$(wtake $D)" left)$(f "$(wtake $D)" left)$(f "$(wtake $D)" left)" 210
+is "no text past the limit" "$(f "$(wtake $D)" reason)" daily
+wsettle $D false false
+is "a failed check is given back" "$(f "$(wleft $D)" left)" 1
+for i in 1 2 3 4; do wtake $D >/dev/null; wsettle $D false true; done
+is "billed failures run out" "$(f "$(wtake $D)" reason)/$(f "$(wleft $D)" left)" "daily/0"
+is "conversations are not touched" "$(q "select talks || '/' || calls from public.ai_usage where user_id='$D'")" "0/0"
+g="$(q "select calls from public.ai_daily")"
+is "the site's cap is shared" "$(f "$(wtake $C 9 9 "$g")" reason)" global
+wpar() { local d; d="$(mktemp -d "$dir/p.XXXX")"; for i in $(seq 1 20); do (wtake $C 4 99 > "$d/$i" 2>&1) & done; wait; cat "$d"/* | grep -c '"ok": true'; }
+is "20 at once: only 4 pass" "$(wpar)" 4
+for role in anon authenticated; do
+  denied "$role can't run ai_write_take" "set role $role; select public.ai_write_take('$A',9,9,9)"
+  denied "$role can't run ai_write_settle" "set role $role; select public.ai_write_settle('$A',current_date,false,false,0,0)"
+  denied "$role can't run ai_write_left" "set role $role; select public.ai_write_left('$A',9,9,9)"
+done
+is "0005: search_path is empty" "$(q "select count(*) from pg_proc where proname like 'ai\_write\_%' and proconfig::text like '%search_path=%'")" 3
+
 # the function itself on top of this database (Node 22.18+ runs its TypeScript as is)
 node --no-warnings --experimental-strip-types "$here/tests/talk_function.mjs" || fails=$((fails+1))
+# and in Deno, the runtime of Supabase, when it is installed (DENO=/path/to/deno)
+if command -v "${DENO:-deno}" >/dev/null; then node "$here/tests/talk_deno.mjs" || fails=$((fails+1)); else echo "skip Deno is not installed"; fi
 
 echo; [ "$fails" = 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

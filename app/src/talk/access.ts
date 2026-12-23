@@ -1,5 +1,5 @@
 // The AI conversation partner (P3-1): the little the main bundle needs to know. The screen, its texts,
-// styles and both clients are in the lazy chunk of TalkView.
+// styles and both clients are in lazy chunks. The free writing check (writing/proxy.ts) uses the same switch.
 import { hasSession, SUPABASE_KEY, SUPABASE_URL, SYNC_ENABLED } from "../sync/config";
 import { KEYS } from "../storage";
 

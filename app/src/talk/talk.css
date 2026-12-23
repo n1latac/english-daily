@@ -48,8 +48,8 @@
 .tk-out svg { width: 12px; height: 12px; }
 
 /* ---------- the conversation ---------- */
-.tk.is-stage { display: flex; flex-direction: column; min-height: calc(100dvh - 190px - var(--safe-b)); }
-.tk-bar { position: sticky; z-index: 3; top: 0; padding: max(6px, var(--safe-t)) 0 14px; background: linear-gradient(var(--c-bg) 82%, transparent); }
+.tk.is-stage { display: flex; flex-direction: column; min-height: calc(100dvh - 190px - var(--safe-b)); padding-bottom: max(0px, var(--kb, 0px) - 96px - var(--safe-b)); } /* --kb: height of an iPhone's keyboard over the page (TalkView) */
+.tk-bar { position: sticky; z-index: 3; top: var(--vt, 0px); padding: max(6px, var(--safe-t)) 0 14px; background: linear-gradient(var(--c-bg) 82%, transparent); }
 .tk-bar-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .tk-bar h1 { margin: 0; font: 600 20px/1.2 var(--f-serif); letter-spacing: -.015em; }
 .tk-prog { position: relative; display: flex; justify-content: space-between; align-items: center; height: 16px; margin-top: 10px; }
@@ -104,8 +104,10 @@
 .is-wait .tk-say { padding-left: var(--tk-x); }
 .is-wait .tk-say::before { display: none; }
 
-.tk-foot-stage { position: sticky; z-index: 3; bottom: calc(62px + var(--safe-b)); padding: var(--sp-3) 0 var(--sp-3); background: linear-gradient(transparent, var(--c-bg) 14px); }
+.tk-foot-stage { position: sticky; z-index: 3; bottom: max(62px + var(--safe-b), var(--kb, 0px)); padding: var(--sp-3) 0 var(--sp-3); background: linear-gradient(transparent, var(--c-bg) 14px); }
 .tk-foot-stage .tk-fix { margin: 0; }
+/* taller than a small phone: scrolls with the page, or its beginning could never be seen */
+.tk-foot-stage.is-tall { position: static; }
 .tk-form { display: grid; gap: var(--sp-2); animation: rise var(--t-mid) var(--ease-out) both; }
 .tk-help { justify-self: start; }
 .tk-hints { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -117,7 +119,7 @@
 .tk-grow::after { content: attr(data-text); visibility: hidden; white-space: pre-wrap; }
 .tk-grow::after, .tk-grow textarea { grid-area: 1 / 1; padding: 10px 4px 10px 12px; font: 400 16px/1.5 var(--f-ui); overflow-wrap: anywhere; }
 .tk-grow textarea { width: 100%; resize: none; overflow: hidden; border: 0; outline: none; background: none; color: var(--c-ink); }
-.tk-grow textarea::placeholder { color: var(--c-ink-2); opacity: 1; }
+.tk-grow textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-ink-2); opacity: 1; }
 .tk-btn { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--c-ink-2); transition: transform var(--t-tap) var(--ease-out), background-color var(--t-fast), color var(--t-fast); }
 .tk-btn svg { width: 24px; height: 24px; }
 .tk-btn:active { transform: scale(.9); }
@@ -177,7 +179,7 @@
 
 @media (min-width: 900px) {
   .tk.is-stage { min-height: calc(100dvh - 150px); }
-  .tk-foot-stage { bottom: 0; padding-bottom: var(--sp-5); }
+  .tk-foot-stage { bottom: var(--kb, 0px); padding-bottom: var(--sp-5); }
   .tk-cols { grid-template-columns: 1.25fr 1fr; gap: var(--sp-8); }
 }
 @media (prefers-reduced-motion: reduce) { .tk-wave svg { animation: none !important; } }

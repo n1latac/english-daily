@@ -7,7 +7,7 @@ import { useApp } from "../state/context";
 import { useRawHash } from "../state/useHashView";
 import { useSyncStatus } from "../sync/status";
 import { saveApiKey } from "../writing/config";
-import { canSpeak, useSpeaker } from "../components/speech";
+import { canSpeak, unlockSpeech, useSpeaker } from "../components/speech";
 import { announce } from "../components/announce";
 import { reducedMotion, vibrate } from "../components/motion";
 import Icon from "../components/Icon";
@@ -113,6 +113,7 @@ export default function TalkView() {
 
   const topic = content.topics.find((x) => x.id === plan(todayKey).topicId);
   const begin = (scene: Scene) => {
+    if (loadTalkPrefs().aloud) unlockSpeech();
     const setup: Setup = { level: profile.level, lang: profile.uiLang, scene, ...(scene === "topic" && topic ? { topic: topic.id, topicTitle: topic.title.en } : {}) };
     const x = newTalk(setup, via, todayKey, task);
     keep(x); setOpen(true); setBack("");
@@ -122,6 +123,7 @@ export default function TalkView() {
     if (!talk) return;
     const x = say(talk, text);
     if (x === talk) return;
+    if (loadTalkPrefs().aloud) unlockSpeech();
     vibrate(); setBack(""); keep(x);
     void go(x);
   };
@@ -262,7 +264,7 @@ function Fix({ t, lang, err, keyed, via, onKey, onRetry, onRewrite, onNew, onSki
       <div className="row">
         {again && onRetry && <button type="button" className="pill is-primary" data-testid="talk-retry" onClick={onRetry}>{t(c === "over" ? "toReview" : "retry")}</button>}
         {c === "auth" && <a className="pill is-primary" href="#account">{t("signIn")}</a>}
-        {(c === "refused" || c === "network" || c === "busy") && onRewrite && <button type="button" className={`pill${c === "refused" ? " is-primary" : ""}`} data-testid="talk-rewrite" onClick={onRewrite}>{t("rewrite")}</button>}
+        {(c === "refused" || c === "tooLong" || c === "network" || c === "busy") && onRewrite && <button type="button" className={`pill${c === "refused" || c === "tooLong" ? " is-primary" : ""}`} data-testid="talk-rewrite" onClick={onRewrite}>{t("rewrite")}</button>}
         {byKey && via === "server" && keyed && <button type="button" className="pill is-primary" data-testid="talk-use-key" onClick={onKey}>{t("useKey")}</button>}
         {onSkip && <button type="button" className="pill" data-testid="talk-skip" onClick={onSkip}>{t("noReview")}</button>}
         {!onSkip && onNew && !["offline", "network", "busy"].includes(c) && c !== "refused" && <button type="button" className="pill" onClick={onNew}>{t("again")}</button>}
@@ -316,6 +318,17 @@ function Lines({ t, talk, speaker, live }: { t: TalkT; talk: Talk; speaker?: Ret
   );
 }
 
+/** To the end of the page; a card taller than the screen (the own-key form on a small phone) is shown from its beginning. */
+function toEnd(root: HTMLElement | null, now = false) {
+  const foot = root?.querySelector<HTMLElement>(".tk-foot-stage");
+  if (!root || !foot) return;
+  const bar = root.querySelector<HTMLElement>(".tk-bar")?.offsetHeight ?? 0;
+  const tall = foot.offsetHeight > innerHeight - bar - 76; // 76: the tabs
+  foot.classList.toggle("is-tall", tall);
+  const top = tall ? scrollY + foot.getBoundingClientRect().top - bar : document.documentElement.scrollHeight;
+  scrollTo({ top, behavior: now || reducedMotion() ? "auto" : "smooth" });
+}
+
 function Stage({ t, talk, name, busy, draft, speaker, trouble: fix, onSay, onEnd, onLeave, onReview }: {
   t: TalkT; talk: Talk; name: string; busy: boolean; draft: string; speaker: ReturnType<typeof useSpeaker>; trouble: ReactNode;
   onSay(text: string): void; onEnd(): void; onLeave(): void; onReview(): void;
@@ -323,13 +336,33 @@ function Stage({ t, talk, name, busy, draft, speaker, trouble: fix, onSay, onEnd
   const p = phase(talk);
   const n = answers(talk);
   const root = useRef<HTMLDivElement>(null);
+  // iPhone: the keyboard lies over the page and does not make it shorter (interactive-widget is not supported),
+  // so the input is lifted above it by hand. Where the page itself shrinks (Android), the lift is 0.
+  useEffect(() => {
+    const vv = globalThis.visualViewport;
+    if (!vv) return;
+    let open = false;
+    const on = () => {
+      const covered = innerHeight - vv.height - vv.offsetTop;
+      const kb = vv.scale < 1.05 && innerHeight - vv.height > 120; // not a pinch, not the address bar
+      const lift = kb ? Math.max(0, Math.round(covered)) : 0;
+      root.current?.style.setProperty("--kb", `${lift}px`);
+      if (lift && !open) toEnd(root.current, true);
+      open = !!lift;
+      root.current?.style.setProperty("--vt", `${kb ? Math.max(0, Math.round(vv.offsetTop)) : 0}px`);
+    };
+    on();
+    vv.addEventListener("resize", on);
+    vv.addEventListener("scroll", on);
+    return () => { vv.removeEventListener("resize", on); vv.removeEventListener("scroll", on); };
+  }, []);
   // the newest line stays in view: whatever makes the page taller (a line, the hints, an error) scrolls it to its end
   useEffect(() => {
     if (!root.current || typeof ResizeObserver === "undefined") return;
     let was = root.current.offsetHeight;
     const o = new ResizeObserver(() => {
       const h = root.current?.offsetHeight ?? 0;
-      if (h > was) scrollTo({ top: document.documentElement.scrollHeight, behavior: reducedMotion() ? "auto" : "smooth" });
+      if (h > was) toEnd(root.current);
       was = h;
     });
     o.observe(root.current);
